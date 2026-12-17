@@ -14,19 +14,6 @@ CG_SRC = \
  cg_servercmds cg_snapshot cg_view cg_weapons \
  bg_slidemove bg_pmove bg_phy bg_lib bg_misc \
  q_math q_shared \
- cg_superhud cg_superhud_configparser cg_superhud_private cg_superhud_util \
- cg_superhud_element_chat cg_superhud_element_defragtimer \
- cg_superhud_element_followmessage cg_superhud_element_fps \
- cg_superhud_element_gametime cg_superhud_element_grid \
- cg_superhud_element_itempickup cg_superhud_element_itempickupicon \
- cg_superhud_element_localtime cg_superhud_element_ng cg_superhud_element_ngp \
- cg_superhud_element_player_name cg_superhud_element_pred \
- cg_superhud_element_sbab cg_superhud_element_sbac cg_superhud_element_sbai \
- cg_superhud_element_sbamb cg_superhud_element_sbamc cg_superhud_element_sbami \
- cg_superhud_element_sbhb cg_superhud_element_sbhc cg_superhud_element_sbhi \
- cg_superhud_element_specmessage cg_superhud_element_spectators \
- cg_superhud_element_speed cg_superhud_element_vmw \
- cg_superhud_element_weaponlist \
 
 UI_SRC = \
  ui_main $(UIDIR)/ui_syscalls.asm \
