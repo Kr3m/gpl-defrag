@@ -357,6 +357,38 @@ CGOBJ_ = \
   $(B)/$(MOD)/cgame/cg_view.o \
   $(B)/$(MOD)/cgame/cg_weapons.o \
   \
+  $(B)/$(MOD)/cgame/cg_superhud.o \
+  $(B)/$(MOD)/cgame/cg_superhud_configparser.o \
+  $(B)/$(MOD)/cgame/cg_superhud_private.o \
+  $(B)/$(MOD)/cgame/cg_superhud_util.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_chat.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_defragtimer.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_followmessage.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_fps.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_gametime.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_grid.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_itempickup.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_itempickupicon.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_localtime.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_ng.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_ngp.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_player_name.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_pred.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_sbab.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_sbac.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_sbai.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_sbamb.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_sbamc.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_sbami.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_sbhb.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_sbhc.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_sbhi.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_specmessage.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_spectators.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_speed.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_vmw.o \
+  $(B)/$(MOD)/cgame/cg_superhud_element_weaponlist.o \
+  \
   $(B)/$(MOD)/game/q_math.o \
   $(B)/$(MOD)/game/q_shared.o
 
