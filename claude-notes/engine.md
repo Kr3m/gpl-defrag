@@ -1,0 +1,52 @@
+# Engine: NOTQ3L's, copied into `engine/`
+
+gpl-defrag is a standalone game on the NOTQ3L engine (Quake3e based, native modules only). The engine is a
+copy in `engine/`, never built or edited in `tmp/NOTQ3L`. Provenance: `engine/IMPORT.md` (NOTQ3L `1f9535d`)
+and `engine/IMPORT-NOTQ3L.md` (where NOTQ3L's engine came from: Quake3e `8209fb46` and the libraries).
+
+## Where each rule lives
+
+- `engine/code/qcommon/q_shared.h`, *GPL-DEFRAG: product names*: `PRODUCT_NAME` "GPL Defrag",
+  `PRODUCT_SHORTNAME` / `BASEGAME` "gpl-defrag", home `~/.gpl-defrag`. No `DEFAULT_GAME`: one game, no modes,
+  `fs_game` stays empty.
+- `engine/Makefile`, `CNAME` / `DNAME`: `gpl-defrag.x64`, `gpl-defrag.ded.x64`, renderers
+  `gpl-defrag_{opengl,vulkan}_x86_64.so`.
+- `engine/gamecode.mk`: the native `qagame`, `cgame`, `ui` from `../code` (`game`, `cgame`, `q3_ui`), with the source
+  lists of `build/linux-qvm/srcs.mk`, so QVM and native modules hold the same files. `-fno-fast-math
+  -ffp-contract=off` (movement must give the same result on every build), `-Wl,--no-undefined` (a missing source is a
+  link error, not a module that fails to load).
+- `engine/Makefile`, *GPL-DEFRAG: gpl-defrag's own files*: `../assets` packed by `scripts/pack-pk3.py` into
+  `gpl-defrag/zz-gpl-defrag.pk3`.
+- Engine changes after the import are marked `GPL-DEFRAG` in the code.
+
+## Build and run
+
+- `make -C engine -j$(nproc)`: everything into `engine/build/release-linux-x86_64/` (`gpl-defrag/` holds the
+  modules and the pk3). `BUILD_GAMECODE=0` skips the modules; `make -C engine SANITIZE=1` is the ASan/UBSan build.
+- The player's data is mounted read-only: `+set fs_q3path <folder that holds baseq3>` (pak0 needed), and DeFRaG maps
+  with `+set fs_mapspath ~/.q3a/defrag` (only its paks, never its configs). Use a scratch `+set fs_homepath` in tests.
+- Headless client: `scripts/headless.sh ./gpl-defrag.x64 +set s_initsound 0 … +screenshotJPEG name +quit`, run with
+  `setsid`, then kill its process group and check `pgrep -af "gpl-defrag|Xvfb"`. Never a bare `xvfb-run`: the
+  desktop is Wayland and SDL would open a window on the user's screens.
+- The QVMs still build for development: `PATH=$PWD/tools:$PATH make -C build/linux-qvm` (not shipped, never loaded by
+  the engine).
+
+## Must stay true
+
+- Client and dedicated server load a DeFRaG map with the native modules (headless check, 2026-12-17: `st1`, race
+  countdown on screen).
+- Native builds of the shared game code: no `va_arg( ap, char )` (gcc makes it a trap), no `long` for 32-bit bit
+  tricks (`Q_rsqrt`): native x86_64 `long` is 64 bits, the QVM's 32 (fixed in `c00d9e1`).
+- The engine's locked tick (`sv_fps` 125, `pmove_fixed` 1, `pmove_msec` 8, from NOTQ3L) stays: it is what makes the
+  same inputs land in the same place at every frame rate.
+
+## Left as imported (to clean up later)
+
+- User-visible text still names NOTQ3L in places (`files.c` "NOTQ3L's own files…", `vk.c`, `cl_main.c`); NOTQ3L's
+  mode logic (`not3w`, `notql`, `dayentech`, Quake Live data and Workshop, `fs_not3wpath`, `fs_osppath`) is inert for
+  `gpl-defrag` but still compiled. `code/plugin/` (minqlx) is unbuilt.
+- NOTQ3L's test, packaging and minqlx targets are not imported; the Windows cross-build
+  (`PLATFORM=mingw64`) is untried here.
+- `build/linux/Makefile` (the old native build) lacks `bg_phy.o` and links without `--no-undefined`, so its modules
+  would not load: use `make -C engine`.
+- No `default.cfg` of gpl-defrag's own yet: the one in the player's `pak0.pk3` is used.
