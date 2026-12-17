@@ -53,8 +53,9 @@ USE_RENDERER_DLOPEN = 1
 # valid options: opengl, vulkan, opengl2
 RENDERER_DEFAULT = opengl
 
-CNAME            = notq3l
-DNAME            = notq3l.ded
+# GPL-DEFRAG: product file names
+CNAME            = gpl-defrag
+DNAME            = gpl-defrag.ded
 
 RENDERER_PREFIX  = $(CNAME)
 
@@ -717,10 +718,6 @@ ifneq ($(BUILD_CLIENT),0)
   endif
 endif
 
-# NOTQ3L: the product's own files, packed into the base folder
-ifneq ($(BUILD_CLIENT)$(BUILD_SERVER),00)
-  TARGETS += $(B)/notq3l/zz-notq3l.pk3 $(foreach m,$(MODES),$(if $(wildcard assets/$(m)),$(B)/$(m)/zz-$(m).pk3))
-endif
 
 ifeq ($(USE_CCACHE),1)
   CC := ccache $(CC)
@@ -787,14 +784,24 @@ ifndef SHLIBNAME
   SHLIBNAME=$(ARCH).$(SHLIBEXT)
 endif
 
-# NOTQ3L: native game modules of every mode (code/gamecode/modes.mk); BUILD_GAMECODE=0 skips them
+# GPL-DEFRAG: gpl-defrag's own files (../assets), packed into the base folder
+ifneq ($(B),)
+ifneq ($(BUILD_CLIENT)$(BUILD_SERVER),00)
+  TARGETS += $(B)/gpl-defrag/zz-gpl-defrag.pk3
+endif
+$(B)/gpl-defrag/zz-gpl-defrag.pk3: ../scripts/pack-pk3.py $(shell find ../assets -type f)
+	$(echo_cmd) "PK3 $@"
+	$(Q)python3 -I ../scripts/pack-pk3.py ../assets $@
+endif
+
+# GPL-DEFRAG: gpl-defrag's native game modules from ../code (gamecode.mk); BUILD_GAMECODE=0 skips them
 ifndef BUILD_GAMECODE
   BUILD_GAMECODE=1
 endif
 ifneq ($(BUILD_GAMECODE),0)
 ifneq ($(B),)
-  include code/gamecode/modes.mk
-  TARGETS += $(MODULE_TARGETS)
+  include gamecode.mk
+  TARGETS += $(GC_TARGETS)
 endif
 endif
 
@@ -805,155 +812,7 @@ endif
 default: release
 all: debug release
 
-# NOTQ3L: each mode's movement at twelve frame lengths under the locked tick (tests/pmove/)
-TEST_MODES ?= not3w q3 notql
-PMOVE_TEST_SRC = tests/pmove/test_pmove.c $(addprefix code/gamecode/shared/, \
-  game/bg_pmove.c game/bg_movement.c game/bg_slidemove.c game/bg_misc.c game/bg_pmove_ql.c \
-  qcommon/q_shared.c qcommon/q_math.c) code/gamecode/shared/game/ql/*.c
-
-# NOTQ3L: no file of NOTQ3L may equal a game file: make check LEAK_AGAINST="<game data folders>"
-LEAK_AGAINST ?=
-check:
-	python3 -I scripts/leak-check.py $(foreach d,$(LEAK_AGAINST),--against $(d)) --build $(BUILD_DIR)
-
-# NOTQ3L: the libraryfolders.vdf reader of install detection, with the sanitizers
-test-vdf:
-	@mkdir -p $(BUILD_DIR)/tests
-	cc -std=gnu11 -g -fsanitize=address,undefined -fno-sanitize-recover=all -DFS_INSTALL_TEST \
-	  -o $(BUILD_DIR)/tests/test_vdf tests/vdf/test_vdf.c code/qcommon/fs_install.c \
-	  code/qcommon/q_shared.c code/qcommon/q_math.c -lm
-	$(BUILD_DIR)/tests/test_vdf
-
-# NOTQ3L: the RoQ decoder, with the sanitizers; with ffmpeg, compared against its decoding of a generated clip
-test-roq:
-	@mkdir -p $(BUILD_DIR)/tests/roq
-	cc -std=gnu11 -g -Wall -fsanitize=address,undefined -fno-sanitize-recover=all \
-	  -o $(BUILD_DIR)/tests/test_roq tests/roq/test_roq.c code/client/cl_roq.c
-	@if command -v ffmpeg >/dev/null 2>&1; then \
-	  T=$(BUILD_DIR)/tests/roq; \
-	  ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=256x128:rate=30 \
-	    -f lavfi -i sine=frequency=440:sample_rate=22050 -t 3 -c:v roqvideo -c:a roq_dpcm -ac 2 $$T/clip.roq && \
-	  ffmpeg -nostdin -hide_banner -loglevel error -y -i $$T/clip.roq -f rawvideo -pix_fmt rgba $$T/clip.rgba && \
-	  ffmpeg -nostdin -hide_banner -loglevel error -y -i $$T/clip.roq -f s16le -acodec pcm_s16le $$T/clip.s16le && \
-	  $(BUILD_DIR)/tests/test_roq $$T/clip.roq $$T/clip.rgba $$T/clip.s16le; \
-	else \
-	  echo "test-roq: no ffmpeg, comparison skipped"; $(BUILD_DIR)/tests/test_roq; \
-	fi
-
-test-factory:
-	@mkdir -p $(BUILD_DIR)/tests
-	cc -std=gnu11 -g -w -fsanitize=address,undefined -fno-sanitize-recover=all -ffunction-sections -Wl,--gc-sections \
-	  -DQAGAME -DNOTQ3L_MODE_notql -include code/gamecode/modes/notql/mode.h -Icode/gamecode/shared/game \
-	  -o $(BUILD_DIR)/tests/test_factory tests/factory/test_factory.c \
-	  code/gamecode/shared/qcommon/q_shared.c code/gamecode/shared/qcommon/q_math.c -lm
-	$(BUILD_DIR)/tests/test_factory
-
-test-mappool:
-	@mkdir -p $(BUILD_DIR)/tests
-	cc -std=gnu11 -g -w -fsanitize=address,undefined -fno-sanitize-recover=all -ffunction-sections -Wl,--gc-sections \
-	  -DQAGAME -DNOTQ3L_MODE_notql -include code/gamecode/modes/notql/mode.h -Icode/gamecode/shared/game \
-	  -o $(BUILD_DIR)/tests/test_mappool tests/mappool/test_mappool.c \
-	  code/gamecode/shared/qcommon/q_shared.c code/gamecode/shared/qcommon/q_math.c -lm
-	$(BUILD_DIR)/tests/test_mappool
-
-# NOTQ3L: quakepub's commands against the other plugins' (no server); MINQLXTENDED names the package's folder
-test-minq3x:
-	python3 -W ignore tests/minq3x/test_overrides.py
-
-# NOTQ3L: the killcam's snapshot ring (cg_killcam_ring.h), with the sanitizers
-test-killcam:
-	@mkdir -p $(BUILD_DIR)/tests
-	cc -std=gnu11 -g -w -fsanitize=address,undefined -fno-sanitize-recover=all \
-	  -DCGAME -DNOTQ3L_MODE_notql -include code/gamecode/modes/notql/mode.h -Icode/gamecode/shared/qcommon \
-	  -Icode/gamecode/shared/game -Icode/gamecode/shared/cgame \
-	  -o $(BUILD_DIR)/tests/test_killcam tests/killcam/test_killcam_ring.c
-	$(BUILD_DIR)/tests/test_killcam
-
-test-crosshair:
-	@mkdir -p $(BUILD_DIR)/tests
-	cc -std=gnu11 -g -Wall -fsanitize=address,undefined -fno-sanitize-recover=all \
-	  -Icode/gamecode/shared/qcommon -o $(BUILD_DIR)/tests/test_crosshair tests/crosshair/test_ql_crosshair.c -lm
-	$(BUILD_DIR)/tests/test_crosshair
-
-# NOTQ3L: the development time nudge's gate (code/client/cl_devnudge.h)
-test-devnudge:
-	@mkdir -p $(BUILD_DIR)/tests
-	cc -std=gnu11 -g -Wall -fsanitize=address,undefined -fno-sanitize-recover=all \
-	  -Icode/qcommon -o $(BUILD_DIR)/tests/test_devnudge tests/devnudge/test_devnudge.c code/qcommon/q_shared.c code/qcommon/q_math.c -lm
-	$(BUILD_DIR)/tests/test_devnudge
-
-HITBOX_TEST_CC ?= cc
-HITBOX_TEST_EXE ?= $(BUILD_DIR)/tests/test_hitbox
-HITBOX_TEST_RUN ?=
-
-test-hitbox:
-	@mkdir -p $(BUILD_DIR)/tests
-	$(HITBOX_TEST_CC) -std=gnu11 -O2 -fno-fast-math -ffp-contract=off -Icode/qcommon -Icode/gamecode/shared \
-	  -o $(HITBOX_TEST_EXE) tests/hitbox/test_hitbox.c code/qcommon/cm_hitshape.c \
-	  code/qcommon/q_shared.c code/qcommon/q_math.c -lm
-	$(HITBOX_TEST_RUN) $(HITBOX_TEST_EXE)
-
-test-pmove:
-	@mkdir -p $(BUILD_DIR)/tests
-	@set -e; for m in $(TEST_MODES); do \
-	  echo "test-pmove $$m"; \
-	  cc -std=gnu11 -O1 -fno-fast-math -ffp-contract=off -w -DCGAME -DNOTQ3L -DNOTQ3L_MODE_$$m \
-	    -include code/gamecode/modes/$$m/mode.h -Icode/gamecode/shared/game -Icode/gamecode/shared/qcommon \
-	    -o $(BUILD_DIR)/tests/test_pmove_$$m $(call PMOVE_TEST_SRC,$$m) -lm; \
-	  $(BUILD_DIR)/tests/test_pmove_$$m tests/pmove/expected-$$m.txt; \
-	done
-
-# NOTQ3L: g_moveType 3 and 4 against the player's own Quake Live: make test-qlmove QL_GAME_DLL="<qagamex86.dll>"
-QL_GAME_DLL ?=
-test-qlmove:
-	@mkdir -p $(BUILD_DIR)/tests/qlmove
-	@set -e; for m in $(TEST_MODES); do \
-	  cc -std=gnu11 -O2 -fno-fast-math -ffp-contract=off -w -DCGAME -DNOTQ3L -DNOTQ3L_MODE_$$m \
-	    -include code/gamecode/modes/$$m/mode.h -Icode/gamecode/shared/game -Icode/gamecode/shared/qcommon \
-	    -o $(BUILD_DIR)/tests/qlmove/ours_$$m tests/qlmove/ours.c $(filter-out tests/%,$(PMOVE_TEST_SRC)) -lm; \
-	done
-	python3 -I tests/qlmove/run.py $(BUILD_DIR)/tests/qlmove "$(QL_GAME_DLL)" $(TEST_MODES)
-
-# NOTQ3L: dayentech plays Quake 3 maps only (the dedicated server of BUILD_DIR's release build)
-test-mapsonly:
-	NOTQ3L_BUILD=$(BUILD_DIR)/release-$(COMPILE_PLATFORM)-$(COMPILE_ARCH) python3 -m pytest -q -p no:cacheprovider tests/mapsonly
-
-test-altents:
-	NOTQ3L_BUILD=$(BUILD_DIR)/release-$(COMPILE_PLATFORM)-$(COMPILE_ARCH) python3 -m pytest -q -p no:cacheprovider tests/altents
-
-test-startrandommap:
-	NOTQ3L_BUILD=$(BUILD_DIR)/release-$(COMPILE_PLATFORM)-$(COMPILE_ARCH) python3 -m pytest -q -p no:cacheprovider tests/startrandommap
-
-test-deploy:
-	python3 -m pytest -q -p no:cacheprovider tests/deploy
-
-test-package:
-	python3 -m pytest -q -p no:cacheprovider tests/package
-
-# NOTQ3L: packages in build/dist/ (docs/packaging.md); LEAK_AGAINST as in check
-dist-linux:
-	$(MAKE) release
-	python3 scripts/make-dist.py linux $(foreach d,$(LEAK_AGAINST),--leak-against $(d))
-
-dist-windows:
-	$(MAKE) PLATFORM=mingw64 ARCH=x86_64 USE_SDL=0 release
-	python3 scripts/make-dist.py windows $(foreach d,$(LEAK_AGAINST),--leak-against $(d))
-
-dist: dist-linux dist-windows
-
-# Optional, Linux only: the server plugin that runs minqlxtended. It links this machine's Python, so it
-# is not part of the packages.
-PYTHON_CONFIG ?= python3-config
-MINQLX_DIR = $(BUILD_DIR)/release-$(COMPILE_PLATFORM)-$(COMPILE_ARCH)/notql
-
-minqlx:
-	@mkdir -p $(MINQLX_DIR)/minqlx
-	$(CC) -O2 -g -Wall -fPIC -shared -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=3 \
-		$$($(PYTHON_CONFIG) --includes) code/plugin/minqlx.c -o $(MINQLX_DIR)/minqlx$(COMPILE_ARCH).so \
-		$$($(PYTHON_CONFIG) --embed --ldflags) -Wl,-z,relro,-z,now
-	cp code/plugin/minqlx/_minqlxtended.py $(MINQLX_DIR)/minqlx/
-
-.PHONY: minqlx test-minq3x test-roq test-altents test-startrandommap test-mapsonly test-mappool test-killcam test-crosshair test-devnudge test-pmove test-qlmove test-vdf test-factory test-hitbox test-deploy test-package dist dist-linux dist-windows check
+# GPL-DEFRAG: NOTQ3L's test, packaging and minqlx targets are not imported (engine/IMPORT.md)
 
 debug:
 	@$(MAKE) targets B=$(BD) CFLAGS="$(CFLAGS) $(DEBUG_CFLAGS)" LDFLAGS="$(LDFLAGS) $(DEBUG_LDFLAGS)" V=$(V)
@@ -986,7 +845,7 @@ endif
 # an informational message, then start building
 targets: makedirs tools
 	@echo ""
-	@echo "Building NOTQ3L in $(B):"
+	@echo "Building gpl-defrag in $(B):"
 	@echo ""
 	@echo "  VERSION: $(VERSION)"
 	@echo "  PLATFORM: $(PLATFORM)"
@@ -1901,17 +1760,6 @@ ifeq ($(HAVE_VM_COMPILED),true)
   endif
 endif
 
-$(B)/notq3l/zz-notq3l.pk3: scripts/pack-pk3.py $(shell find assets/notq3l -type f)
-	$(echo_cmd) "PK3 $@"
-	$(Q)python3 -I scripts/pack-pk3.py assets/notq3l $@
-
-# a mode's own files (its factories), in its folder
-define MODE_PK3_RULE
-$(B)/$1/zz-$1.pk3: scripts/pack-pk3.py $(shell find assets/$1 -type f)
-	$$(echo_cmd) "PK3 $$@"
-	$$(Q)python3 -I scripts/pack-pk3.py assets/$1 $$@
-endef
-$(foreach m,$(MODES),$(if $(wildcard assets/$(m)),$(eval $(call MODE_PK3_RULE,$(m)))))
 
 $(B)/$(TARGET_SERVER): $(Q3DOBJ)
 	$(echo_cmd) "LD $@"

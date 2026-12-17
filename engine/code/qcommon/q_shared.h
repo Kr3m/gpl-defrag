@@ -26,13 +26,13 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // q_shared.h -- included first by ALL program modules.
 // A user mod should never modify this file
 
-// NOTQ3L: product names, the one place for them
-#define PRODUCT_NAME          "NOTQ3L"
-#define PRODUCT_SHORTNAME     "notq3l"
+// GPL-DEFRAG: product names, the one place for them
+#define PRODUCT_NAME          "GPL Defrag"
+#define PRODUCT_SHORTNAME     "gpl-defrag"
 #define PRODUCT_VERSION       "0.1"
-#define HOMEPATH_NAME_UNIX    ".notq3l"
-#define HOMEPATH_NAME_MACOSX  "NOTQ3L"
-#define HOMEPATH_NAME_WIN     "NOTQ3L"
+#define HOMEPATH_NAME_UNIX    ".gpl-defrag"
+#define HOMEPATH_NAME_MACOSX  "GPL-Defrag"
+#define HOMEPATH_NAME_WIN     "GPL-Defrag"
 
 #define Q3_VERSION            PRODUCT_NAME " " PRODUCT_VERSION
 #ifndef SVN_VERSION
@@ -52,7 +52,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define NOTQ3L_RATE_FLOOR     80000		// bytes a second; sv_minRate cannot go below it
 #define NOTQ3L_RATE_DEFAULT   125000
 
-#define DEFAULT_GAME			"not3w"	// NOTQ3L: the mode used when none is named
+// GPL-DEFRAG: one game, no modes: no DEFAULT_GAME, fs_game stays empty and BASEGAME is the game
 
 #define BASEGAME				PRODUCT_SHORTNAME
 #define BASEDEMO				"demoq3"
