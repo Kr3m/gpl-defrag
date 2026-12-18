@@ -1,7 +1,7 @@
 # gpl-defrag's native game modules, built from ../code by the engine Makefile.
 # Copyright (C) 2026 Kevin Remisoski (Kr3m). GPL-2.0-or-later.
 #
-# The source lists are build/linux-qvm/srcs.mk's, so the native modules and the QVMs hold the same files.
+# The source lists are ../code/srcs.mk's. Native only: no QVM build (decision 2026-12-18).
 # Output: $(B)/$(BASEGAME_DIR)/{qagame,cgame,ui}$(SHLIBNAME), objects in $(B)/$(BASEGAME_DIR)/obj/.
 # No fast-math and no FP contraction: movement must give the same result on every build.
 
@@ -11,10 +11,7 @@ QADIR = $(GAMECODE_DIR)/game
 CGDIR = $(GAMECODE_DIR)/cgame
 UIDIR = $(GAMECODE_DIR)/q3_ui
 
-include ../build/linux-qvm/srcs.mk
-
-# srcs.mk names the QVM syscall stubs (*.asm); the native modules use the C ones
-gc_names = $(foreach f,$1,$(if $(filter %.asm,$(f)),$(basename $(notdir $(f))),$(f)))
+include ../code/srcs.mk
 
 GC_CFLAGS = -std=gnu99 -pipe -fPIC -fvisibility=hidden -fno-strict-aliasing \
   -fno-fast-math -ffp-contract=off -Wall -Wno-unused-result -MMD -DGPL_DEFRAG
@@ -53,7 +50,7 @@ $(GC_OUT)/obj/$1/%.o: $(QADIR)/%.c
 	@mkdir -p $$(@D)
 	$$(Q)$$(CC) $$(GC_CFLAGS) $4 -c -o $$@ $$<
 
-$(GC_OUT)/$2$(SHLIBNAME): $(addprefix $(GC_OUT)/obj/$1/,$(addsuffix .o,$(call gc_names,$3)))
+$(GC_OUT)/$2$(SHLIBNAME): $(addprefix $(GC_OUT)/obj/$1/,$(addsuffix .o,$3))
 	$$(echo_cmd) "GAME_LD $$@"
 	$$(Q)$$(CC) -o $$@ $$^ $$(GC_LDFLAGS)
 

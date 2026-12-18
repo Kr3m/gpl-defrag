@@ -31,6 +31,7 @@ parity suite once Kr3m picks its harness (`claude-notes/01-status.md`).
 | 2026-12-17 | Kr3m | No cgame code from OSP2-BE. The SuperHUD comes from NOTQ3L; from OSP2-BE only its UI, tailored for DeFRaG and for CGAZ; the menus have cvar parity with DeFRaG |
 | 2026-12-17 | Kr3m | CGAZ: proxymod's code may be ported now; Kr3m clean-rooms it later. Until then a build with it is GPL-3 |
 | 2026-12-17 | Kr3m | Tests run headless and muted, never take focus or use the primary monitor, and every test process is killed by PID and checked with `pgrep`. Each test has its own PDF report with its own themed cover, plus an overall report; reports never credit AI, the code is Kr3m's |
+| 2026-12-18 | Kr3m | Native only: gpl-defrag has no QVM support. The engine loads native modules only and the game code is built native only; the QVM builds are gone |
 
 **Proposed, waiting for the user's go:** the physics parity harness: a test-only QVM build of our own engine running
 DeFRaG's `qagame.qvm` (recommended) or oDFe running DeFRaG (`claude-notes/physics-parity.md`).
@@ -160,14 +161,14 @@ A prompt starts with up to three switches; if one is missing, use the default (l
    - user-visible text or UI → the 640×480 virtual screen with wide-screen bias, colour codes escaped where players type text, a headless screenshot (`scripts/headless.sh`);
    - movement or anything that touches pmove → the physics parity suite, VQ3 and CPM, at every fps (`claude-notes/physics-parity.md`);
    - outside call (network, process, file) → timeouts, size limits, failure handling, a no-op when unconfigured, secrets never logged;
-   - new source file, module or target → `build/linux-qvm/srcs.mk` (the native build reads it too) and `engine/gamecode.mk`.
+   - new source file, module or target → `code/srcs.mk` and `engine/gamecode.mk`.
 3. **Implement** within the rules below and the area notes.
 4. **Verify the behaviour.** Build, then the area's tests (the parity suite for movement) with new tests for the change (normal case, refusals, edge cases). Every security rule gets a regression test. Where there are no automated tests yet: run the area's headless checks, and list the rest in the handover.
 5. **Security and robustness review** (full). Check: (1) **trust**: every action that needs permission checks it where the action runs, not only where it is shown; client input is never trusted by the server; no access to other users' or hidden data; (2) **input**: everything from the network, files, users, maps or plugins is length- and range-checked; no injection into format strings, console commands or configstrings; buffers and string copies are bounded; (3) **output**: user-controlled text is escaped for where it is shown; (4) **secrets**: never in logs, output, saved files or crash reports; (5) **failure**: bad input or a failing dependency can't crash or hang the program, or corrupt stored data; (6) **dependencies**: the security releases of Quake3e, SDL2 and the libraries in `engine/code/lib*`; fix what applies. Record the review in the commit message ("Security review: …").
 6. **Persistence and compatibility check** (full): the checklist below.
 7. **Docs.** `README.md`, `docs/` (cvars, commands, setup), the menus' help lines, `engine/IMPORT.md` and every `IMPORT.md` for copied code.
 8. **Notes.** Update `CLAUDE.md` and the area's notes file (see **Keeping the notes useful**).
-9. **Final check.** `make -C engine -j$(nproc)` and the QVM build pass, with no new warnings, and the area's tests pass. Commit; afterwards the working tree must be clean (`git status --short` empty), so no file is left out.
+9. **Final check.** `make -C engine -j$(nproc)` passes with no new warnings, and the area's tests pass. Commit; afterwards the working tree must be clean (`git status --short` empty), so no file is left out.
 10. **Hand over** in a few lines: what changed; the commit and its title; the verification results (and the manual checks still to do); decisions and open points; what a person must do next (release steps, config, data migration, server or client updates); the notes you changed.
 
 ### Keeping the notes useful
@@ -187,9 +188,10 @@ A prompt starts with up to three switches; if one is missing, use the default (l
 
 - **Licences:** gpl-defrag's code is GPL-2.0-or-later; copied code keeps its licence and is recorded (source, commit,
   date, licence) in an `IMPORT.md`. proxymod-derived code is GPL-3.0-or-later until Kr3m clean-rooms it.
-- **Native modules only:** the shipped game loads no QVM. The QVM build in `build/linux-qvm` is a developer build.
+- **Native only:** gpl-defrag has no QVM support. The engine loads native modules only and the game code is built
+  native only; never bring back a QVM build or the interpreter.
 - **Physics:** the same start and inputs land in the same place at every fps (125 to uncapped) and match DeFRaG 1:1;
-  game code is built without fast-math or FP contraction, and native and QVM builds compute the same thing.
+  game code is built without fast-math or FP contraction, and the Linux and Windows builds compute the same thing.
 - **Tests:** headless (dedicated server, or `scripts/headless.sh` for the client), muted (`s_initsound 0`), never a
   window on the user's screens, never focus taken, never the primary monitor; every test process is started with
   `setsid`, killed by its PID or process group after the run, and `pgrep` confirms none is left.
@@ -214,8 +216,7 @@ A prompt starts with up to three switches; if one is missing, use the default (l
 ## Build and tools
 
 - **Build:** `make -C engine -j$(nproc)`: client, dedicated server, renderers, the native modules and
-  `zz-gpl-defrag.pk3` in `engine/build/release-linux-x86_64/`. QVMs (developer only):
-  `PATH=$PWD/build/linux-qvm/tools:$PATH make -C build/linux-qvm`.
+  `zz-gpl-defrag.pk3` in `engine/build/release-linux-x86_64/`.
 - **Run:** in that folder, `./gpl-defrag.x64 +set fs_q3path <folder that holds baseq3> +set fs_mapspath ~/.q3a/defrag
   +map st1` (`claude-notes/engine.md`).
 - **Test and lint:** headless checks with `scripts/headless.sh`; the parity suite arrives with step 5. No linter: build
@@ -224,8 +225,8 @@ A prompt starts with up to three switches; if one is missing, use the default (l
 ## Must not break
 
 - The client and the dedicated server load a DeFRaG map with the native modules (`claude-notes/engine.md`).
-- Native and QVM builds of the shared game code compute the same thing: no `va_arg( ap, char )`, no `long` for 32-bit
-  values.
+- The shared game code computes the same thing on Linux and Windows x86_64: no `va_arg( ap, char )`, no `long` for
+  32-bit values (64 bits on Linux, 32 on Windows).
 
 ## Area index
 

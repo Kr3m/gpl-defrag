@@ -1,5 +1,8 @@
+# Source lists of gpl-defrag's native game modules, read by engine/gamecode.mk.
+# One name per .c file; bg_* and q_* come from code/game. Native only: no QVM build (decision 2026-12-18).
+
 QA_SRC = \
- g_main $(QADIR)/g_syscalls.asm \
+ g_main g_syscalls \
  bg_misc bg_lib bg_pmove bg_slidemove bg_phy \
  q_math q_shared \
  ai_dmnet ai_dmq3 ai_team ai_main ai_chat ai_cmd ai_vcmd \
@@ -8,7 +11,7 @@ QA_SRC = \
  g_trigger g_unlagged g_utils g_weapon \
 
 CG_SRC = \
- cg_main $(CGDIR)/cg_syscalls.asm \
+ cg_main cg_syscalls \
  cg_consolecmds cg_draw cg_drawtools cg_effects cg_ents cg_event cg_info \
  cg_localents cg_marks cg_players cg_playerstate cg_predict cg_scoreboard \
  cg_servercmds cg_snapshot cg_view cg_weapons \
@@ -16,7 +19,7 @@ CG_SRC = \
  q_math q_shared \
 
 UI_SRC = \
- ui_main $(UIDIR)/ui_syscalls.asm \
+ ui_main ui_syscalls \
  ui_gameinfo ui_atoms ui_cinematics ui_connect ui_controls2 ui_demo2 \
  ui_mfield ui_credits ui_menu ui_ingame ui_confirm ui_setup ui_options \
  ui_display ui_sound ui_network ui_playermodel ui_players ui_playersettings \

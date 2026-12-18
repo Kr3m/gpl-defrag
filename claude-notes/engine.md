@@ -12,7 +12,7 @@ and `engine/IMPORT-NOTQ3L.md` (where NOTQ3L's engine came from: Quake3e `8209fb4
 - `engine/Makefile`, `CNAME` / `DNAME`: `gpl-defrag.x64`, `gpl-defrag.ded.x64`, renderers
   `gpl-defrag_{opengl,vulkan}_x86_64.so`.
 - `engine/gamecode.mk`: the native `qagame`, `cgame`, `ui` from `../code` (`game`, `cgame`, `q3_ui`), with the source
-  lists of `build/linux-qvm/srcs.mk`, so QVM and native modules hold the same files. `-fno-fast-math
+  lists of `code/srcs.mk`. Native only, no QVM build (decision 2026-12-18). `-fno-fast-math
   -ffp-contract=off` (movement must give the same result on every build), `-Wl,--no-undefined` (a missing source is a
   link error, not a module that fails to load).
 - `engine/Makefile`, *GPL-DEFRAG: gpl-defrag's own files*: `../assets` packed by `scripts/pack-pk3.py` into
@@ -28,15 +28,13 @@ and `engine/IMPORT-NOTQ3L.md` (where NOTQ3L's engine came from: Quake3e `8209fb4
 - Headless client: `scripts/headless.sh ./gpl-defrag.x64 +set s_initsound 0 … +screenshotJPEG name +quit`, run with
   `setsid`, then kill its process group and check `pgrep -af "gpl-defrag|Xvfb"`. Never a bare `xvfb-run`: the
   desktop is Wayland and SDL would open a window on the user's screens.
-- The QVMs still build for development: `PATH=$PWD/tools:$PATH make -C build/linux-qvm` (not shipped, never loaded by
-  the engine).
 
 ## Must stay true
 
 - Client and dedicated server load a DeFRaG map with the native modules (headless check, 2026-12-17: `st1`, race
   countdown on screen).
-- Native builds of the shared game code: no `va_arg( ap, char )` (gcc makes it a trap), no `long` for 32-bit bit
-  tricks (`Q_rsqrt`): native x86_64 `long` is 64 bits, the QVM's 32 (fixed in `c00d9e1`).
+- The shared game code: no `va_arg( ap, char )` (gcc makes it a trap), no `long` for 32-bit bit tricks (`Q_rsqrt`):
+  `long` is 64 bits on Linux x86_64 and 32 on Windows (fixed in `c00d9e1`).
 - The engine's locked tick (`sv_fps` 125, `pmove_fixed` 1, `pmove_msec` 8, from NOTQ3L) stays: it is what makes the
   same inputs land in the same place at every frame rate.
 
@@ -48,5 +46,7 @@ and `engine/IMPORT-NOTQ3L.md` (where NOTQ3L's engine came from: Quake3e `8209fb4
 - NOTQ3L's test, packaging and minqlx targets are not imported; the Windows cross-build
   (`PLATFORM=mingw64`) is untried here.
 - `build/linux/Makefile` (the old native build) lacks `bg_phy.o` and links without `--no-undefined`, so its modules
-  would not load: use `make -C engine`.
+  would not load, and `build/win32-msvc` is as old: use `make -C engine`. The game code still has dead `Q3_VM` branches.
 - No `default.cfg` of gpl-defrag's own yet: the one in the player's `pak0.pk3` is used.
+- `build/linux-qvm` keeps only git-ignored leftovers (a link to Kr3m's workspace, old QVMs and `pak000.pk3`); they
+  are Kr3m's to keep or remove.

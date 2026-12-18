@@ -35,8 +35,9 @@ hand-over between sessions: a new session reads `CLAUDE.md`, then this.
 |---|---|---|---|
 | 1 | The engine lives in `engine/` with its own Makefile; the game code stays in `code/` | the engine at the root, as in NOTQ3L | move the tree, `engine/gamecode.mk` paths |
 | 1 | `fs_game` stays empty: `gpl-defrag` is the base game, no modes | a `DEFAULT_GAME` mode | `q_shared.h`, *GPL-DEFRAG* lines |
-| 1 | gpl-defrag's assets packed as `gpl-defrag/zz-gpl-defrag.pk3` by `scripts/pack-pk3.py` | `pak000.pk3` with 7z, as the QVM build does | `engine/Makefile` |
+| 1 | gpl-defrag's assets packed as `gpl-defrag/zz-gpl-defrag.pk3` by `scripts/pack-pk3.py` | `pak000.pk3` with 7z, as the old QVM build did | `engine/Makefile` |
 | 1 | The OSP2-BE SuperHUD port removed before NOTQ3L's comes in | fixing the port | revert `6df0e66` |
+| 2 | Native only: the QVM build files, their tools and the `.asm` syscall stubs deleted; the source lists moved to `code/srcs.mk` | keeping a QVM developer build | revert the commit *Drop the QVM builds* |
 
 ## Verification log
 
