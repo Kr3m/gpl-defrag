@@ -34,6 +34,8 @@ physics parity suite against a test-only oDFe running DeFRaG (`claude-notes/01-s
 | 2026-12-18 | Kr3m | Native only: gpl-defrag has no QVM support. The engine loads native modules only and the game code is built native only; the QVM builds are gone |
 | 2026-12-18 | Kr3m | The project may move from C99 to a modern C standard: the engine and the game code are built as gnu17 (Claude's pick, the engine's own; C23 later if Kr3m wants it) |
 | 2026-12-18 | Kr3m | The parity reference is a test-only, never-shipped patched copy of oDFe running DeFRaG 1.91.31, matched at 125 fps (8 ms steps); no oDFe code goes into gpl-defrag |
+| 2026-12-18 | Kr3m | The menus are tailored for DeFRaG and CGAZ: every option (DeFRaG's cvarlist and proxymod's `mdd_cgaz*`) is in a menu, organised so it makes sense |
+| 2026-12-18 | Kr3m | Every feature passes NOTQ3L's security audits (`tmp/NOTQ3L/claude-notes/security.md`) before it is committed |
 
 **Working assumptions, not confirmed by the user** (say so when they matter, and ask before building on
 them): the player's Quake 3 data comes from `fs_q3path` and DeFRaG maps from `fs_mapspath`, read at run time and
@@ -197,6 +199,11 @@ A prompt starts with up to three switches; if one is missing, use the default (l
 - **Reports:** each test its own PDF with its own themed cover, plus an overall report. They name Kevin Remisoski
   (Kr3m) as the author and never credit AI.
 - **Platforms:** Linux x86_64 first; Windows x86_64 cross-built with mingw from the same Makefile.
+- **Security audits:** every change passes NOTQ3L's audits before it is committed: the sanitizer build
+  (`make -C engine SANITIZE=1`) run clean on the server and a headless client, clang's static analyzer with no new
+  finding, a fuzz target and a round-trip test for every reader of outside input, components and CVEs recorded,
+  reproducible builds. Until NOTQ3L's audit tooling is ported, run what exists and say what was not run
+  (`claude-notes/security.md`).
 - Input is hostile: length- and range-check everything from files and the network.
 - Failure is a message, not a crash.
 - Nothing leaves the machine by default.
@@ -248,3 +255,4 @@ A prompt starts with up to three switches; if one is missing, use the default (l
 | CGAZ HUD | `code/cgame/` | `cgaz.md` |
 | DeFRaG cvar parity | `tests/cvars/` | `defrag-cvars.md` |
 | Physics parity suite; the test-only oDFe | `tests/odfe/` | `physics-parity.md` |
+| Security audits (NOTQ3L's) | `engine/Makefile` (`SANITIZE`) | `security.md` |

@@ -22,6 +22,7 @@ Start with `00-init-prompt.md` in a new session, or `01-status.md` to see where 
 | `cgaz.md` | the CGAZ HUD |
 | `defrag-cvars.md` | DeFRaG's cvars: the parity inventory |
 | `physics-parity.md` | the physics parity suite and its harness |
+| `security.md` | the security audits every feature passes (NOTQ3L's), what gpl-defrag has of them, findings |
 
 ## Templates
 
