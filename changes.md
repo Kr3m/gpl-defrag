@@ -37,3 +37,6 @@ and the commit log; the area notes have the detail. `tools/docs/md2pdf.py change
   code compiles to the same machine code as before.
 - **Parity reference (2026-12-18):** at your go, the parity suite compares against a test-only patched oDFe running
   DeFRaG at 125 fps. None of oDFe's code goes into gpl-defrag.
+- **DeFRaG's cvars (2026-12-18):** at your suggestion, base DeFRaG's own cvarlist (821 cvars) is now the reference for
+  the menus' parity, with a check that compares ours with it. 273 of the 533 DeFRaG's modules use are still missing
+  here; the menus step closes that.

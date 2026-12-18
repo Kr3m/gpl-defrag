@@ -219,7 +219,9 @@ A prompt starts with up to three switches; if one is missing, use the default (l
   `zz-gpl-defrag.pk3` in `engine/build/release-linux-x86_64/`.
 - **Run:** in that folder, `./gpl-defrag.x64 +set fs_q3path <folder that holds baseq3> +set fs_mapspath ~/.q3a/defrag
   +map st1` (`claude-notes/engine.md`).
-- **Test and lint:** headless checks with `scripts/headless.sh`; the parity suite arrives with step 5. No linter: build
+- **Test and lint:** headless checks with `scripts/headless.sh`; the DeFRaG cvar check
+  `tests/cvars/check.sh <folder that holds baseq3> ~/.q3a/defrag` (`claude-notes/defrag-cvars.md`); the parity suite
+  arrives with step 5. No linter: build
   warnings are read.
 
 ## Must not break
@@ -244,5 +246,5 @@ A prompt starts with up to three switches; if one is missing, use the default (l
 | Engine: layout, build, run, what was changed | `engine/`, `engine/IMPORT.md`, `engine/gamecode.mk` | `engine.md` |
 | SuperHUD and the DeFRaG menus | `code/cgame/`, `code/q3_ui/`, `assets/hud/` | `hud-ui.md` |
 | CGAZ HUD | `code/cgame/` | `cgaz.md` |
-| DeFRaG cvar parity | | `defrag-cvars.md` |
-| Physics parity suite | | `physics-parity.md` |
+| DeFRaG cvar parity | `tests/cvars/` | `defrag-cvars.md` |
+| Physics parity suite; the test-only oDFe | `tests/odfe/` | `physics-parity.md` |

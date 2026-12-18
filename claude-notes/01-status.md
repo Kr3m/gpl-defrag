@@ -48,3 +48,6 @@ None.
 - 2026-12-18: native only and gnu17: `make -C engine` builds everything with no new warnings; `bg_pmove`,
   `bg_slidemove`, `bg_phy`, `bg_misc`, `bg_lib`, `q_math`, `q_shared`, `g_active` and `g_main` compile to the same
   machine code as with gnu99; the dedicated server loads `st1` with the native qagame; no process left.
+- 2026-12-18: DeFRaG's own cvarlist (821 cvars) dumped headless from the test-only oDFe into
+  `tests/cvars/defrag-1.91.31.tsv`; `tests/cvars/check.sh` on gpl-defrag: 260 of DeFRaG's 533 module cvars present,
+  273 missing, 14 other defaults, 23 other flags (the menus step closes this); no test process left.

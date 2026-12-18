@@ -33,5 +33,5 @@
 - `beui_cvar_desc.c` and `beui_settings_data.c` become DeFRaG's cvar table (`defrag-cvars.md`): one place for name,
   default, flags, range and the help line, shared by the menus and the in-game help.
 - **Cvar parity:** every cvar DeFRaG 1.91.31 registers exists in gpl-defrag with the same name, default and archive
-  flags, and the menus reach every user-facing one. Inventory and how it is checked: `defrag-cvars.md`.
+  flags, and the menus reach every user-facing one. The reference and its check: `defrag-cvars.md`.
 - Check: headless screenshots of every screen; a test that walks the menu table and finds every DeFRaG cvar.

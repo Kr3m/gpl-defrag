@@ -1,0 +1,823 @@
+# DeFRaG 1.91.31 cvars: cvarlist of the test-only oDFe running base DeFRaG (tests/cvars/make-reference.sh).
+# name	flags	default	modules (the DeFRaG QVMs that name it, or engine)
+//trap_GetValue	R	700	engine
+activeAction	-		engine
+arch	-	linux x86_64	engine
+bot_aasoptimize	-	0	qagame
+bot_challenge	-	0	qagame
+bot_debug	C	0	engine
+bot_developer	C	0	qagame
+bot_enable	L	0	qagame,ui
+bot_fastchat	-	0	qagame
+bot_forceclustering	-	0	qagame
+bot_forcereachability	-	0	qagame
+bot_forcewrite	-	0	qagame
+bot_grapple	-	0	qagame
+bot_groundonly	-	1	engine
+bot_interbreedbots	C	10	qagame
+bot_interbreedchar	C		qagame
+bot_interbreedcycle	C	20	qagame
+bot_interbreedwrite	C		qagame
+bot_maxdebugpolys	-	2	engine
+bot_minplayers	-	0	qagame
+bot_nochat	-	0	qagame
+bot_pause	C	0	qagame
+bot_reachability	-	0	engine
+bot_reloadcharacters	-	0	qagame
+bot_report	C	0	qagame
+bot_rocketjump	-	1	qagame
+bot_saveroutingcache	-	0	qagame
+bot_testclusters	C	0	qagame
+bot_testichat	-	0	qagame
+bot_testrchat	-	0	qagame
+bot_testsolid	C	0	qagame
+bot_thinktime	-	100	qagame
+bot_visualizejumppads	C	0	qagame
+capturelimit	SA	8	cgame,qagame,ui
+cg_animspeed	C	1	cgame
+cg_autoswitch	A	1	cgame,ui
+cg_bobpitch	A	0.002	cgame
+cg_bobroll	A	0.002	cgame
+cg_bobup	A	0.005	cgame
+cg_brassTime	A	2500	cgame,ui
+cg_cameraOrbit	C	0	cgame,ui
+cg_cameraOrbitDelay	A	50	cgame,ui
+cg_centertime	-	3	cgame,ui
+cg_crosshairColor	A	7	cgame,ui
+cg_crosshairHealth	A	1	cgame,ui
+cg_crosshairSize	A	24	cgame,ui
+cg_crosshairX	A	0	cgame,ui
+cg_crosshairY	A	0	cgame,ui
+cg_debuganim	C	0	cgame
+cg_debugevents	C	0	cgame
+cg_debugposition	C	0	cgame
+cg_deferPlayers	A	1	cgame
+cg_draw2D	A	1	cgame,ui
+cg_draw3dIcons	A	1	cgame,ui
+cg_drawAmmoWarning	A	1	cgame,ui
+cg_drawAttacker	A	1	cgame,ui
+cg_drawBBox	-	0	cgame
+cg_drawCrosshair	A	4	cgame,ui
+cg_drawCrosshairNames	A	1	cgame,ui
+cg_drawDamage	A	1	cgame,ui
+cg_drawFPS	A	0	cgame,ui
+cg_drawFriend	A	1	cgame,ui
+cg_drawGun	A	1	cgame,ui
+cg_drawIcons	A	1	cgame,ui
+cg_drawRewards	A	1	cgame,ui
+cg_drawSnapshot	A	0	cgame
+cg_drawStatus	A	1	cgame,ui
+cg_drawTeamOverlay	A	0	cgame,ui
+cg_drawTimer	A	0	cgame,ui
+cg_errordecay	-	100	cgame
+cg_footsteps	A	1	cgame,ui
+cg_forceModel	A	0	cgame,ui
+cg_fov	A	90	cgame,ui
+cg_gibs	A	1	cgame,ui
+cg_gunX	-	0	cgame
+cg_gunY	-	0	cgame
+cg_gunZ	-	0	cgame
+cg_ignore	-	0	cgame
+cg_lagometer	A	1	cgame,ui
+cg_lagometer_x	A	1	cgame
+cg_lagometer_y	A	1	cgame
+cg_marks	A	1	cgame,ui
+cg_muzzleFlash	A	0	cgame
+cg_nochatbeep	A	0	cgame,ui
+cg_noDamageKick	A	0	cgame
+cg_noFallKick	A	0	cgame
+cg_noplayeranims	C	0	cgame
+cg_nopredict	-	0	cgame
+cg_noProjectileTrail	A	0	cgame,ui
+cg_noTaunt	A	0	cgame
+cg_noVoiceChats	A	0	cgame,ui
+cg_noVoiceText	A	0	cgame,ui
+cg_oldPlasma	A	1	cgame,ui
+cg_oldRail	A	1	cgame,ui
+cg_oldRocket	A	1	cgame,ui
+cg_predictItems	UA	1	cgame,qagame
+cg_railTrailTime	A	400	cgame,ui
+cg_runpitch	A	0.002	cgame
+cg_runroll	A	0.005	cgame
+cg_scorePlums	A	1	cgame,ui
+cg_shadows	A	1	cgame,ui
+cg_showmiss	-	0	cgame
+cg_simpleItems	A	0	cgame,ui
+cg_smoothClients	UA	0	cgame
+cg_stats	-	0	cgame
+cg_stereoSeparation	RA	0	cgame
+cg_swingSpeed	C	0.3	cgame
+cg_teamChatHeight	A	0	cgame,ui
+cg_teamChatsOnly	A	0	cgame,ui
+cg_teamChatTime	A	3000	cgame
+cg_thirdPerson	-	0	cgame,ui
+cg_thirdPersonAngle	C	0	cgame,ui
+cg_thirdPersonRange	C	40	cgame,ui
+cg_timescaleFadeEnd	-	1	cgame
+cg_timescaleFadeSpeed	-	0	cgame
+cg_tracerchance	C	0.4	cgame
+cg_tracerlength	C	100	cgame
+cg_tracerwidth	C	1	cgame
+cg_trueLightning	A	0.0	cgame,ui
+cg_viewsize	A	100	cgame,ui
+cg_zoomfov	A	22.5	cgame,ui
+ch_recordMessage	A	1	cgame
+cl_allowDownload	A	0	ui
+cl_anglespeedkey	-	1.5	engine
+cl_anonymous	UA	0	engine
+cl_autoNudge	-	0	engine
+cl_autoRecordDemo	A	0	engine
+cl_aviFrameRate	A	25	engine
+cl_aviMotionJpeg	A	1	engine
+cl_aviPipeFormat	A	-preset medium -crf 23 -vcodec libx264 -flags +cgop -pix_fmt yuvj420p -bf 2 -codec:a aac -strict -2 -b:a 160k -movflags faststart	engine
+cl_conColor	-	60 60 70 220	engine
+cl_consoleKeys	A	~ ` 0x7e 0x60	engine
+cl_debugMove	-	0	engine
+cl_downloadName	-		ui
+cl_drawRecording	A	1	engine
+cl_forceavidemo	-	0	engine
+cl_freelook	A	1	ui
+cl_guid	UR		engine
+cl_guidServerUniq	A	1	engine
+cl_lanForcePackets	A	1	engine
+cl_maxpackets	A	125	engine
+cl_maxPing	A	800	ui
+cl_motd	-	0	engine
+cl_motdString	R		engine
+cl_mouseAccel	A	0	engine
+cl_mouseAccelOffset	A	5	engine
+cl_mouseAccelStyle	A	0	engine
+cl_nodelta	-	0	engine
+cl_noprint	-	0	ui
+cl_packetdelay	C	0	engine
+cl_packetdup	A	1	engine
+cl_paused	R	0	cgame,ui
+cl_pitchspeed	A	140	engine
+cl_reconnectArgs	A		engine
+cl_renderer	AL	opengl	engine
+cl_run	A	1	ui
+cl_running	R	0	cgame,qagame
+cl_serverStatusResendTime	-	750	engine
+cl_showMouseRate	-	0	engine
+cl_shownet	-	0	engine
+cl_showSend	-	0	engine
+cl_showTimeDelta	-	0	engine
+cl_timeNudge	-	0	engine
+cl_timeout	-	200	engine
+cl_yawspeed	A	140	engine
+cm_noAreas	C	0	engine
+cm_noCurves	C	0	engine
+cm_playerCurveClip	AC	1	engine
+color1	UA	4	qagame
+color2	UA	5	qagame
+com_affinityMask	A		engine
+com_blood	A	1	cgame,qagame
+com_buildScript	-	0	cgame,qagame,ui
+com_cameraMode	C	0	cgame
+com_errorMessage	R		ui
+com_hunkMegs	AL	512	engine
+com_introplayed	A	1	engine
+com_maxfps	-	125	cgame,qagame,ui
+com_maxfpsUnfocused	A	60	engine
+com_showtrace	C	0	engine
+com_skipIdLogo	A	1	engine
+com_speeds	-	0	engine
+com_yieldCPU	A	1	engine
+com_zoneMegs	AL	12	engine
+con_autoclear	A	1	engine
+con_filter	A	0	engine
+con_filter0	A		engine
+con_filter1	A		engine
+con_filter2	A		engine
+con_filter3	A		engine
+con_filter4	A		engine
+con_filter5	A		engine
+con_filter6	A		engine
+con_filter7	A		engine
+con_filter8	A		engine
+con_filter9	A		engine
+con_height	A	0.5	engine
+con_heightAlt	A	1.0	engine
+con_heightCtrl	A	0.25	engine
+con_heightShift	A	0.5	engine
+con_notifyKeep	A	0	engine
+con_notifyLines	A	3	engine
+con_notifyTime	A	3	engine
+con_notifyX	A	0	engine
+con_notifyY	A	0	engine
+con_scale	A	1	engine
+con_timedisplay	A	3	engine
+con_timestamp	A	1	engine
+con_togglespeed	-	3	engine
+debuggraph	C	0	engine
+dedicated	L	0	cgame,qagame,ui
+defrag_bspcrc	sRL		cgame,qagame
+defrag_clfps	s	0	cgame,qagame
+defrag_demoPlayback	-	0	cgame,ui
+defrag_flags	SRL	0	cgame,qagame
+defrag_gametype	SRL		cgame,qagame
+defrag_mode	SRL		cgame,qagame
+defrag_obs	sRL		cgame,qagame
+defrag_route	sRL		cgame,qagame
+defrag_servername	-	localhost	cgame,ui
+defrag_svfps	s	0	cgame,qagame
+defrag_vers	SRL		cgame,qagame
+defrag_version_client	R		cgame
+defrag_version_server	R		cgame
+developer	-	0	cgame
+df_accel_AdjustMaxSpeed	A	1	cgame,ui
+df_accel_Draw	A	0	cgame,ui
+df_accel_FontSize	A	7	cgame,ui
+df_accel_HistoryResetSpeed	A	100	cgame,ui
+df_accel_Mode	A	0	cgame,ui
+df_accel_OffsetX	A	0	cgame,ui
+df_accel_OffsetY	A	0	cgame,ui
+df_accel_Output	A	0	cgame,ui
+df_accel_Scale	A	-1.2	cgame,ui
+df_ar_format	A	$map.$-route[$gt.$phys.$-mode]$m.$-s.$-ms($pl.$plc)	cgame,ui
+df_ar_speedcapture_format	A	0	cgame,ui
+df_ar_stopdelay	A	3000	cgame,ui
+df_ar_targetfolder	-	./	cgame,ui
+df_ar_verbose	-	0	cgame,ui
+df_autorecord	A	3	cgame,ui
+df_checkpoints	A	2	cgame,ui
+df_chs0_DisplayType	A	0	cgame,ui
+df_chs0_Draw	A	0	cgame,ui
+df_chs0_FontColor	A	7	cgame,ui
+df_chs0_FontShadow	A	0	cgame,ui
+df_chs0_FontSize	A	8	cgame,ui
+df_chs0_FontTransparency	A	1.00	cgame,ui
+df_chs0_LabelColor	A	7	cgame,ui
+df_chs0_OffsetX	A	0	cgame,ui
+df_chs0_OffsetY	A	0	cgame,ui
+df_chs1_ComboSeparator	A	/	cgame,ui
+df_chs1_DisplayType	A	0	cgame,ui
+df_chs1_Draw	A	0	cgame,ui
+df_chs1_EnableCombos	A	0	cgame,ui
+df_chs1_FontColor	A	7	cgame,ui
+df_chs1_FontShadow	A	1	cgame,ui
+df_chs1_FontSize	A	10	cgame,ui
+df_chs1_FontTransparency	A	1.00	cgame,ui
+df_chs1_Info1	A	0	cgame,ui
+df_chs1_Info2	A	0	cgame,ui
+df_chs1_Info3	A	0	cgame,ui
+df_chs1_Info4	A	0	cgame,ui
+df_chs1_Info5	A	0	cgame,ui
+df_chs1_Info6	A	0	cgame,ui
+df_chs1_Info7	A	0	cgame,ui
+df_chs1_Info8	A	0	cgame,ui
+df_chs1_LabelColor	A	7	cgame,ui
+df_chs1_LabelType	A	0	cgame,ui
+df_chs1_OffsetX	A	0	cgame,ui
+df_chs1_OffsetY	A	0	cgame,ui
+df_chs2_ComboSeparator	A	/	cgame,ui
+df_chs2_DisplayType	A	1	cgame,ui
+df_chs2_Draw	A	0	cgame,ui
+df_chs2_EnableCombos	A	0	cgame,ui
+df_chs2_FontColor	A	7	cgame,ui
+df_chs2_FontShadow	A	1	cgame,ui
+df_chs2_FontSize	A	8	cgame,ui
+df_chs2_FontTransparency	A	1.00	cgame,ui
+df_chs2_Info1	A	0	cgame,ui
+df_chs2_Info2	A	0	cgame,ui
+df_chs2_Info3	A	0	cgame,ui
+df_chs2_Info4	A	0	cgame,ui
+df_chs2_Info5	A	0	cgame,ui
+df_chs2_Info6	A	0	cgame,ui
+df_chs2_Info7	A	0	cgame,ui
+df_chs2_Info8	A	0	cgame,ui
+df_chs2_LabelColor	A	7	cgame,ui
+df_chs2_LabelType	A	1	cgame,ui
+df_chs2_OffsetX	A	-300	cgame,ui
+df_chs2_OffsetY	A	100	cgame,ui
+df_chs_UsePredicted	A	0	cgame,ui
+df_cl_alwaysDrawItems	A	1	cgame
+df_cl_respawnMsec	UA	250	cgame,qagame
+df_competition	SL		cgame,qagame,ui
+df_country	A	CountryHere	cgame,ui
+df_dbg_1mstimer	-	0	qagame
+df_demos_CameraMode	A	0	cgame,ui
+df_demos_CameraTransitionSpeed	A	50	cgame,ui
+df_demos_CamOffsetAngleX	-	0	cgame,ui
+df_demos_CamOffsetAngleY	-	0	cgame,ui
+df_demos_CamOffsetAngleZ	-	0	cgame,ui
+df_demos_CamOffsetPositionX	-	0	cgame,ui
+df_demos_CamOffsetPositionY	-	0	cgame,ui
+df_demos_CamOffsetPositionZ	-	0	cgame,ui
+df_demos_CamOffsetRadiusF	-	0	cgame,ui
+df_demos_CamOffsetRadiusR	-	0	cgame,ui
+df_demos_CamOffsetRadiusU	-	0	cgame,ui
+df_demos_CamSeqMode	-		cgame,ui
+df_demos_CamSeqPosition	-		cgame,ui
+df_demos_CamSeqSpeed	-		cgame,ui
+df_demos_CurrentListVars	-	0 0	ui
+df_demos_CurrentPath	-		ui
+df_demos_exitAfterPlayback	-	0	ui
+df_demos_HideLocalEntities	A	0	cgame,ui
+df_demos_HidePacketEntities	A	0	cgame,ui
+df_demos_ModSupport	-	0	cgame,ui
+df_demos_ReplayDrawMask	A	32767	cgame,ui
+df_demos_ReplayFilename	A	$demoname	cgame,ui
+df_demos_ReplayMode	A	1	cgame,ui
+df_demos_Seek	-	0.00	cgame,ui
+df_demos_UICompatibility	A	1	ui
+df_demos_UnlockThirdPersonPitch	A	0	cgame,ui
+df_demos_validation	A	0	cgame,ui
+df_drawBesttime	A	1	cgame,ui
+df_drawCheckpointEvents	A	1	cgame,ui
+df_drawCheckpointStats	A	1	cgame,ui
+df_drawJumpmeters	A	0	cgame,ui
+df_drawSpeed	A	1	cgame,ui
+df_gametype	L	0	cgame,qagame,ui
+df_ghost1_PlayCameraMode	A	0	cgame,ui
+df_ghost1_PlayDrawMissiles	A	2	cgame,ui
+df_ghost1_PlayDrawPlayer	A	3	cgame,ui
+df_ghost1_PlayLoop	A	0	cgame,ui
+df_ghost1_PlayTimescale	A	1.0	cgame,ui
+df_ghost1_RecordFileFormat	A	2	cgame,ui
+df_ghost1_RecordInterval	A	50	cgame,ui
+df_ghost1_RecordView	A	0	cgame,ui
+df_ghost2_PlayCameraMode	A	0	cgame,ui
+df_ghost2_PlayDrawMissiles	A	2	cgame,ui
+df_ghost2_PlayDrawPlayer	A	3	cgame,ui
+df_ghost2_PlayLoop	A	0	cgame,ui
+df_ghost2_PlayTimescale	A	1.0	cgame,ui
+df_ghost2_RecordFileFormat	A	2	cgame,ui
+df_ghost2_RecordInterval	A	50	cgame,ui
+df_ghost2_RecordView	A	0	cgame,ui
+df_ghosts_AutoMode	A	4	cgame,ui
+df_ghosts_AutoModeMP	A	0	cgame,ui
+df_ghosts_CheckPVS	A	1	cgame,ui
+df_ghosts_Command	-		cgame,ui
+df_ghosts_DrawOutput	A	0	cgame,ui
+df_ghosts_FileExtension	A		cgame,ui
+df_ghosts_LiveAmmo	A	0	cgame,ui
+df_ghosts_MiniviewBorderSize	A	4	cgame,ui
+df_ghosts_MiniviewCameraMode	A	1	cgame,ui
+df_ghosts_MiniviewDraw	A	3	cgame,ui
+df_ghosts_MiniviewDrawGun	A	1	cgame,ui
+df_ghosts_MiniviewFOV	A	90	cgame,ui
+df_ghosts_MiniviewOffsetX	A	235	cgame,ui
+df_ghosts_MiniviewOffsetY	A	-155	cgame,ui
+df_ghosts_MiniviewSize	A	25	cgame,ui
+df_ghosts_NoDrawRadius	A	200	cgame,ui
+df_ghosts_SelfMissilesOnly	A	1	cgame,ui
+df_ghosts_SpriteInfo	A		cgame,ui
+df_ghosts_SpriteSize	A	8	cgame,ui
+df_hook_Type	L	0	cgame,qagame,ui
+df_hud	A	1	cgame,ui
+df_hud_3DIcons	A	1	cgame,ui
+df_hud_cgaz	A	0	cgame,ui
+df_hud_cgaz_opacity	A	0.5	cgame
+df_hud_cgaz_ypos	A	256	cgame
+df_hud_color	A	4	cgame,ui
+df_hud_colorRGB	A		cgame,ui
+df_hud_colorwarning	A	1	cgame,ui
+df_hud_drawSpectFollow	A	2	cgame,ui
+df_hud_drawStatus	-	1	cgame,ui
+df_hud_fontcolor	A	7	cgame,ui
+df_hud_fontcolorRGB	A		cgame,ui
+df_hud_fontshadow	A	1	cgame,ui
+df_hud_forceteamcolors	A	1	cgame,ui
+df_hud_frameTransparency	A	1.0	cgame
+df_hud_scoreboard_showSpectators	A	1	cgame
+df_hud_scoreboard_size	A	0	cgame
+df_hud_transparency	A	0.25	cgame,ui
+df_hud_videocapture_enable	-	0	cgame,ui
+df_hud_videocapture_fontcolor	A	7	cgame,ui
+df_hud_videocapture_fontjustify	A	0	cgame,ui
+df_hud_videocapture_fontshadow	A	1	cgame,ui
+df_hud_videocapture_fontsize	A	16	cgame,ui
+df_hud_videocapture_x	A	320	cgame,ui
+df_hud_videocapture_y	A	240	cgame,ui
+df_keymaps	-	0	cgame,ui
+df_keymaps_back	-		cgame,ui
+df_keymaps_forward	-		cgame,ui
+df_keymaps_movedown	-		cgame,ui
+df_keymaps_moveleft	-		cgame,ui
+df_keymaps_moveright	-		cgame,ui
+df_keymaps_moveup	-		cgame,ui
+df_lg_Knockback	L	0	cgame,qagame,ui
+df_mode_fastcaps	L	2	qagame,ui
+df_mode_tricksmode	L	2	qagame,ui
+df_mp_InterferenceOff	sL	3	qagame,ui
+df_mp_NoDrawRadius	A	200	cgame,ui
+df_mp_TrackPlayerNum	-	-1	cgame,ui
+df_name	UA		cgame,qagame,ui
+df_ndm_damage	L	0	cgame,qagame,ui
+df_ndm_itemsSpawn	L	1	cgame,qagame,ui
+df_ndm_nomover	L	0	qagame,ui
+df_ndm_nopad	L	0	cgame,qagame,ui
+df_ndm_noteleport	L	0	cgame,qagame,ui
+df_ndm_powerups	L	0	cgame,qagame,ui
+df_ndm_timer_checkpoint	L		cgame,qagame,ui
+df_ndm_timer_start	L		cgame,qagame,ui
+df_ndm_timer_stop	L		cgame,qagame,ui
+df_ndm_weaponsPickup	L	0	cgame,qagame,ui
+df_ndm_weaponsSet	L	1022	cgame,qagame,ui
+df_noEndOfRunStats	A	0	cgame
+df_noTargetPrint	A	0	cgame
+df_ob_AllSlopes	A	0	cgame,ui
+df_ob_Fast	A	1	cgame,ui
+df_ob_KillOBs	L	0	cgame,qagame,ui
+df_ob_OffsetStartPosZ	-	0.00	cgame,ui
+df_ob_OffsetStopPosZ	-	0.00	cgame,ui
+df_player_SmokeTrails	A	0.00	cgame,ui
+df_player_Sprites	A	1	cgame,ui
+df_promode	SL	0	cgame,qagame,ui
+df_recfiles_keepLatest	A	0	cgame,ui
+df_recfiles_session	-		cgame,ui
+df_script_onJoinTeam	A	0	cgame
+df_script_onMapLoad	A	0	cgame,ui
+df_script_onRespawn	A	0	cgame,ui
+df_sound_flagGrabbing	A	0	cgame,ui
+df_sound_leadChanges	A	1	cgame
+df_sv_script_idleCfg	A		qagame
+df_sv_script_idleDelay	A	50	qagame
+df_tieOverwrites	A	1	cgame
+df_transitions	-		cgame,ui
+df_ui_CursorColor	A	0.50 0.80 1.00 1.00	ui
+df_ui_CustomMenu	A	2	ui
+df_ui_DisplayCVarName	A	1	ui
+df_ui_ListbarColor	A	1.00 0.00 0.00 0.30	ui
+df_ui_PulseColor	A	1.00 1.00 1.00 1.00	ui
+df_ui_StatusColor	A	1.00 1.00 1.00 1.00	ui
+df_ui_TextColorBig	A	1.00 0.00 0.00 1.00	ui
+df_ui_TextColorDisabled	A	0.50 0.50 0.50 1.00	ui
+df_ui_TextColorHighlight	A	1.00 1.00 0.00 1.00	ui
+df_ui_TextColorLabel	A	1.00 1.00 0.00 1.00	ui
+df_ui_TextColorMedium	A	0.00 0.00 1.00 1.00	ui
+df_ui_TextColorValue	A	1.00 0.00 0.00 1.00	ui
+df_unit	A	0	cgame,ui
+df_varHelpers_DrawOutput	A	0	cgame,ui
+df_vote_allow_clientkick	A	1	qagame
+df_vote_allow_devmap	A	1	qagame
+df_vote_allow_gametype	A	0	qagame
+df_vote_allow_interference	A	0	qagame
+df_vote_allow_kick	A	1	qagame
+df_vote_allow_killobs	A	1	qagame
+df_vote_allow_map	A	1	qagame
+df_vote_allow_map_restart	A	1	qagame
+df_vote_allow_mode	A	1	qagame
+df_vote_allow_nextmap	A	1	qagame
+df_vote_allow_promode	A	1	qagame
+df_vote_allowVotes	A	1	qagame
+df_vote_maxVotes	A	5	qagame
+df_vote_passVoteOnRatio	A	.6	qagame
+df_vote_voteDelay	A	30	qagame
+dl_source	A	http://ws.q3df.org/getpk3bymapname.php/%m	engine
+dl_usebaseq3	A	0	engine
+dmflags	SC	0	cgame,qagame
+fixedtime	C	0	engine
+fraglimit	SA	20	cgame,qagame,ui
+fs_basegame	I	baseq3	engine
+fs_basepath	I	<path>	qagame
+fs_copyfiles	I	0	engine
+fs_debug	-	0	engine
+fs_excludeReference	AL		engine
+fs_game	sI	defrag	cgame,qagame,ui
+fs_homepath	I	<path>	engine
+fs_steampath	I		engine
+g_allowVote	A	1	cgame,qagame
+g_arenasFile	RI		qagame,ui
+g_banIPs	A		cgame,qagame
+g_blueTeam	-		cgame,qagame
+g_botsFile	RI		qagame,ui
+g_debugAlloc	-	0	cgame,qagame
+g_debugDamage	-	0	cgame,qagame
+g_debugMove	-	0	cgame,qagame
+g_doWarmup	R	0	cgame,qagame
+g_enableBreath	-	0	qagame
+g_enableDust	-	0	qagame
+g_filterBan	A	1	cgame,qagame
+g_forcerespawn	-	20	cgame,qagame
+g_friendlyFire	A	0	cgame,qagame,ui
+g_gametype	SUL	0	cgame,qagame,ui
+g_gravity	sC	800	cgame,qagame
+g_inactivity	-	0	cgame,qagame
+g_killWallbug	AL	1	qagame
+g_knockback	sC	1000	cgame,qagame
+g_listEntity	-	0	cgame,qagame
+g_log	A	games.log	cgame,qagame
+g_logSync	A	0	cgame,qagame
+g_maxGameClients	SAL	0	cgame,qagame
+g_motd	-		cgame,qagame
+g_needpass	SR	0	cgame,qagame
+g_password	U		cgame,qagame
+g_podiumDist	-	80	cgame,qagame
+g_podiumDrop	-	70	cgame,qagame
+g_quadfactor	C	3	cgame,qagame
+g_rankings	-	0	cgame,qagame
+g_redTeam	-		cgame,qagame
+g_restarted	R	0	cgame,qagame
+g_smoothClients	-	1	cgame,qagame
+g_spAwards	A		ui
+g_speed	sC	320	cgame,qagame
+g_spScores1	A		ui
+g_spScores2	A		ui
+g_spScores3	A		ui
+g_spScores4	A		ui
+g_spScores5	A		ui
+g_spSkill	AL	2	qagame,ui
+g_spVideos	A		ui
+g_synchronousClients	s	1	cgame,qagame,ui
+g_teamAutoJoin	A	0	cgame,qagame
+g_teamForceBalance	A	0	cgame,qagame
+g_warmup	A	20	cgame,qagame
+g_weaponrespawn	C	5	cgame,qagame
+g_weaponTeamRespawn	C	5	cgame,qagame
+gamedate	R	Feb 29 2024	cgame,qagame
+gamename	SR	defrag	cgame,qagame
+graphheight	C	32	engine
+graphscale	C	1	engine
+graphshift	C	0	engine
+handicap	UA	100	qagame,ui
+headmodel	UA	sarge	cgame,qagame,ui
+in_forceCharset	A	1	engine
+in_keyboardDebug	A	0	engine
+in_mouse	A	1	engine
+in_nograb	-	0	engine
+journal	I	0	engine
+logfile	-	0	engine
+m_filter	A	0	ui
+m_forward	A	0.25	engine
+m_menuSensitivity	A	1	engine
+m_pitch	A	0.022	ui
+m_side	A	0.25	engine
+m_yaw	A	0.022	engine
+mapname	SR	nomap	cgame,qagame,ui
+model	UA	sarge	cgame,qagame,ui
+name	UA	UnnamedPlayer	cgame,qagame,ui
+net_dropsim	-		engine
+net_enabled	AL	3	engine
+net_ip	L	0.0.0.0	engine
+net_ip6	L	::	engine
+net_mcast6addr	AL	ff04::696f:7175:616b:6533	engine
+net_mcast6iface	AL		engine
+net_port	L	27960	engine
+net_port6	L	27960	engine
+net_qport	I	42608	engine
+net_socksEnabled	AL	0	engine
+net_socksPassword	AL		engine
+net_socksPort	AL	1080	engine
+net_socksServer	AL		engine
+net_socksUsername	AL		engine
+nextmap	-		qagame,ui
+o3j_version	SRLC	1016	cgame,qagame
+password	U		qagame
+pmove_fixed	s	1	cgame,qagame,ui
+pmove_msec	s	8	cgame,qagame,ui
+protocol	SR	68	cgame,ui
+r_allowExtensions	AL	1	ui
+r_allowSoftwareGL	L	0	engine
+r_ambientScale	C	0.6	engine
+r_anaglyphMode	A	0	engine
+r_aviMotionJpegQuality	A	90	engine
+r_bloom	A	0	engine
+r_bloom_blend_base	A	1	engine
+r_bloom_filter_size	A	6	engine
+r_bloom_intensity	A	0.5	engine
+r_bloom_modulate	A	0	engine
+r_bloom_passes	AL	5	engine
+r_bloom_reflection	A	0	engine
+r_bloom_threshold	A	0.6	engine
+r_bloom_threshold_mode	A	0	engine
+r_clear	-	0	engine
+r_colorbits	AL	0	ui
+r_colorMipLevels	L	0	engine
+r_customheight	AL	1024	engine
+r_customPixelAspect	AL	1	engine
+r_customwidth	AL	1600	engine
+r_debuglight	-	0	engine
+r_debugSort	C	0	engine
+r_debugSurface	C	0	engine
+r_defaultImage	AL		engine
+r_depthbits	AL	0	ui
+r_detailtextures	AL	1	engine
+r_directedScale	C	1	engine
+r_displayRefresh	L	0	engine
+r_dlightBacks	A	1	engine
+r_dlightIntensity	A	1.0	engine
+r_dlightMode	A	1	engine
+r_dlightSaturation	A	1	engine
+r_dlightScale	A	0.5	engine
+r_dlightSpecColor	A	-0.25	engine
+r_dlightSpecPower	A	8	engine
+r_drawBuffer	C	GL_BACK	engine
+r_drawentities	C	1	engine
+r_drawSun	A	0	engine
+r_drawworld	C	1	engine
+r_dynamiclight	A	1	ui
+r_ext_compiled_vertex_array	AL	1	engine
+r_ext_compressed_textures	AL	0	engine
+r_ext_max_anisotropy	AL	8	engine
+r_ext_multisample	A	0	engine
+r_ext_multitexture	AL	1	engine
+r_ext_supersample	AL	0	engine
+r_ext_texture_env_add	AL	1	engine
+r_ext_texture_filter_anisotropic	AL	1	engine
+r_facePlaneCull	A	1	engine
+r_fastsky	A	0	ui
+r_fbo	AL	0	engine
+r_finish	A	0	ui
+r_flareCoeff	C	150	engine
+r_flareFade	C	10	engine
+r_flares	AL	0	engine
+r_flareSize	C	40	engine
+r_fullbright	L	0	engine
+r_fullscreen	AL	1	ui
+r_gamma	A	1	ui
+r_glDriver	AL	libGL.so.1	ui
+r_greyscale	A	0	engine
+r_hdr	A	0	engine
+r_ignoreGLErrors	A	1	engine
+r_ignorehwgamma	AL	0	engine
+r_inGameVideo	A	1	engine
+r_intensity	AL	1	engine
+r_lightmap	-	0	engine
+r_lockpvs	C	0	engine
+r_lodbias	A	0	ui
+r_lodCurveError	A	250	engine
+r_lodscale	C	5	engine
+r_mapGreyScale	AL	0	engine
+r_mapOverBrightBits	AL	2	engine
+r_marksOnTriangleMeshes	A	0	engine
+r_maxpolys	L	8192	engine
+r_maxpolyverts	L	32768	engine
+r_mergeLightmaps	AL	1	engine
+r_mode	AL	-2	ui
+r_modeFullscreen	AL	-2	engine
+r_neatsky	AL	0	engine
+r_nobind	C	0	engine
+r_noborder	AL	0	engine
+r_nocull	C	0	engine
+r_nocurves	C	0	engine
+r_nomip	AL	0	engine
+r_noportals	-	0	engine
+r_norefresh	C	0	engine
+r_novis	C	0	engine
+r_offsetFactor	C	-1	engine
+r_offsetunits	C	-2	engine
+r_overBrightBits	AL	1	engine
+r_picmip	AL	0	ui
+r_portalOnly	C	0	engine
+r_printShaders	-	0	engine
+r_railCoreWidth	A	6	engine
+r_railSegmentLength	A	32	engine
+r_railWidth	A	16	engine
+r_renderClipBrushes	A	0	engine
+r_renderClipBrushesShader	A	tcRenderShader	engine
+r_renderHeight	AL	600	engine
+r_renderScale	AL	0	engine
+r_renderSlickSurfaces	A	0	engine
+r_renderSlickSurfacesShader	A	tcRenderShader	engine
+r_renderTriggerBrushes	A	0	engine
+r_renderTriggerBrushesShader	A	tcRenderShader	engine
+r_renderWidth	AL	800	engine
+r_roundImagesDown	AL	1	engine
+r_saveFontData	-	0	engine
+r_screenshotJpegQuality	A	90	engine
+r_showcluster	C	0	engine
+r_showImages	-	0	engine
+r_shownormals	C	0	engine
+r_showsky	-	0	engine
+r_showtris	C	0	engine
+r_simpleMipMaps	AL	1	engine
+r_singleShader	L	0	engine
+r_skipBackEnd	C	0	engine
+r_speeds	C	0	engine
+r_stencilbits	AL	8	ui
+r_stereoEnabled	AL	0	engine
+r_stereoSeparation	A	64	engine
+r_subdivisions	AL	4	ui
+r_swapInterval	AL	0	engine
+r_texturebits	AL	0	ui
+r_textureMode	A	GL_LINEAR_MIPMAP_NEAREST	ui
+r_vbo	AL	0	engine
+r_vertexLight	AL	0	ui
+r_znear	C	4	engine
+r_zproj	A	64	engine
+rate	UA	25000	qagame,ui
+rconAddress	-		engine
+rconPassword	-		engine
+s_ambient	AL	1	cgame,ui
+s_doppler	A	1	engine
+s_initsound	-	1	engine
+s_musicVolume	A	0.25	cgame,ui
+s_muteWhenMinimized	A	1	engine
+s_muteWhenUnfocused	A	1	engine
+s_volume	A	0.8	cgame,ui
+scr_hud_pitch	A		engine
+scr_hud_pitch_rgba	A	.8 .8 .8 .8	engine
+scr_hud_pitch_thickness	A	2	engine
+scr_hud_pitch_width	A	10	engine
+scr_hud_pitch_x	A	320	engine
+scr_hud_snap_auto	A	1	engine
+scr_hud_snap_def	A	45	engine
+scr_hud_snap_draw	A	0	engine
+scr_hud_snap_h	A	8	engine
+scr_hud_snap_rgba1	A	.02 .1 .02 .4	engine
+scr_hud_snap_rgba2	A	.05 .05 .05 .1	engine
+scr_hud_snap_speed	A	0	engine
+scr_hud_snap_y	A	248	engine
+sensitivity	A	5	ui
+server1	A		ui
+server10	A		ui
+server11	A		ui
+server12	A		ui
+server13	A		ui
+server14	A		ui
+server15	A		ui
+server16	A		ui
+server2	A		ui
+server3	A		ui
+server4	A		ui
+server5	A		ui
+server6	A		ui
+server7	A		ui
+server8	A		ui
+server9	A		ui
+session0	-	0 0 416 1 0 0 0 0 0.000000 0.000000 0.000000 0 0	engine
+sex	UA	male	cgame,qagame,ui
+showdrop	-	0	engine
+showpackets	-	0	engine
+snaps	UA	125	qagame
+sv_allowDownload	S	1	engine
+sv_cheats	sR	1	cgame,qagame,ui
+sv_clientTLD	A	0	engine
+sv_dlRate	SA	100	engine
+sv_dlURL	SA		engine
+sv_filter	A	filter.txt	engine
+sv_floodProtect	SA	1	engine
+sv_fps	-	125	cgame,qagame,ui
+sv_hostname	SA	noname	cgame,ui
+sv_keywords	S		engine
+sv_killserver	-	0	ui
+sv_lanForceRate	A	1	engine
+sv_levelTimeReset	A	1	engine
+sv_mapChecksum	R		cgame,qagame
+sv_mapname	SR		cgame,qagame
+sv_master1	IA	master.quake3arena.com	engine
+sv_master2	IA	master.ioquake3.org	engine
+sv_master3	IA	master.maverickservers.com	engine
+sv_master4	A		engine
+sv_master5	A		engine
+sv_maxclients	SAL	8	cgame,qagame,ui
+sv_maxclientsPerIP	A	3	engine
+sv_maxRate	SA	0	engine
+sv_minRate	SA	0	engine
+sv_noReferencedPaks	A	1	engine
+sv_packetdelay	C	0	engine
+sv_padPackets	-	0	engine
+sv_pakNames	sR		cgame
+sv_paks	sR		cgame
+sv_paused	R	0	engine
+sv_privateClients	S	0	engine
+sv_privatePassword	-		engine
+sv_pure	sL	1	cgame,qagame,ui
+sv_reconnectlimit	-	3	engine
+sv_referencedPakNames	sR		cgame
+sv_referencedPaks	sR		cgame
+sv_running	R	0	cgame,ui
+sv_serverid	sR	0	ui
+sv_timeout	-	200	engine
+sv_zombietime	-	2	engine
+sys_cpustring	R	detect	engine
+team_headmodel	UA	sarge	cgame,qagame,ui
+team_model	UA	sarge	cgame,qagame,ui
+teamoverlay	UR	0	cgame,qagame
+timedemo	-	0	ui
+timegraph	C	0	engine
+timelimit	SA	0	cgame,qagame,ui
+timescale	sC	1	cgame,qagame,ui
+ttycon	-	1	engine
+ttycon_ansicolor	A	0	engine
+ui_bigFont	A	0.4	cgame
+ui_browserGameType	A	0	ui
+ui_browserMaster	A	0	ui
+ui_browserShowEmpty	A	1	ui
+ui_browserShowFull	A	1	ui
+ui_browserSortKey	A	4	ui
+ui_cdkeychecked	R	0	ui
+ui_ctf_capturelimit	A	8	ui
+ui_ctf_friendly	A	0	ui
+ui_ctf_timelimit	A	30	ui
+ui_ffa_fraglimit	A	20	ui
+ui_ffa_timelimit	A	0	ui
+ui_recordSPDemo	?	0	cgame
+ui_singlePlayerActive	-	0	engine
+ui_smallFont	A	0.25	cgame
+ui_spSelection	R		ui
+ui_team_fraglimit	A	0	ui
+ui_team_friendly	A	1	ui
+ui_team_timelimit	A	20	ui
+ui_tourney_fraglimit	A	0	ui
+ui_tourney_timelimit	A	15	ui
+version	SR	Q3 1.32e linux-x86_64 Dec 17 2026	cgame
+vid_xpos	A	3	engine
+vid_ypos	A	22	engine
+viewlog	-	0	engine
+vm_cgame	A	2	engine
+vm_game	A	2	engine
+vm_rtChecks	I	15	engine
+vm_ui	A	2	engine

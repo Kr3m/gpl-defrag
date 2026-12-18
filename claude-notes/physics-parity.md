@@ -17,15 +17,16 @@ gpl-defrag is native only, so DeFRaG 1.91.31's `qagame.qvm` runs in another prog
 engine DeFRaG players use, patched with test hooks. It is a test tool only: never shipped, packaged or installed, and
 none of its code goes into gpl-defrag (Kr3m: oDFe is not used for the game).
 
-- Built from Kr3m's clone `/home/kevin/GitHub/oDFe` at `7da03278`, exported with `git archive` into a git-ignored work
-  folder of the suite; the clone is never built, patched or run in place. The project keeps only the suite's patch
+- `tests/odfe/build.sh <clone>` builds it from Kr3m's clone `/home/kevin/GitHub/oDFe` at `7da03278`, exported with
+  `git archive` into the git-ignored `tests/work/odfe`; the clone is never built, patched or run in place. The project keeps only the suite's patch
   and scripts.
 - Runs as a dedicated server: no window, no sound. DeFRaG's base pk3s (`zz-defrag_*_19x.pk3`) and the maps are read at
   run time from the player's install through links in the work folder, never copied; no player config is loaded.
 - The patch adds what oDFe lacks: a scripted client (a server-side client with no network, whose usercmds, move,
   angles, buttons, weapon and `serverTime`, come from an input file), and a dump of its player state after every
   command (origin, velocity, view angles, ground entity, `pm_flags`, `pm_time`, events, floats as exact bits).
-- The same build, run as a client under `scripts/headless.sh`, gives DeFRaG's full `cvarlist` (`defrag-cvars.md`).
+- The same build, run as a client under `scripts/headless.sh`, gives DeFRaG's full `cvarlist`
+  (`tests/cvars/make-reference.sh`, `defrag-cvars.md`).
 
 ## Our side
 
