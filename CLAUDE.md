@@ -32,6 +32,7 @@ parity suite once Kr3m picks its harness (`claude-notes/01-status.md`).
 | 2026-12-17 | Kr3m | CGAZ: proxymod's code may be ported now; Kr3m clean-rooms it later. Until then a build with it is GPL-3 |
 | 2026-12-17 | Kr3m | Tests run headless and muted, never take focus or use the primary monitor, and every test process is killed by PID and checked with `pgrep`. Each test has its own PDF report with its own themed cover, plus an overall report; reports never credit AI, the code is Kr3m's |
 | 2026-12-18 | Kr3m | Native only: gpl-defrag has no QVM support. The engine loads native modules only and the game code is built native only; the QVM builds are gone |
+| 2026-12-18 | Kr3m | The project may move from C99 to a modern C standard: the engine and the game code are built as gnu17 (Claude's pick, the engine's own; C23 later if Kr3m wants it) |
 
 **Proposed, waiting for the user's go:** the physics parity harness: a test-only QVM build of our own engine running
 DeFRaG's `qagame.qvm` (recommended) or oDFe running DeFRaG (`claude-notes/physics-parity.md`).
@@ -210,6 +211,7 @@ A prompt starts with up to three switches; if one is missing, use the default (l
 
 ## Code style
 
+- C is gnu17 in the engine and the game code (decision 2026-12-18).
 - Comment sparingly, only where the why is not obvious. Match the surrounding style.
 - Commit messages short and plain.
 

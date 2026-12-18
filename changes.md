@@ -33,3 +33,5 @@ and the commit log; the area notes have the detail. `tools/docs/md2pdf.py change
 - **Team:** Claude does the work; Hank coordinates through `taskmanager.md` and `response.md`.
 - **Native only (2026-12-18):** at your word, gpl-defrag has no QVM support. The QVM builds and their tools are gone
   and the game code is built native only.
+- **gnu17 (2026-12-18):** the game code moved from C99 to gnu17, the standard the engine already uses. The movement
+  code compiles to the same machine code as before.

@@ -12,7 +12,7 @@ and `engine/IMPORT-NOTQ3L.md` (where NOTQ3L's engine came from: Quake3e `8209fb4
 - `engine/Makefile`, `CNAME` / `DNAME`: `gpl-defrag.x64`, `gpl-defrag.ded.x64`, renderers
   `gpl-defrag_{opengl,vulkan}_x86_64.so`.
 - `engine/gamecode.mk`: the native `qagame`, `cgame`, `ui` from `../code` (`game`, `cgame`, `q3_ui`), with the source
-  lists of `code/srcs.mk`. Native only, no QVM build (decision 2026-12-18). `-fno-fast-math
+  lists of `code/srcs.mk`. Native only, no QVM build (decision 2026-12-18). `-std=gnu17`, as the engine. `-fno-fast-math
   -ffp-contract=off` (movement must give the same result on every build), `-Wl,--no-undefined` (a missing source is a
   link error, not a module that fails to load).
 - `engine/Makefile`, *GPL-DEFRAG: gpl-defrag's own files*: `../assets` packed by `scripts/pack-pk3.py` into

@@ -13,7 +13,7 @@ UIDIR = $(GAMECODE_DIR)/q3_ui
 
 include ../code/srcs.mk
 
-GC_CFLAGS = -std=gnu99 -pipe -fPIC -fvisibility=hidden -fno-strict-aliasing \
+GC_CFLAGS = -std=gnu17 -pipe -fPIC -fvisibility=hidden -fno-strict-aliasing \
   -fno-fast-math -ffp-contract=off -Wall -Wno-unused-result -MMD -DGPL_DEFRAG
 
 ifeq ($(B),$(BD))
