@@ -736,7 +736,7 @@ static void CG_DrawStatusBar( void ) {
 		trap_R_SetColor( NULL );
 		// if we didn't draw a 3D icon, draw a 2D icon for armor
 		if ( !cg_draw3dIcons.integer && cg_drawIcons.integer ) {
-			CG_DrawPic( 370 + CHAR_WIDTH*3 + TEXT_ICON_SPACE, y, ICON_SIZE, ICON_SIZE, cgs.media.armorIcon );
+			CG_DrawPic( 370 + CHAR_WIDTH*3 + TEXT_ICON_SPACE, y, ICON_SIZE, ICON_SIZE, cgs.media.armorIcon[1] );
 		}
 	}
 
@@ -1695,18 +1695,7 @@ LAGOMETER
 ===============================================================================
 */
 
-#define	LAG_SAMPLES		128
-
-
-typedef struct {
-	int		frameSamples[LAG_SAMPLES];
-	int		frameCount;
-	int		snapshotFlags[LAG_SAMPLES];
-	int		snapshotSamples[LAG_SAMPLES];
-	int		snapshotCount;
-} lagometer_t;
-
-lagometer_t		lagometer;
+lagometer_t		lagometer;	// GPL-DEFRAG: its type and sizes are in cg_local.h, for the SuperHUD
 
 /*
 ==============
@@ -1786,8 +1775,6 @@ static void CG_DrawDisconnect( void ) {
 }
 
 
-#define	MAX_LAGOMETER_PING	900
-#define	MAX_LAGOMETER_RANGE	300
 
 /*
 ==============
@@ -2695,6 +2682,8 @@ void CG_DrawTimedMenus( void ) {
 CG_Draw2D
 =================
 */
+static void CG_DrawSHUDCursor( void );
+
 static void CG_Draw2D( stereoFrame_t stereoFrame )
 {
 #ifdef MISSIONPACK
@@ -2713,6 +2702,14 @@ static void CG_Draw2D( stereoFrame_t stereoFrame )
 
 	if ( cg.snap->ps.pm_type == PM_INTERMISSION ) {
 		CG_DrawIntermission();
+		return;
+	}
+
+	// GPL-DEFRAG: the SuperHUD draws the crosshair, the centre print, the scoreboard and its elements
+	if ( cg_shud.integer && !cgs.shudOff ) {
+		CG_SHUDRoutine();
+		CG_DrawWarmup();	// the race countdown
+		CG_DrawSHUDCursor();
 		return;
 	}
 
@@ -2792,6 +2789,12 @@ static void CG_Draw2D( stereoFrame_t stereoFrame )
 		CG_DrawTimerBest(cg_timerBest_x.value, cg_timerBest_y.value, 1.0F);
 	}
 
+	CG_DrawSHUDCursor();
+}
+
+
+// GPL-DEFRAG: the scoreboard's mouse cursor, also over the SuperHUD
+static void CG_DrawSHUDCursor( void ) {
 	if ( cgs.score_catched ) {
 		float x, y, w, h;
 		trap_R_SetColor( NULL );
@@ -2802,6 +2805,21 @@ static void CG_Draw2D( stereoFrame_t stereoFrame )
 		CG_AdjustFrom640( &x, &y, &w, &h );
 		trap_R_DrawStretchPic( x, y, w, h, 0, 0, 1, 1, cgs.media.cursor );
 	}
+}
+
+
+// GPL-DEFRAG: what the SuperHUD's draw pass (CG_SHUDRoutine) draws of the stock 2D screen
+void CG_SHUDDrawCenterString( void ) {
+	CG_DrawCenterString();
+}
+
+void CG_SHUDDrawCrosshair( void ) {
+	CG_DrawCrosshair();
+}
+
+qboolean CG_SHUDDrawScoreboard( void ) {
+	cg.scoreBoardShowing = CG_DrawScoreboard();
+	return cg.scoreBoardShowing;
 }
 
 

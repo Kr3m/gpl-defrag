@@ -452,6 +452,15 @@ qboolean trap_GetValue( char *value, int valueSize, const char *key ) {
 	return syscall( dll_com_trapGetValue, value, valueSize, key );
 }
 
+// GPL-DEFRAG: the engine's extension calls by the number trap_GetValue gave, for the SuperHUD (NOTQ3L's names)
+int trap_CG_GetValue_Q3E( int cmd, char *value, int valueSize, const char *key ) {
+	return syscall( cmd, value, valueSize, key );
+}
+
+int trap_IsRecordingDemo_Q3E( int cmd ) {
+	return syscall( cmd );
+}
+
 void trap_R_AddRefEntityToScene2( const refEntity_t *re ) {
 	syscall( dll_trap_R_AddRefEntityToScene2, re );
 }

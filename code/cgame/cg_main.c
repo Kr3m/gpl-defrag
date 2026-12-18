@@ -155,6 +155,8 @@ void CG_RegisterCvars( void ) {
 	trap_Cvar_Register(NULL, "headmodel", DEFAULT_MODEL, CVAR_USERINFO | CVAR_ARCHIVE );
 	//trap_Cvar_Register(NULL, "team_model", DEFAULT_TEAM_MODEL, CVAR_USERINFO | CVAR_ARCHIVE );
 	//trap_Cvar_Register(NULL, "team_headmodel", DEFAULT_TEAM_HEAD, CVAR_USERINFO | CVAR_ARCHIVE );
+
+	CG_SHUDDefragRegisterCvars();	// GPL-DEFRAG: the SuperHUD's
 }
 
 
@@ -189,6 +191,7 @@ void CG_UpdateCvars( void ) {
 	for ( i = 0, cv = cvarTable ; i < ARRAY_LEN( cvarTable ) ; i++, cv++ ) {
 		trap_Cvar_Update( cv->vmCvar );
 	}
+	CG_SHUDDefragUpdateCvars();	// GPL-DEFRAG: the SuperHUD's, which load the HUD again when changed
 
 	// check for modications here
 
@@ -792,7 +795,9 @@ static void CG_RegisterGraphics( void ) {
 	}
 
 	cgs.media.armorModel = trap_R_RegisterModel( "models/powerups/armor/armor_yel.md3" );
-	cgs.media.armorIcon  = trap_R_RegisterShaderNoMip( "icons/iconr_yellow" );
+	cgs.media.armorIcon[0] = trap_R_RegisterShaderNoMip( "icons/iconr_green" );	// GPL-DEFRAG: all three colours
+	cgs.media.armorIcon[1] = trap_R_RegisterShaderNoMip( "icons/iconr_yellow" );
+	cgs.media.armorIcon[2] = trap_R_RegisterShaderNoMip( "icons/iconr_red" );
 
 	cgs.media.machinegunBrassModel = trap_R_RegisterModel( "models/weapons2/shells/m_shell.md3" );
 	cgs.media.shotgunBrassModel = trap_R_RegisterModel( "models/weapons2/shells/s_shell.md3" );
@@ -1696,6 +1701,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 	// clear everything
 	memset( &cgs, 0, sizeof( cgs ) );
 	memset( &cg, 0, sizeof( cg ) );
+	Com_InitZoneMemory();	// GPL-DEFRAG: the SuperHUD's memory
 	memset( cg_entities, 0, sizeof(cg_entities) );
 	memset( cg_weapons, 0, sizeof(cg_weapons) );
 	memset( cg_items, 0, sizeof(cg_items) );
@@ -1831,6 +1837,13 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 	CG_InitLocalEntities();
 
 	CG_InitMarkPolys();
+
+	// GPL-DEFRAG: the SuperHUD (NOTQ3L's), with gpl-defrag's HUD file
+	cgs.ownAssets = qtrue;
+	CG_SHUDDefragRegisterMedia();
+	if ( cg_shud.integer ) {
+		CG_SHUDLoadConfig( qtrue );
+	}
 
 	// remove the last loading update
 	cg.infoScreenText[0] = 0;

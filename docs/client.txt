@@ -121,3 +121,52 @@ Miscellaneous
     Click on score line to follow selected player
 
 
+
+
+****************************************************
+******************** SuperHUD **********************
+****************************************************
+
+The SuperHUD draws the HUD from a text file, hud/<name>.cfg. gpl-defrag's own is
+hud/defrag.cfg (in zz-gpl-defrag.pk3); put your own in <home>/baseq3/hud/.
+
+========================
+cg_shud <0|1>
+
+    1 - draw the SuperHUD from ch_file (default)
+    0 - draw the classic HUD
+
+========================
+ch_file <name>
+
+    the SuperHUD file, hud/<name>.cfg (default "defrag"). A file that is
+    missing or does not load falls back to defrag.cfg
+
+========================
+cg_shudStyle <1..4>
+
+    the style a HUD file with styles shows (default 1); other values reset to 1
+
+========================
+reloadHUD
+
+    load the SuperHUD file again
+
+========================
++shudkey1 .. +shudkey8, +shudchat
+
+    hold to show the elements a HUD file ties to that key, or the chat
+
+========================
+cg_dynamicmem
+
+    print how much of the SuperHUD's 4 MB the loaded HUD uses
+
+========================
+cg_healthLow, cg_healthMid, cg_healthColorLevels, cg_enableOSPHUD,
+cg_drawCenterMessages, cg_countdownTimer, cg_announcerText, cg_noVoteBeep,
+cg_spectPOV, cg_MaxlocationWidth, ch_ColorLocations,
+ch_FilterLocationsTeamchat, cg_shud_currentWeapons, cg_exec_shud
+
+    the SuperHUD's own settings, with NOTQ3L's names and defaults; the menus
+    step gives them their place and help

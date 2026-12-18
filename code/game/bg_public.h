@@ -1,3 +1,5 @@
+#ifndef BG_PUBLIC_H
+#define BG_PUBLIC_H
 /*
 ===========================================================================
 Copyright (C) 1999-2005 Id Software, Inc.
@@ -788,3 +790,4 @@ qboolean replace1( const char match, const char replace, char *str );
 qboolean  BigEndian( void );
 
 //#endif // __BG_PUBLIC_H
+#endif // BG_PUBLIC_H

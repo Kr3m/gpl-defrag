@@ -1,3 +1,5 @@
+#ifndef CG_LOCAL_H
+#define CG_LOCAL_H
 /*
 ===========================================================================
 Copyright (C) 1999-2005 Id Software, Inc.
@@ -406,6 +408,11 @@ typedef struct {
 	vec3_t			bodyColor;
 	vec3_t			legsColor;
 
+	// GPL-DEFRAG: read by the SuperHUD (NOTQ3L's): the round team (always the team here), the name without colours,
+	// the custom location (none here)
+	team_t			rt;
+	char			name_clean[MAX_QPATH];
+	vec3_t			customLocation;
 } clientInfo_t;
 
 
@@ -712,7 +719,29 @@ typedef struct {
 	int timer_stop;   // cg.snap->servertime - timer_start at the moment of stopping the timer (no trigger)
 	int timer_end;    // cg.snap->servertime - timer_start achieved on hitting end trigger
 	int timer_best;   // best cg.snap->servertime - timer_start achieved on hitting end trigger
+
+	// GPL-DEFRAG: read by the SuperHUD (NOTQ3L's); round and flag-drop state of game modes DeFRaG does not have
+	int				obituaryDropFlagTeam;
+	int				obituaryDropMask;
+	int				lastStanding[TEAM_NUM_TEAMS];
+	qboolean		atdInterRound;
 } cg_t;
+
+// GPL-DEFRAG: the stats window's per-weapon numbers, read by the SuperHUD (NOTQ3L's); always empty here
+typedef struct {
+	int		hits;
+	int		shots;
+	int		kills;
+	int		deaths;
+	int		pickUps;
+	int		drops;
+	float	accuracy;
+} weaponStats_t;
+typedef struct {
+	float			damageRatio;
+	qboolean		drawWindow;
+	weaponStats_t	stats[WP_NUM_WEAPONS];
+} newStatsInfo_t;
 
 
 // all of the model, shader, and sound references that are
@@ -761,7 +790,7 @@ typedef struct {
 #endif
 
 	qhandle_t	armorModel;
-	qhandle_t	armorIcon;
+	qhandle_t	armorIcon[3];	// GPL-DEFRAG: green, yellow, red (the SuperHUD picks by armour type)
 
 	qhandle_t	teamStatusBar;
 
@@ -1051,6 +1080,12 @@ typedef struct {
 	sfxHandle_t	wstbimpdSound;
 	sfxHandle_t	wstbactvSound;
 
+	// GPL-DEFRAG: icons the SuperHUD (NOTQ3L's) draws; CG_SHUDDefragRegisterMedia, 0 where gpl-defrag has none
+	qhandle_t	quadDamageIcon, battleSuitIcon, hasteIcon, invisIcon, regenIcon, flightIcon, spawnProtectionIcon;
+	qhandle_t	tempAccIcon, frozenFoeTagShader, arrowUp, arrowDown, flagAttackPOI, flagDefendPOI;
+	qhandle_t	obituariesGrenadeDirect, obituariesRocketDirect, obituariesBFGDirect, obituariesDrowned;
+	qhandle_t	obituariesMelted, obituariesLava, obituariesTelefrag, obituariesFallenCrashed, obituariesFalling;
+	qhandle_t	obituariesSkull;
 } cgMedia_t;
 
 
@@ -1173,6 +1208,34 @@ typedef struct {
 
 	float			cursorX;
 	float			cursorY;
+
+	// GPL-DEFRAG: what the SuperHUD (NOTQ3L's) reads of OSP's and OSP2-BE's client state (cg_shud_defrag.c)
+	struct {
+		qboolean	clanBaseTeamDM;
+		int			gameTypeFreeze;
+		int			osp_teamcount1;
+		int			osp_teamcount2;
+		float		pingMs;
+		int			pingCount;
+		int			lastHitTime;
+		struct {
+			qboolean	forceChat;
+			qboolean	key[8];	// +shudkey1..8
+		} shud;
+	} osp;
+	struct {
+		qboolean	isHealthLow;
+		vec4_t		healthLowColor;
+		vec4_t		redTeamColor;
+		vec4_t		blueTeamColor;
+		int			followingMe;
+		newStatsInfo_t	newStats;
+	} be;
+	qboolean		shudOff;		// no SuperHUD this session
+	qboolean		ownAssets;
+	int				startHealth, startArmor, g_moveType;
+	int				atdRoundStartTime, atdCompletedRounds, atdAttackingTeam;
+	qboolean		atdRoundRespawned;
 } cgs_t;
 
 //==============================================================================
@@ -1275,6 +1338,40 @@ void CG_DrawString( float x, float y, const char *s, const vec4_t color, float c
 #ifdef USE_NEW_FONT_RENDERER
 void CG_LoadFonts( void );
 void CG_SelectFont( int index );
+float CG_DrawStringWidth( const char *string, float charWidth, int maxChars, int flags );	// GPL-DEFRAG
+
+// GPL-DEFRAG: the SuperHUD (NOTQ3L's) as the rest of the cgame calls it; its own side is cg_shud_defrag.h
+extern vmCvar_t cg_shud;
+void Com_InitZoneMemory( void );
+void CG_SHUDLoadConfig( qboolean silent );
+void CG_SHUDRoutine( void );
+void CG_SHUDEventFrag( const char *message );
+void CG_SHUDEventChat( const char *message, int senderClientNum );
+void CG_SHUDEventObituaries( int attacker, int target, int mod, qboolean unfrozen );
+void CG_SHUDEdit_f( void );
+void CG_SHUDReload_f( void );
+void CG_DynamicMemReport( void );
+void CG_SHUDChatDown_f( void );
+void CG_SHUDChatUp_f( void );
+void CG_SHUDKey1Down_f( void );
+void CG_SHUDKey1Up_f( void );
+void CG_SHUDKey2Down_f( void );
+void CG_SHUDKey2Up_f( void );
+void CG_SHUDKey3Down_f( void );
+void CG_SHUDKey3Up_f( void );
+void CG_SHUDKey4Down_f( void );
+void CG_SHUDKey4Up_f( void );
+void CG_SHUDKey5Down_f( void );
+void CG_SHUDKey5Up_f( void );
+void CG_SHUDKey6Down_f( void );
+void CG_SHUDKey6Up_f( void );
+void CG_SHUDKey7Down_f( void );
+void CG_SHUDKey7Up_f( void );
+void CG_SHUDKey8Down_f( void );
+void CG_SHUDKey8Up_f( void );
+void CG_SHUDDefragRegisterCvars( void );
+void CG_SHUDDefragUpdateCvars( void );
+void CG_SHUDDefragRegisterMedia( void );
 #endif
 
 //
@@ -1286,6 +1383,19 @@ extern	int drawTeamOverlayModificationCount;
 extern  char systemChat[256];
 extern  char teamChat1[256];
 extern  char teamChat2[256];
+
+// GPL-DEFRAG: the lagometer's samples, shared with the SuperHUD's netgraph
+#define	LAG_SAMPLES			128
+#define	MAX_LAGOMETER_PING	900
+#define	MAX_LAGOMETER_RANGE	300
+typedef struct {
+	int		frameSamples[LAG_SAMPLES];
+	int		frameCount;
+	int		snapshotFlags[LAG_SAMPLES];
+	int		snapshotSamples[LAG_SAMPLES];
+	int		snapshotCount;
+} lagometer_t;
+extern lagometer_t	lagometer;
 
 void CG_AddLagometerFrameInfo( void );
 void CG_AddLagometerSnapshotInfo( snapshot_t *snap );
@@ -1721,3 +1831,4 @@ extern int dll_com_trapGetValue;
 extern int dll_trap_R_AddRefEntityToScene2;
 extern int dll_trap_R_AddLinearLightToScene;
 #endif
+#endif // CG_LOCAL_H

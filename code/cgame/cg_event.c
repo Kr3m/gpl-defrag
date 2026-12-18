@@ -121,6 +121,8 @@ static void CG_Obituary( entityState_t *ent ) {
 
 	message2 = "";
 
+	CG_SHUDEventObituaries( attacker, target, mod, qfalse );	// GPL-DEFRAG: the SuperHUD's obituaries
+
 	// check for single client messages
 
 	switch( mod ) {
@@ -238,7 +240,11 @@ static void CG_Obituary( entityState_t *ent ) {
 			CG_CenterPrint( s, SCREEN_HEIGHT * 0.30, BIGCHAR_WIDTH );
 		} 
 #else
-		CG_CenterPrint( s, SCREEN_HEIGHT * 0.30, BIGCHAR_WIDTH );
+		if ( cg_shud.integer && !cgs.shudOff ) {	// GPL-DEFRAG: the SuperHUD's frag message
+			CG_SHUDEventFrag( s );
+		} else {
+			CG_CenterPrint( s, SCREEN_HEIGHT * 0.30, BIGCHAR_WIDTH );
+		}
 #endif
 
 		// print the text message as well

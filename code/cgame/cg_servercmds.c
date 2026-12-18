@@ -1112,6 +1112,9 @@ static void CG_ServerCommand( void ) {
 				CG_Printf( "(%i) %s\n", atoi( id ), text );
 			else
 				CG_Printf( "%s\n", text );
+			if ( cg_shud.integer && !cgs.shudOff ) {	// GPL-DEFRAG
+				CG_SHUDEventChat( text, -1 );
+			}
 		}
 		return;
 	}
@@ -1126,6 +1129,9 @@ static void CG_ServerCommand( void ) {
 			CG_Printf( "(%i) %s\n", atoi( id ), text );
 		else
 			CG_Printf( "%s\n", text );
+		if ( cg_shud.integer && !cgs.shudOff ) {	// GPL-DEFRAG
+			CG_SHUDEventChat( text, -1 );
+		}
 		return;
 	}
 

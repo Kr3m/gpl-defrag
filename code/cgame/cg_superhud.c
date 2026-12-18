@@ -1180,7 +1180,7 @@ void CG_SHUDLoadConfig(qboolean silent)
 	}
 	cgs.shudOff = qfalse;
 	/* with the game's files first, NOTQ3L's own layout is never used: the mode's, else the stock HUD */
-	if (!cgs.ownAssets && !Q_stricmp(ch_file.string, "notq3l"))
+	if (!cgs.ownAssets && !Q_stricmp(ch_file.string, SHUD_DEFAULT_HUD)) /* GPL-DEFRAG */
 	{
 		cgs.shudOff = !CG_SHUDLoadGameHud(silent);
 		return;
@@ -1193,10 +1193,10 @@ void CG_SHUDLoadConfig(qboolean silent)
 			return;
 		}
 		/* NOTQ3L: NOTQ3L's own HUD is the fallback; without it the stock HUD would show */
-		CG_Printf("^1SuperHUD: couldn't load file %s, going to load notq3l.cfg\n", ch_file.string);
-		if (!CG_SHUDLoadConfigPrivate("notq3l", silent))
+		CG_Printf("^1SuperHUD: couldn't load file %s, going to load " SHUD_DEFAULT_HUD ".cfg\n", ch_file.string); /* GPL-DEFRAG */
+		if (!CG_SHUDLoadConfigPrivate(SHUD_DEFAULT_HUD, silent)) /* GPL-DEFRAG */
 		{
-			CG_Printf("^1SuperHUD: couldn't load notq3l.cfg either, going to disable SuperHUD\n");
+			CG_Printf("^1SuperHUD: couldn't load " SHUD_DEFAULT_HUD ".cfg either, going to disable SuperHUD\n"); /* GPL-DEFRAG */
 			trap_Cvar_Set("cg_shud", "0");
 		}
 	}

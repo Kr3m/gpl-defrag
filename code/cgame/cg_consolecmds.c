@@ -490,6 +490,27 @@ typedef struct {
 } consoleCommand_t;
 
 static consoleCommand_t	commands[] = {
+	// GPL-DEFRAG: the SuperHUD's (NOTQ3L's names; cg_shud_defrag.c)
+	{ "reloadHUD", CG_SHUDReload_f },
+	{ "cg_dynamicmem", CG_DynamicMemReport },
+	{ "+shudchat", CG_SHUDChatDown_f },
+	{ "-shudchat", CG_SHUDChatUp_f },
+	{ "+shudkey1", CG_SHUDKey1Down_f },
+	{ "-shudkey1", CG_SHUDKey1Up_f },
+	{ "+shudkey2", CG_SHUDKey2Down_f },
+	{ "-shudkey2", CG_SHUDKey2Up_f },
+	{ "+shudkey3", CG_SHUDKey3Down_f },
+	{ "-shudkey3", CG_SHUDKey3Up_f },
+	{ "+shudkey4", CG_SHUDKey4Down_f },
+	{ "-shudkey4", CG_SHUDKey4Up_f },
+	{ "+shudkey5", CG_SHUDKey5Down_f },
+	{ "-shudkey5", CG_SHUDKey5Up_f },
+	{ "+shudkey6", CG_SHUDKey6Down_f },
+	{ "-shudkey6", CG_SHUDKey6Up_f },
+	{ "+shudkey7", CG_SHUDKey7Down_f },
+	{ "-shudkey7", CG_SHUDKey7Up_f },
+	{ "+shudkey8", CG_SHUDKey8Down_f },
+	{ "-shudkey8", CG_SHUDKey8Up_f },
 	{ "testgun", CG_TestGun_f },
 	{ "testmodel", CG_TestModel_f },
 	{ "nextframe", CG_TestModelNextFrame_f },

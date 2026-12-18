@@ -15,6 +15,7 @@
 #define CG_SUPERHUD_COMPAT_H
 
 #include "cg_local.h"
+#include "cg_shud_defrag.h" /* GPL-DEFRAG: gpl-defrag's side of the SuperHUD */
 
 /* ---- text: NOT3W's renderer has no inline team colors, emoji or plain-number fast path ---- */
 #ifndef DS_CTE_COLOR

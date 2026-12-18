@@ -562,6 +562,13 @@ static float DrawStringLength( const char *string, float ax, float aw, float max
 }
 
 
+// GPL-DEFRAG: a string's width in virtual 640 units, as CG_DrawString lays it out with the selected font
+float CG_DrawStringWidth( const char *string, float charWidth, int maxChars, int flags )
+{
+	return DrawStringLength( string, 0.0f, charWidth, maxChars > 0 ? charWidth * maxChars : 9999999.0f, flags & DS_PROPORTIONAL );
+}
+
+
 void CG_DrawString( float x, float y, const char *string, const vec4_t setColor, float charWidth, float charHeight, int maxChars, int flags ) 
 {
 	const font_metric_t *fm;

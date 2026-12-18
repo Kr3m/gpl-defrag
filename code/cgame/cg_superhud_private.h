@@ -726,6 +726,12 @@ void* CG_SHUDElementSpectatorsCreate(const superhudConfig_t* config);
 void CG_SHUDElementSpectatorsRoutine(void* context);
 void CG_SHUDElementSpectatorsDestroy(void* context);
 
+/* GPL-DEFRAG */
+void* CG_SHUDElementDefragTimerCreate(const superhudConfig_t* config);
+void* CG_SHUDElementDefragTimerBestCreate(const superhudConfig_t* config);
+void CG_SHUDElementDefragTimerRoutine(void* context);
+void CG_SHUDElementDefragTimerDestroy(void* context);
+
 void* CG_SHUDElementGameTimeCreate(const superhudConfig_t* config);
 void CG_SHUDElementGameTimeRoutine(void* context);
 void CG_SHUDElementGameTimeDestroy(void* context);

@@ -39,6 +39,9 @@ static superHUDConfigElement_t superHUDConfigItemElements[] =
 	{ "fragmessage", SE_SPECT, CG_SHUDElementFragMessageCreate, CG_SHUDElementFragMessageRoutine, CG_SHUDElementFragMessageDestroy, NULL, 0, qtrue },
 	{ "killconfirm", 0, }, /* NOT3W: needs an OSP2-BE server or cgame part NOT3W lacks */
 	{ "centermessage", SE_SPECT | SE_DEAD, CG_SHUDElementCenterMessageCreate, CG_SHUDElementCenterMessageRoutine, CG_SHUDElementCenterMessageDestroy },
+	/* GPL-DEFRAG: the race timers (cg_superhud_element_defragtimer.c) */
+	{ "defragtimer", SE_IM | SE_SPECT | SE_DEAD, CG_SHUDElementDefragTimerCreate, CG_SHUDElementDefragTimerRoutine, CG_SHUDElementDefragTimerDestroy },
+	{ "defragtimer_best", SE_IM | SE_SPECT | SE_DEAD, CG_SHUDElementDefragTimerBestCreate, CG_SHUDElementDefragTimerRoutine, CG_SHUDElementDefragTimerDestroy },
 	{ "gametime", SE_IM | SE_SPECT | SE_DEAD, CG_SHUDElementGameTimeCreate, CG_SHUDElementGameTimeRoutine, CG_SHUDElementGameTimeDestroy },
 	{ "gametype", 0, CG_SHUDElementGameTypeCreate, CG_SHUDElementGameTypeRoutine, CG_SHUDElementGameTypeDestroy },
 	{ "itempickup", 0, CG_SHUDElementItemPickupCreate, CG_SHUDElementItemPickupRoutine, CG_SHUDElementItemPickupDestroy },
