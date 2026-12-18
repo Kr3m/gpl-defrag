@@ -24,3 +24,9 @@ Files are stored byte for byte, CRLF line endings included (`engine/.gitattribut
 
 Changes made after the import are gpl-defrag's own and marked `GPL-DEFRAG` in the code; `git log` from the
 import commit on shows them.
+
+## Updates from NOTQ3L
+
+| NOTQ3L commits | Merged | What |
+|---|---|---|
+| `1f9535d..3f80546` (25 commits) | 2026-12-18 | `git diff` of `code/` (without `code/gamecode/`) and `Makefile`, applied with the gpl-defrag changes kept: fixes from NOTQ3L's fuzz targets and clang's static analyzer (cm_load, cm_patch, files, msg, unzip, puff, botlib routing, tr_font, PNG and image loaders, server client handling), zlib's inflate for pk3s, libjpeg, libogg and vorbisfile brought up to date, renderer surface tables with their real function types, the Windows sanitizer build and reproducible builds. Left out: NOTQ3L's test, fuzz, memory-sweep and analyzer make targets (their `tests/` folders are not copied). The game-code fixes of the same range (module syscalls padded to the argument count the engine reads, `FOFS` through `__builtin_offsetof`) are ported to `code/` by hand. |

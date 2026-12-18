@@ -155,12 +155,16 @@ void MSG_WriteBits( msg_t *msg, int value, int bits ) {
 static int MSG_ReadBits( msg_t *msg, int bits ) {
 	int		value;
 	qboolean	sgn;
-	int		i;
+	int		i, width;
 	unsigned int	sym;
 	const byte *buffer = msg->data; // dereference optimization
 
 	if ( msg->bit >= msg->maxbits )
 		return 0;
+
+	if ( bits < -31 || bits > 32 ) {	// NOTQ3L: the widths MSG_WriteBits accepts
+		Com_Error( ERR_DROP, "MSG_ReadBits: bad bits %i", bits );
+	}
 
 	value = 0;
 
@@ -170,6 +174,7 @@ static int MSG_ReadBits( msg_t *msg, int bits ) {
 	} else {
 		sgn = qfalse;
 	}
+	width = bits;	// NOTQ3L: the loop below uses up bits; the sign is at the top of the whole field
 
 	if ( msg->oob ) {
 		if( bits == 8 )
@@ -217,9 +222,9 @@ static int MSG_ReadBits( msg_t *msg, int bits ) {
 		msg->readcount = (bitIndex >> 3) + 1;
 	}
 
-	if ( sgn && bits < 32 ) {
-		if ( value & ( 1 << ( bits - 1 ) ) ) {
-			value |= -1 ^ ( ( 1U << bits ) - 1 );
+	if ( sgn && width < 32 ) {
+		if ( value & ( 1 << ( width - 1 ) ) ) {
+			value |= -1 ^ ( ( 1U << width ) - 1 );
 		}
 	}
 

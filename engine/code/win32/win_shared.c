@@ -23,6 +23,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "../qcommon/q_shared.h"
 #include "../qcommon/qcommon.h"
 #include "win_local.h"
+#include <shellapi.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -282,3 +283,27 @@ qboolean Sys_SetAffinityMask( const uint64_t mask )
 	return qfalse;
 }
 #endif // USE_AFFINITY_MASK
+
+
+/*
+==================
+Sys_OpenSteamItem
+
+NOTQ3L: Steam opens the item's page, where the player subscribes.
+==================
+*/
+void Sys_OpenSteamItem( const char *id )
+{
+	char url[64];
+	const char *p;
+
+	for ( p = id; *p; p++ ) {
+		if ( *p < '0' || *p > '9' )
+			return;
+	}
+	if ( p == id || p - id > 20 )
+		return;
+
+	Com_sprintf( url, sizeof( url ), "steam://url/CommunityFilePage/%s", id );
+	ShellExecuteA( NULL, "open", url, NULL, NULL, SW_SHOWNORMAL );
+}

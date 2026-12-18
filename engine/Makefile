@@ -239,6 +239,7 @@ OPUSDIR=$(MOUNT_DIR)/libopus
 NESTEGGDIR=$(MOUNT_DIR)/libnestegg
 NEONDIR=$(MOUNT_DIR)/libneon/src
 NEONCONFIGDIR=$(MOUNT_DIR)/libneon/src
+ZDIR=$(MOUNT_DIR)/zlib
 
 bin_path=$(shell which $(1) 2> /dev/null)
 
@@ -338,6 +339,15 @@ BASE_CFLAGS += -DSTANDALONE -DUSE_Q3KEY
 BASE_CFLAGS += -DNOTQ3L_NATIVE_ONLY
 # NOTQ3L: extra warnings for a check build, e.g. WARN="-Wextra -Wformat=2"
 BASE_CFLAGS += $(WARN)
+
+# NOTQ3L: reproducible builds: the same commit gives the same files on any machine. __DATE__ comes from
+# the last commit (gcc reads SOURCE_DATE_EPOCH) and no build folder is recorded in the binaries.
+SOURCE_DATE_EPOCH ?= $(shell git log -1 --format=%ct 2>/dev/null)
+ifneq ($(SOURCE_DATE_EPOCH),)
+  export SOURCE_DATE_EPOCH
+endif
+REPRO_CFLAGS = -ffile-prefix-map=$(CURDIR)/= -fdebug-prefix-map=$(CURDIR)/=
+BASE_CFLAGS += $(REPRO_CFLAGS)
 
 ifeq ($(USE_SYSTEM_JPEG),1)
   BASE_CFLAGS += -DUSE_SYSTEM_JPEG
@@ -467,12 +477,24 @@ ifdef MINGW
 
   LDFLAGS += -mwindows -Wl,--dynamicbase -Wl,--nxcompat
   LDFLAGS += -Wl,--gc-sections -fvisibility=hidden
-  LDFLAGS += -lwsock32 -lgdi32 -lwinmm -lole32 -lws2_32 -lpsapi -lcomctl32 -liphlpapi
+  LDFLAGS += -lwsock32 -lgdi32 -lwinmm -lole32 -lws2_32 -lpsapi -lcomctl32 -liphlpapi -lshell32
   LDFLAGS += -flto
+  # NOTQ3L: no link time in the PE header, so a rebuild is byte for byte the same
+  LDFLAGS += -Wl,--no-insert-timestamp
 
-  # NOTQ3L: hardening
-  BASE_CFLAGS += -fstack-protector-strong
-  LDFLAGS += -Wl,-Bstatic -lssp -Wl,-Bdynamic
+  # NOTQ3L: hardening, or the sanitizer build, which needs clang for MinGW (llvm-mingw):
+  # make PLATFORM=mingw64 ARCH=x86_64 USE_SDL=0 SANITIZE=1 CC=<llvm-mingw>/bin/x86_64-w64-mingw32-clang
+  ifeq ($(SANITIZE),1)
+    # no LTO: lld's LTO code generation aborts on these objects with the sanitizers on. No fake stack frames
+    # either: with them the Win64 unwind data of the functions that call __builtin_setjmp cannot be encoded
+    BASE_CFLAGS := $(filter-out -flto,$(BASE_CFLAGS)) -fsanitize=address,undefined -fsanitize-address-use-after-return=never \
+      -fno-omit-frame-pointer -g -gcodeview
+    LDFLAGS := $(filter-out -flto,$(LDFLAGS)) -fsanitize=address,undefined -Wl,--pdb=
+    WINSAN_DLLS = libclang_rt.asan_dynamic-x86_64.dll libc++.dll libunwind.dll
+  else
+    BASE_CFLAGS += -fstack-protector-strong
+    LDFLAGS += -Wl,-Bstatic -lssp -Wl,-Bdynamic
+  endif
   ifeq ($(ARCH),x86_64)
     LDFLAGS += -Wl,--high-entropy-va
   endif
@@ -482,15 +504,7 @@ ifdef MINGW
   ifeq ($(USE_SDL),1)
     BASE_CFLAGS += -DUSE_LOCAL_HEADERS=1 -I$(SDLHDIR)
     #CLIENT_CFLAGS += -DUSE_LOCAL_HEADERS=1
-    ifeq ($(ARCH),x86)
-      CLIENT_LDFLAGS += -L$(MOUNT_DIR)/libsdl/windows/mingw/lib32
-      CLIENT_LDFLAGS += -lSDL2
-      CLIENT_EXTRA_FILES += $(MOUNT_DIR)/libsdl/windows/mingw/lib32/SDL2.dll
-    else
-      CLIENT_LDFLAGS += -L$(MOUNT_DIR)/libsdl/windows/mingw/lib64
-      CLIENT_LDFLAGS += -lSDL264
-      CLIENT_EXTRA_FILES += $(MOUNT_DIR)/libsdl/windows/mingw/lib64/SDL264.dll
-    endif
+    $(error NOTQ3L builds Windows without SDL; run make with USE_SDL=0)
   endif
 
   ifeq ($(USE_NEON),1)
@@ -671,6 +685,12 @@ endif # *NIX platforms
 
 endif # !MINGW
 
+# NOTQ3L: GCC, which builds the releases, defines a left shift of a negative or too large signed value and the
+# bundled libraries rely on it; the sanitizer build checks every other shift, as the fuzz targets do
+ifeq ($(SANITIZE),1)
+  LIB_CFLAGS = -fno-sanitize=shift-base
+endif
+
 # NOTQ3L: make TICK_TESTS=1 unlocks the tick for the timing checks; its modules get another build id
 ifeq ($(TICK_TESTS),1)
   RELEASE_CFLAGS += -DNOTQ3L_TICK_TESTS
@@ -716,6 +736,12 @@ ifneq ($(BUILD_CLIENT),0)
       endif
     endif
   endif
+endif
+
+# NOTQ3L: the Windows sanitizer build runs with clang's runtime beside the programs
+ifneq ($(WINSAN_DLLS),)
+  WINSAN_DIR = $(abspath $(dir $(shell command -v $(CC)))../x86_64-w64-mingw32/bin)
+  TARGETS += $(addprefix $(B)/,$(WINSAN_DLLS))
 endif
 
 
@@ -882,6 +908,7 @@ makedirs:
 ifeq ($(USE_NEON),1)
 	@if [ ! -d $(B)/client/neon ];then $(MKDIR) $(B)/client/neon;fi
 endif
+	@if [ ! -d $(B)/client/zlib ];then $(MKDIR) $(B)/client/zlib;fi
 ifeq ($(USE_SYSTEM_OGG),0)
 	@if [ ! -d $(B)/client/ogg ];then $(MKDIR) $(B)/client/ogg;fi
 endif
@@ -904,6 +931,7 @@ endif
 	@if [ ! -d $(B)/rendd3d ];then $(MKDIR) $(B)/rendd3d;fi
 ifneq ($(BUILD_SERVER),0)
 	@if [ ! -d $(B)/ded ];then $(MKDIR) $(B)/ded/qvm;fi
+	@if [ ! -d $(B)/ded/zlib ];then $(MKDIR) $(B)/ded/zlib;fi
 endif
 
 #############################################################################
@@ -1073,6 +1101,9 @@ Q3RENDD3DOBJ = $(patsubst $(B)/rendv/%,$(B)/rendd3d/%,$(filter-out $(B)/rendv/vk
   $(B)/rendd3d/d3d12.o \
   $(B)/rendd3d/d3d12_hlsl.o \
   $(B)/rendd3d/d3d12_smaa.o
+
+# NOTQ3L: zlib's inflate for pk3s, with prefixed names
+ZOBJ = adler32.o crc32.o inffast.o inflate.o inftrees.o zutil.o
 
 NEONOBJ = \
   $(B)/client/neon/ne_alloc.o \
@@ -1458,6 +1489,7 @@ Q3OBJ = \
   \
   $(B)/client/unzip.o \
   $(B)/client/puff.o \
+  $(addprefix $(B)/client/zlib/,$(ZOBJ)) \
   \
   $(B)/client/be_aas_bspq3.o \
   $(B)/client/be_aas_cluster.o \
@@ -1693,6 +1725,7 @@ Q3DOBJ = \
   $(B)/ded/q_shared.o \
   \
   $(B)/ded/unzip.o \
+  $(addprefix $(B)/ded/zlib/,$(ZOBJ)) \
   \
   $(B)/ded/be_aas_bspq3.o \
   $(B)/ded/be_aas_cluster.o \
@@ -1765,6 +1798,12 @@ $(B)/$(TARGET_SERVER): $(Q3DOBJ)
 	$(echo_cmd) "LD $@"
 	$(Q)$(CC) -o $@ $(Q3DOBJ) $(LDFLAGS)
 
+ifneq ($(WINSAN_DLLS),)
+$(addprefix $(B)/,$(WINSAN_DLLS)): $(B)/%: $(WINSAN_DIR)/%
+	$(echo_cmd) "CP $@"
+	$(Q)cp $< $@
+endif
+
 #############################################################################
 ## CLIENT/SERVER RULES
 #############################################################################
@@ -1793,16 +1832,19 @@ $(B)/client/%.o: $(BLIBDIR)/%.c
 	$(DO_BOT_CC)
 
 $(B)/client/jpeg/%.o: $(JPDIR)/%.c
-	$(DO_CC)
+	$(DO_CC) $(LIB_CFLAGS)
 
 $(B)/client/neon/%.o: $(NEONDIR)/%.c
-	$(DO_CC)
+	$(DO_CC) $(LIB_CFLAGS)
+
+$(B)/client/zlib/%.o: $(ZDIR)/%.c
+	$(DO_CC) -DZ_PREFIX $(LIB_CFLAGS)
 
 $(B)/client/ogg/%.o: $(OGGDIR)/src/%.c
-	$(DO_CC)
+	$(DO_CC) $(LIB_CFLAGS)
 
 $(B)/client/vorbis/%.o: $(VORBISDIR)/lib/%.c
-	$(DO_CC)
+	$(DO_CC) $(LIB_CFLAGS)
 
 ifdef MINGW
   DAV1D_NASM_FORMAT = win64
@@ -1815,11 +1857,11 @@ OPUS_CFLAGS = -DOPUS_BUILD -DUSE_ALLOCA -DHAVE_LRINTF -DHAVE_LRINT -DENABLE_HARD
 
 $(B)/client/dav1d/%_tmpl.o: $(DAV1DDIR)/src/%_tmpl.c
 	$(echo_cmd) "CC $<"
-	$(Q)$(CC) $(DAV1D_CFLAGS) $(CFLAGS) -DBITDEPTH=8 -o $@ -c $<
+	$(Q)$(CC) $(DAV1D_CFLAGS) $(CFLAGS) $(LIB_CFLAGS) -DBITDEPTH=8 -o $@ -c $<
 
 $(B)/client/dav1d/x86/%.o: $(DAV1DDIR)/src/x86/%.c
 	$(echo_cmd) "CC $<"
-	$(Q)$(CC) $(DAV1D_CFLAGS) $(CFLAGS) -o $@ -c $<
+	$(Q)$(CC) $(DAV1D_CFLAGS) $(CFLAGS) $(LIB_CFLAGS) -o $@ -c $<
 
 $(B)/client/dav1d/x86/%.o: $(DAV1DDIR)/src/x86/%.asm
 	$(echo_cmd) "NASM $<"
@@ -1827,15 +1869,15 @@ $(B)/client/dav1d/x86/%.o: $(DAV1DDIR)/src/x86/%.asm
 
 $(B)/client/dav1d/%.o: $(DAV1DDIR)/src/%.c
 	$(echo_cmd) "CC $<"
-	$(Q)$(CC) $(DAV1D_CFLAGS) $(CFLAGS) -o $@ -c $<
+	$(Q)$(CC) $(DAV1D_CFLAGS) $(CFLAGS) $(LIB_CFLAGS) -o $@ -c $<
 
 $(B)/client/opus/%.o: $(OPUSDIR)/%.c
 	$(echo_cmd) "CC $<"
-	$(Q)$(CC) $(OPUS_CFLAGS) $(CFLAGS) -fno-fast-math -o $@ -c $<
+	$(Q)$(CC) $(OPUS_CFLAGS) $(CFLAGS) $(LIB_CFLAGS) -fno-fast-math -o $@ -c $<
 
 $(B)/client/nestegg/%.o: $(NESTEGGDIR)/src/%.c
 	$(echo_cmd) "CC $<"
-	$(Q)$(CC) $(CFLAGS) -I$(NESTEGGDIR)/include -o $@ -c $<
+	$(Q)$(CC) $(CFLAGS) $(LIB_CFLAGS) -I$(NESTEGGDIR)/include -o $@ -c $<
 
 $(B)/client/%.o: $(SDLDIR)/%.c
 	$(DO_CC)
@@ -1899,6 +1941,9 @@ $(B)/ded/%.o: $(ADIR)/%.s
 
 $(B)/ded/%.o: $(SDIR)/%.c
 	$(DO_DED_CC)
+
+$(B)/ded/zlib/%.o: $(ZDIR)/%.c
+	$(DO_DED_CC) -DZ_PREFIX $(LIB_CFLAGS)
 
 $(B)/ded/%.o: $(CMDIR)/%.c
 	$(DO_DED_CC)

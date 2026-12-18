@@ -354,9 +354,9 @@ static void SV_SetTLD( char *str, const netadr_t *from, qboolean isLAN )
 
 	// big-endian to host-endian
 #ifdef Q3_LITTLE_ENDIAN
-	ip =  from->ipv._4[3] | from->ipv._4[2] << 8 | from->ipv._4[1] << 16 | from->ipv._4[0] << 24;
+	ip =  from->ipv._4[3] | from->ipv._4[2] << 8 | from->ipv._4[1] << 16 | (unsigned)from->ipv._4[0] << 24;	// NOTQ3L: unsigned shift
 #else
-	ip =  from->ipv._4[0] | from->ipv._4[1] << 8 | from->ipv._4[2] << 16 | from->ipv._4[3] << 24;
+	ip =  from->ipv._4[0] | from->ipv._4[1] << 8 | from->ipv._4[2] << 16 | (unsigned)from->ipv._4[3] << 24;	// NOTQ3L: unsigned shift
 #endif
 
 	// binary search
@@ -1312,6 +1312,12 @@ SV_BeginDownload_f
 static void SV_BeginDownload_f( client_t *cl ) {
 	if ( cl->state == CS_ACTIVE )
 		return;
+
+	// NOTQ3L
+	if ( !FS_DownloadsAllowed() ) {
+		SV_SendServerCommand( cl, "print \"This server does not offer downloads.\n\"\n" );
+		return;
+	}
 
 	// Kill any existing download
 	SV_CloseDownload( cl );

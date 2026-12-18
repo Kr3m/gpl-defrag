@@ -1,7 +1,7 @@
 # Engine: NOTQ3L's, copied into `engine/`
 
 gpl-defrag is a standalone game on the NOTQ3L engine (Quake3e based, native modules only). The engine is a
-copy in `engine/`, never built or edited in `tmp/NOTQ3L`. Provenance: `engine/IMPORT.md` (NOTQ3L `1f9535d`)
+copy in `engine/`, never built or edited in `tmp/NOTQ3L`. Provenance: `engine/IMPORT.md` (NOTQ3L `1f9535d`, updated to `3f80546`; its *Updates from NOTQ3L* table lists each merge)
 and `engine/IMPORT-NOTQ3L.md` (where NOTQ3L's engine came from: Quake3e `8209fb46` and the libraries).
 
 ## Where each rule lives
@@ -35,6 +35,9 @@ and `engine/IMPORT-NOTQ3L.md` (where NOTQ3L's engine came from: Quake3e `8209fb4
   countdown on screen).
 - The shared game code: no `va_arg( ap, char )` (gcc makes it a trap), no `long` for 32-bit bit tricks (`Q_rsqrt`):
   `long` is 64 bits on Linux x86_64 and 32 on Windows (fixed in `c00d9e1`).
+- Every module calls the engine through the padding `syscall( ... )` macro of its `*_syscalls.c` (from NOTQ3L
+  `b8bfcc8`): the engine reads 14 (game) or 10 (cgame, ui) arguments, and a shorter call reads the caller's stack on
+  Windows x64. Don't reintroduce a bare syscall pointer call.
 - The engine's locked tick (`sv_fps` 125, `pmove_fixed` 1, `pmove_msec` 8, from NOTQ3L) stays: it is what makes the
   same inputs land in the same place at every frame rate.
 
@@ -43,6 +46,8 @@ and `engine/IMPORT-NOTQ3L.md` (where NOTQ3L's engine came from: Quake3e `8209fb4
 - User-visible text still names NOTQ3L in places (`files.c` "NOTQ3L's own files…", `vk.c`, `cl_main.c`); NOTQ3L's
   mode logic (`not3w`, `notql`, `dayentech`, Quake Live data and Workshop, `fs_not3wpath`, `fs_osppath`) is inert for
   `gpl-defrag` but still compiled. `code/plugin/` (minqlx) is unbuilt.
+- `stb_truetype.h`'s unused-function warnings come with NOTQ3L's `tr_font.c` (merged 2026-12-18); they are
+  upstream's, not new warnings of gpl-defrag's code.
 - NOTQ3L's test, packaging and minqlx targets are not imported; the Windows cross-build
   (`PLATFORM=mingw64`) is untried here.
 - `build/linux/Makefile` (the old native build) lacks `bg_phy.o` and links without `--no-undefined`, so its modules

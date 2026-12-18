@@ -2461,8 +2461,11 @@ int FS_ReadFile( const char *qpath, void **buffer ) {
 	buf = Hunk_AllocateTempMemory( len + 1 );
 
 	if ( FS_Read( buf, len, h ) != len ) {
+		// NOTQ3L: a damaged pak entry (bad CRC or data) reads as missing, never as a stale pointer
+		Com_Printf( S_COLOR_YELLOW "%s could not be read whole: its pak is damaged.\n", qpath );
 		Hunk_FreeTempMemory( buf );
 		FS_FCloseFile( h );
+		*buffer = NULL;
 		return -1;
 	}
 
@@ -5176,6 +5179,11 @@ qboolean FS_Quake3MapsOnly( void ) {
 	return fs_gamedirvar && !Q_stricmp( fs_gamedirvar->string, "dayentech" );
 }
 
+// NOTQ3L: notql (the QPub Tournament Engine) never downloads; its data is the player's own install and Workshop
+qboolean FS_DownloadsAllowed( void ) {
+	return !fs_gamedirvar || Q_stricmp( fs_gamedirvar->string, "notql" );
+}
+
 qboolean FS_UsesQuakeLive( void ) {
 	return !Q_stricmp( fs_gamedirvar->string, "notql" ) && Q_stricmp( fs_assets->string, "q3" );
 }
@@ -5312,6 +5320,39 @@ static const char *FS_WorkshopMissing( void ) {
 }
 
 /*
+NOTQ3L: notql downloads nothing; a player who lacks a listed item gets its Steam page to subscribe.
+Each item opens once a session, at most four at a time.
+*/
+static void FS_OpenMissingWorkshopPages( const char *missing ) {
+#ifndef DEDICATED
+	static char opened[WORKSHOP_LIST_SIZE] = " ";
+	const char *p = missing, *e;
+	char id[24];
+	int count = 0;
+
+	if ( com_dedicated->integer ) {
+		return;
+	}
+	while ( *p == ' ' && count < 4 ) {
+		e = strchr( p + 1, ' ' );
+		if ( !e ) {
+			e = p + strlen( p );
+		}
+		if ( e - p - 1 > 0 && e - p - 1 < (int)sizeof( id ) ) {
+			Q_strncpyz( id, p + 1, e - p );
+			if ( !strstr( opened, va( " %s ", id ) ) ) {
+				Com_Printf( "Opening https://steamcommunity.com/sharedfiles/filedetails/?id=%s in Steam\n", id );
+				Sys_OpenSteamItem( id );
+				Q_strcat( opened, sizeof( opened ), va( "%s ", id ) );
+				count++;
+			}
+		}
+		p = e;
+	}
+#endif
+}
+
+/*
 NOTQ3L: the Workshop items of a server the client connects to, as Quake Live mounts them;
 NULL goes back to this machine's own workshop.txt. FS_ConditionalRestart applies it.
 */
@@ -5402,6 +5443,7 @@ static void FS_MountGameData( void ) {
 			if ( fs_workshopMounted < wanted ) {
 				Com_Printf( S_COLOR_YELLOW "Subscribe in Steam to the Quake Live Workshop items that are missing:%s\n",
 					FS_WorkshopMissing() );
+				FS_OpenMissingWorkshopPages( FS_WorkshopMissing() );
 			}
 		}
 		if ( fs_qlhomepath->string[0] ) {

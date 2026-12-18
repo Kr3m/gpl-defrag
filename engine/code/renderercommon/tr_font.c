@@ -351,18 +351,415 @@ float readFloat( void ) {
 #define TTF_MAX_FILE ( 16 << 20 )
 
 /*
+NOTQ3L: stb_truetype reads a font where its tables point, unchecked. Before it does, check what it
+will read for the glyphs drawn here: the table directory, head, maxp, hhea, hmtx, loca, the cmap
+subtable it picks, and each outline, with composites of bounded depth and size whose transformed
+points still fit its shorts. TrueType outlines only: no CFF.
+*/
+#define TTF_MAX_DEPTH 8
+#define TTF_MAX_VERTS 32768
+#define TTF_MAX_COORD 32000.0f
+
+typedef struct {
+	byte	state;	// 0 unchecked, 1 being checked, 2 good, 3 bad
+	byte	depth;	// composite levels below it
+	int		verts;	// the most vertices stb_truetype can build for it
+	float	pts[4];	// its points: x0, y0, x1, y1
+	float	all[4];	// the same box with the origin, which unused control points sit on
+} ttfGlyph_t;
+
+typedef struct {
+	const byte	*d;
+	unsigned	len, fontstart;
+	unsigned	glyf, glyfLen, loca;
+	int			longLoca, numGlyphs;
+	ttfGlyph_t	*glyphs;
+} ttfCheck_t;
+
+typedef enum { TTF_GOOD, TTF_BAD, TTF_DEEP } ttfResult_t;
+
+static unsigned TTF_U16( const byte *p ) { return ( p[0] << 8 ) | p[1]; }
+static int TTF_S16( const byte *p ) { return (short)TTF_U16( p ); }
+static unsigned TTF_U32( const byte *p ) { return ( (unsigned)p[0] << 24 ) | ( (unsigned)p[1] << 16 ) | ( (unsigned)p[2] << 8 ) | p[3]; }
+
+// the table stb_truetype uses for a tag, the first one listed; 0 when missing or outside the file
+static unsigned TTF_Table( const ttfCheck_t *t, const char *tag, unsigned *length ) {
+	unsigned i, n = TTF_U16( t->d + t->fontstart + 4 );
+
+	for ( i = 0; i < n; i++ ) {
+		const byte *r = t->d + t->fontstart + 12 + 16 * i;
+		if ( !memcmp( r, tag, 4 ) ) {
+			unsigned off = TTF_U32( r + 8 ), l = TTF_U32( r + 12 );
+			if ( off > t->len || l > t->len - off ) {
+				return 0;
+			}
+			*length = l;
+			return off;
+		}
+	}
+	return 0;
+}
+
+// the subtable stbtt_InitFont picks, and every read stbtt_FindGlyphIndex makes in it
+static qboolean TTF_CheckCmap( const ttfCheck_t *t ) {
+	unsigned cmapLen, cmap, n, i, o = 0, avail, format;
+	qboolean found = qfalse;
+	const byte *sub;
+
+	cmap = TTF_Table( t, "cmap", &cmapLen );
+	if ( !cmap || cmapLen < 4 ) {
+		return qfalse;
+	}
+	n = TTF_U16( t->d + cmap + 2 );
+	if ( 4 + 8 * n > cmapLen ) {
+		return qfalse;
+	}
+	for ( i = 0; i < n; i++ ) {
+		const byte *r = t->d + cmap + 4 + 8 * i;
+		unsigned platform = TTF_U16( r ), enc = TTF_U16( r + 2 );
+		if ( platform == STBTT_PLATFORM_ID_UNICODE || ( platform == STBTT_PLATFORM_ID_MICROSOFT
+			&& ( enc == STBTT_MS_EID_UNICODE_BMP || enc == STBTT_MS_EID_UNICODE_FULL ) ) ) {
+			o = TTF_U32( r + 4 );
+			found = qtrue;
+		}
+	}
+	if ( !found || o >= cmapLen || cmapLen - o < 2 ) {
+		return qfalse;
+	}
+	sub = t->d + cmap + o;
+	avail = cmapLen - o;
+	format = TTF_U16( sub );
+	switch ( format ) {
+	case 0:
+		return avail >= 6 && TTF_U16( sub + 2 ) <= avail;
+	case 6:
+		return avail >= 10 && 10 + 2 * TTF_U16( sub + 8 ) <= avail;
+	case 4: {
+		unsigned segs, range, steps, reach;
+		if ( avail < 16 ) {
+			return qfalse;
+		}
+		segs = TTF_U16( sub + 6 ) >> 1;
+		if ( !segs || 16 + 8 * segs > avail ) {
+			return qfalse;
+		}
+		// the binary search steps by the font's own numbers: the farthest segment it can reach must exist
+		range = TTF_U16( sub + 8 ) >> 1;
+		steps = TTF_U16( sub + 10 );
+		reach = TTF_U16( sub + 12 ) >> 1;
+		if ( reach >= segs ) {
+			return qfalse;
+		}
+		for ( i = 0; i < steps && range; i++ ) {
+			range >>= 1;
+			reach += range;
+		}
+		if ( reach >= segs ) {
+			return qfalse;
+		}
+		for ( i = 0; i < segs; i++ ) {
+			unsigned end = TTF_U16( sub + 14 + 2 * i );
+			unsigned start = TTF_U16( sub + 16 + 2 * segs + 2 * i );
+			unsigned at = 16 + 6 * segs + 2 * i, ro = TTF_U16( sub + at );
+			if ( ro && start <= end && at + ro + 2 * ( end - start ) + 2 > avail ) {
+				return qfalse;
+			}
+		}
+		return qtrue;
+	}
+	case 12:
+	case 13:
+		return avail >= 16 && TTF_U32( sub + 12 ) <= ( avail - 16 ) / 12;
+	default:
+		return qtrue;	// stb_truetype maps nothing through it
+	}
+}
+
+static void TTF_Grow( float *box, float x, float y ) {
+	if ( x < box[0] ) box[0] = x;
+	if ( y < box[1] ) box[1] = y;
+	if ( x > box[2] ) box[2] = x;
+	if ( y > box[3] ) box[3] = y;
+}
+
+// walks a simple outline the way stbtt__GetGlyphShapeTT does
+static qboolean TTF_CheckSimple( const ttfCheck_t *t, unsigned g, unsigned end, int contours, ttfGlyph_t *out ) {
+	const byte *d = t->d;
+	unsigned p = g + 10, i, n, last = 0, ins, start;
+	byte *flags, f = 0, repeat = 0;
+	int x, y;
+	qboolean ok = qfalse;
+
+	if ( p + 2 * contours + 2 > end ) {
+		return qfalse;
+	}
+	for ( i = 0; i < (unsigned)contours; i++ ) {
+		unsigned e = TTF_U16( d + p + 2 * i );
+		if ( i && e <= last ) {
+			return qfalse;	// stb_truetype starts a contour at each end point in turn
+		}
+		last = e;
+	}
+	n = last + 1;
+	ins = TTF_U16( d + p + 2 * contours );
+	p += 2 * contours + 2 + ins;
+	if ( p > end ) {
+		return qfalse;
+	}
+	flags = ri.Malloc( n );
+	for ( i = 0; i < n; i++ ) {
+		if ( !repeat ) {
+			if ( p >= end ) goto done;
+			f = d[p++];
+			if ( f & 8 ) {
+				if ( p >= end ) goto done;
+				repeat = d[p++];
+			}
+		} else {
+			repeat--;
+		}
+		flags[i] = f;
+	}
+	// a contour of one point off the curve makes stb_truetype read past the outline
+	for ( start = i = 0; i < (unsigned)contours; i++ ) {
+		unsigned e = TTF_U16( d + g + 10 + 2 * i );
+		if ( e == start && !( flags[e] & 1 ) ) {
+			goto done;
+		}
+		start = e + 1;
+	}
+	out->pts[0] = out->pts[1] = 32767.0f;
+	out->pts[2] = out->pts[3] = -32768.0f;
+	for ( x = i = 0; i < n; i++ ) {
+		if ( flags[i] & 2 ) {
+			if ( p >= end ) goto done;
+			x += ( flags[i] & 16 ) ? d[p] : -d[p];
+			p++;
+		} else if ( !( flags[i] & 16 ) ) {
+			if ( p + 2 > end ) goto done;
+			x += TTF_S16( d + p );
+			p += 2;
+		}
+		out->pts[0] = MIN( out->pts[0], (short)x );
+		out->pts[2] = MAX( out->pts[2], (short)x );
+	}
+	for ( y = i = 0; i < n; i++ ) {
+		if ( flags[i] & 4 ) {
+			if ( p >= end ) goto done;
+			y += ( flags[i] & 32 ) ? d[p] : -d[p];
+			p++;
+		} else if ( !( flags[i] & 32 ) ) {
+			if ( p + 2 > end ) goto done;
+			y += TTF_S16( d + p );
+			p += 2;
+		}
+		out->pts[1] = MIN( out->pts[1], (short)y );
+		out->pts[3] = MAX( out->pts[3], (short)y );
+	}
+	out->verts = n + 2 * contours;
+	ok = qtrue;
+done:
+	ri.Free( flags );
+	return ok;
+}
+
+static ttfResult_t TTF_CheckGlyph( ttfCheck_t *t, int index, int level );
+
+// walks a composite the way stbtt__GetGlyphShapeTT does, through each part's transform
+static ttfResult_t TTF_CheckComposite( ttfCheck_t *t, unsigned g, unsigned end, int level, ttfGlyph_t *out ) {
+	const byte *d = t->d;
+	unsigned p = g + 10, flags;
+	int part, depth = 0, verts = 0;
+	ttfResult_t r;
+
+	out->pts[0] = out->pts[1] = 32767.0f;
+	out->pts[2] = out->pts[3] = -32768.0f;
+	do {
+		float m[6] = { 1, 0, 0, 1, 0, 0 }, sx, sy, corner[2][4];
+		const ttfGlyph_t *c;
+		int j, k;
+
+		if ( p + 4 > end ) {
+			return TTF_BAD;
+		}
+		flags = TTF_U16( d + p );
+		part = TTF_U16( d + p + 2 );
+		p += 4;
+		if ( !( flags & 2 ) ) {
+			return TTF_BAD;	// point matching, which stb_truetype misreads
+		}
+		if ( flags & 1 ) {
+			if ( p + 4 > end ) return TTF_BAD;
+			m[4] = TTF_S16( d + p );
+			m[5] = TTF_S16( d + p + 2 );
+			p += 4;
+		} else {
+			if ( p + 2 > end ) return TTF_BAD;
+			m[4] = (signed char)d[p];
+			m[5] = (signed char)d[p + 1];
+			p += 2;
+		}
+		if ( flags & 8 ) {
+			if ( p + 2 > end ) return TTF_BAD;
+			m[0] = m[3] = TTF_S16( d + p ) / 16384.0f;
+			p += 2;
+		} else if ( flags & 64 ) {
+			if ( p + 4 > end ) return TTF_BAD;
+			m[0] = TTF_S16( d + p ) / 16384.0f;
+			m[3] = TTF_S16( d + p + 2 ) / 16384.0f;
+			p += 4;
+		} else if ( flags & 128 ) {
+			if ( p + 8 > end ) return TTF_BAD;
+			for ( j = 0; j < 4; j++ ) {
+				m[j] = TTF_S16( d + p + 2 * j ) / 16384.0f;
+			}
+			p += 8;
+		}
+		if ( part >= t->numGlyphs ) {
+			return TTF_BAD;
+		}
+		r = TTF_CheckGlyph( t, part, level + 1 );
+		if ( r != TTF_GOOD ) {
+			return r;
+		}
+		c = &t->glyphs[part];
+		depth = MAX( depth, c->depth + 1 );
+		if ( !c->verts ) {
+			continue;
+		}
+		verts += c->verts;
+		if ( verts > TTF_MAX_VERTS ) {
+			return TTF_BAD;
+		}
+		// a box maps inside its corners' images; stb_truetype stores each transformed coordinate in a short
+		sx = sqrtf( m[0] * m[0] + m[1] * m[1] );
+		sy = sqrtf( m[2] * m[2] + m[3] * m[3] );
+		for ( k = 0; k < 2; k++ ) {
+			const float *b = k ? c->all : c->pts;
+			corner[k][0] = corner[k][1] = 1e9f;
+			corner[k][2] = corner[k][3] = -1e9f;
+			for ( j = 0; j < 4; j++ ) {
+				float x = b[( j & 1 ) ? 2 : 0], y = b[( j & 2 ) ? 3 : 1];
+				TTF_Grow( corner[k], sx * ( m[0] * x + m[2] * y + m[4] ), sy * ( m[1] * x + m[3] * y + m[5] ) );
+			}
+		}
+		for ( j = 0; j < 4; j++ ) {
+			if ( corner[1][j] < -TTF_MAX_COORD || corner[1][j] > TTF_MAX_COORD ) {
+				return TTF_BAD;
+			}
+		}
+		TTF_Grow( out->pts, corner[0][0], corner[0][1] );
+		TTF_Grow( out->pts, corner[0][2], corner[0][3] );
+	} while ( flags & 32 );
+	out->depth = depth;
+	out->verts = verts;
+	return TTF_GOOD;
+}
+
+static ttfResult_t TTF_CheckGlyph( ttfCheck_t *t, int index, int level ) {
+	ttfGlyph_t *gl = &t->glyphs[index];
+	unsigned g, end;
+	ttfResult_t r = TTF_GOOD;
+
+	if ( gl->state == 2 ) {
+		return level + gl->depth >= TTF_MAX_DEPTH ? TTF_DEEP : TTF_GOOD;
+	}
+	if ( gl->state == 1 || gl->state == 3 ) {
+		return TTF_BAD;
+	}
+	if ( level >= TTF_MAX_DEPTH ) {
+		return TTF_DEEP;
+	}
+	if ( t->longLoca ) {
+		g = TTF_U32( t->d + t->loca + 4 * index );
+		end = TTF_U32( t->d + t->loca + 4 * index + 4 );
+	} else {
+		g = 2 * TTF_U16( t->d + t->loca + 2 * index );
+		end = 2 * TTF_U16( t->d + t->loca + 2 * index + 2 );
+	}
+	Com_Memset( gl, 0, sizeof( *gl ) );
+	if ( g > end || end > t->glyfLen || ( g < end && end - g < 10 ) ) {
+		gl->state = 3;
+		return TTF_BAD;
+	}
+	if ( g < end ) {
+		int contours = TTF_S16( t->d + t->glyf + g );
+		gl->state = 1;
+		if ( contours > 0 ) {
+			r = TTF_CheckSimple( t, t->glyf + g, t->glyf + end, contours, gl ) ? TTF_GOOD : TTF_BAD;
+		} else if ( contours < 0 ) {
+			r = TTF_CheckComposite( t, t->glyf + g, t->glyf + end, level, gl );
+		}
+	}
+	if ( r == TTF_DEEP ) {
+		gl->state = 0;	// too deep from here; it may still be drawn on its own
+		return r;
+	}
+	if ( r == TTF_GOOD ) {
+		if ( !gl->verts ) {
+			gl->pts[0] = gl->pts[1] = gl->pts[2] = gl->pts[3] = 0;
+		}
+		Com_Memcpy( gl->all, gl->pts, sizeof( gl->all ) );
+		TTF_Grow( gl->all, 0, 0 );
+	}
+	gl->state = r == TTF_GOOD ? 2 : 3;
+	return r;
+}
+
+// the font's tables; ri.Free( t->glyphs ) when done
+static qboolean TTF_CheckFont( ttfCheck_t *t, const byte *data, unsigned len ) {
+	unsigned headLen, head, maxpLen, maxp, hheaLen, hhea, hmtxLen, locaLen, numLong, upem;
+
+	Com_Memset( t, 0, sizeof( *t ) );
+	if ( len < 64 || len > TTF_MAX_FILE ) {
+		return qfalse;
+	}
+	t->d = data;
+	t->len = len;
+	if ( stbtt_GetFontOffsetForIndex( data, 0 ) < 0 ) {
+		return qfalse;
+	}
+	t->fontstart = (unsigned)stbtt_GetFontOffsetForIndex( data, 0 );
+	if ( t->fontstart > len - 12 || 16 * TTF_U16( data + t->fontstart + 4 ) > len - 12 - t->fontstart ) {
+		return qfalse;
+	}
+	head = TTF_Table( t, "head", &headLen );
+	maxp = TTF_Table( t, "maxp", &maxpLen );
+	hhea = TTF_Table( t, "hhea", &hheaLen );
+	t->loca = TTF_Table( t, "loca", &locaLen );
+	t->glyf = TTF_Table( t, "glyf", &t->glyfLen );
+	if ( !head || headLen < 54 || !maxp || maxpLen < 6 || !hhea || hheaLen < 36
+		|| !TTF_Table( t, "hmtx", &hmtxLen ) || !t->loca || !t->glyf || !TTF_CheckCmap( t ) ) {
+		return qfalse;
+	}
+	upem = TTF_U16( data + head + 18 );
+	t->longLoca = TTF_U16( data + head + 50 );
+	t->numGlyphs = TTF_U16( data + maxp + 4 );
+	numLong = TTF_U16( data + hhea + 34 );
+	if ( upem < 16 || upem > 16384 || t->longLoca > 1 || !t->numGlyphs || !numLong || numLong > (unsigned)t->numGlyphs
+		|| hmtxLen < 4 * numLong + 2 * ( t->numGlyphs - numLong )
+		|| locaLen < ( t->numGlyphs + 1u ) * ( t->longLoca ? 4 : 2 ) ) {
+		return qfalse;
+	}
+	t->glyphs = ri.Malloc( t->numGlyphs * sizeof( *t->glyphs ) );
+	Com_Memset( t->glyphs, 0, t->numGlyphs * sizeof( *t->glyphs ) );
+	return qtrue;
+}
+
+/*
 NOTQ3L: a .ttf from the game data, rasterised once per point size into one atlas.
 Metrics follow the FreeType path: pixels at 72 dpi, glyphScale relative to 48 points.
 */
 static qboolean R_RegisterTTF( const char *fontName, int pointSize, fontInfo_t *font, const char *cacheName ) {
 	static const int atlasSizes[] = { 256, 512, 1024, 2048 };
 	stbtt_fontinfo info;
+	ttfCheck_t check;
 	unsigned char *bitmaps[GLYPHS_PER_FONT];
 	int boxes[GLYPHS_PER_FONT][4];	// x offset, width, top, height
 	void *faceData;
 	byte *atlas = NULL, *rgba;
 	float scale;
-	int len, i, a, size = 0, x, y, rowH, offset;
+	int len, i, a, size = 0, x, y, rowH;
 	qhandle_t h;
 
 	if ( pointSize < TTF_MIN_POINTS || pointSize > TTF_MAX_POINTS ) {
@@ -373,9 +770,11 @@ static qboolean R_RegisterTTF( const char *fontName, int pointSize, fontInfo_t *
 	if ( len <= 0 || !faceData ) {
 		return qfalse;
 	}
-	offset = len > 12 && len <= TTF_MAX_FILE ? stbtt_GetFontOffsetForIndex( faceData, 0 ) : -1;
-	if ( offset < 0 || offset >= len - 12 || !stbtt_InitFont( &info, faceData, offset ) ) {
+	if ( !TTF_CheckFont( &check, faceData, len ) || !stbtt_InitFont( &info, faceData, check.fontstart ) ) {
 		ri.Printf( PRINT_WARNING, "RE_RegisterFont: %s is not a TrueType font this game can read.\n", fontName );
+		if ( check.glyphs ) {
+			ri.Free( check.glyphs );
+		}
 		ri.FS_FreeFile( faceData );
 		return qfalse;
 	}
@@ -393,12 +792,27 @@ static qboolean R_RegisterTTF( const char *fontName, int pointSize, fontInfo_t *
 		}
 		cp = i;	// Latin-1
 		g = stbtt_FindGlyphIndex( &info, cp );
-		if ( g <= 0 && cp != ' ' ) {
+		if ( ( g <= 0 && cp != ' ' ) || g < 0 || g >= check.numGlyphs || TTF_CheckGlyph( &check, g, 0 ) != TTF_GOOD ) {
 			continue;
 		}
 		stbtt_GetGlyphHMetrics( &info, g, &adv, &lsb );
 		font->glyphs[i].xSkip = (int)( adv * scale + 0.5f );
-		stbtt_GetGlyphBitmapBox( &info, g, scale, scale, &x0, &y0, &x1, &y1 );
+		if ( !check.glyphs[g].verts ) {
+			continue;
+		}
+		// the font's box for the glyph, grown to every point, so nothing is drawn outside the bitmap
+		{
+			float b[4];
+			x0 = y0 = x1 = y1 = 0;
+			stbtt_GetGlyphBox( &info, g, &x0, &y0, &x1, &y1 );
+			b[0] = x0; b[1] = y0; b[2] = x1; b[3] = y1;
+			TTF_Grow( b, check.glyphs[g].pts[0], check.glyphs[g].pts[1] );
+			TTF_Grow( b, check.glyphs[g].pts[2], check.glyphs[g].pts[3] );
+			x0 = (int)floorf( b[0] * scale );
+			y0 = (int)floorf( -b[3] * scale );
+			x1 = (int)ceilf( b[2] * scale );
+			y1 = (int)ceilf( -b[1] * scale );
+		}
 		left = x0 < 0 ? x0 : 0;
 		w = x1 - left;
 		hgt = y1 - y0;
@@ -407,13 +821,26 @@ static qboolean R_RegisterTTF( const char *fontName, int pointSize, fontInfo_t *
 		}
 		bm = ri.Malloc( w * hgt );
 		Com_Memset( bm, 0, w * hgt );
-		stbtt_MakeGlyphBitmap( &info, bm + ( x0 - left ), x1 - x0, hgt, w, scale, scale, g );
+		{
+			stbtt__bitmap out;
+			stbtt_vertex *v;
+			int nv = stbtt_GetGlyphShape( &info, g, &v );
+			out.w = x1 - x0;
+			out.h = hgt;
+			out.stride = w;
+			out.pixels = bm + ( x0 - left );
+			if ( nv > 0 ) {
+				stbtt_Rasterize( &out, 0.35f, v, nv, scale, scale, 0.0f, 0.0f, x0, y0, 1, NULL );
+			}
+			stbtt_FreeShape( &info, v );
+		}
 		bitmaps[i] = bm;
 		boxes[i][0] = left;
 		boxes[i][1] = w;
 		boxes[i][2] = -y0;
 		boxes[i][3] = hgt;
 	}
+	ri.Free( check.glyphs );
 	ri.FS_FreeFile( faceData );
 
 	// shelf packing with a pixel of space around each glyph

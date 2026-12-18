@@ -98,6 +98,12 @@ void GLimp_InitGamma( glconfig_t *config )
 
 	config->deviceSupportsGamma = qfalse;
 
+#ifdef __SANITIZE_ADDRESS__
+	// NOTQ3L: the gamma ramp calls end in mscms freeing memory the sanitizer's malloc does not own (heap corruption)
+	glw_state.deviceSupportsGamma = qfalse;
+	return;
+#endif
+
 	if ( IsCurrentSessionRemoteable() )
 	{
 		glw_state.deviceSupportsGamma = qfalse;

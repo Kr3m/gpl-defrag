@@ -335,12 +335,12 @@ void SV_PluginShutdown( void ) {
 
 static void SV_PluginLoad( void ) {
 	static qboolean	tried;
-	const cvar_t	*name;
+	cvar_t			*name;
 	char			file[MAX_QPATH];
 	pluginMain_t	entry;
 
 	name = Cvar_Get( "sv_plugin", "", CVAR_INIT | CVAR_PROTECTED );
-	Cvar_SetDescription( name ? (cvar_t *)name : NULL, "Server plugin library to load from the module's folder in the install, such as minqlx. Empty: none." );
+	Cvar_SetDescription( name, "Server plugin library to load from the module's folder in the install, such as minqlx. Empty: none." );
 	if ( !name->string[0] || tried ) {
 		return;
 	}

@@ -640,6 +640,11 @@ static void Upload32( byte *data, int x, int y, int width, int height, image_t *
 		x >>= 1;
 		y >>= 1;
 	}
+	// NOTQ3L: an image one pixel wide and taller than the limit would shrink to nothing
+	if ( scaled_width < 1 )
+		scaled_width = 1;
+	if ( scaled_height < 1 )
+		scaled_height = 1;
 
 	if ( scaled_width != width || scaled_height != height ) {
 		if ( data ) {

@@ -382,6 +382,12 @@ static void CM_SubdivideGridColumns( cGrid_t *grid ) {
 			continue;
 		}
 
+		// NOTQ3L: a full grid keeps this segment as it is; a hostile patch would subdivide past the array
+		if ( grid->width + 2 > MAX_GRID_SIZE ) {
+			i += 2;
+			continue;
+		}
+
 		//
 		// we need to subdivide the curve
 		//

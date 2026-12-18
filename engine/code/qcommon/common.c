@@ -731,7 +731,7 @@ int Com_Filter( const char *filter, const char *name )
 	while(*filter) {
 		if (*filter == '*') {
 			filter++;
-			for (i = 0; *filter; i++) {
+			for (i = 0; *filter && i < (int)sizeof( buf ) - 1; i++) {	// NOTQ3L: bounded
 				if (*filter == '*' || *filter == '?')
 					break;
 				buf[i] = *filter;
@@ -746,6 +746,8 @@ int Com_Filter( const char *filter, const char *name )
 			}
 		}
 		else if (*filter == '?') {
+			if ( *name == '\0' )	// NOTQ3L: '?' takes one character; never step past the end of name
+				return qfalse;
 			filter++;
 			name++;
 		}
@@ -774,7 +776,8 @@ int Com_Filter( const char *filter, const char *name )
 				if (*filter == ']' && *(filter+1) != ']') break;
 				filter++;
 			}
-			filter++;
+			if ( *filter )	// NOTQ3L: a '[' without its ']' ends the filter; never step past its end
+				filter++;
 			name++;
 		}
 		else {

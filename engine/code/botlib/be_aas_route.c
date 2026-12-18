@@ -1295,7 +1295,7 @@ static void AAS_UpdateAreaRoutingCache(aas_routingcache_t *areacache)
 {
 	int i, nextareanum, cluster, badtravelflags, clusterareanum, linknum;
 	int numreachabilityareas;
-	unsigned short int t, startareatraveltimes[128]; //NOTE: not more than 128 reachabilities per area allowed
+	unsigned short int t;
 	aas_routingupdate_t *updateliststart, *updatelistend, *curupdate, *nextupdate;
 	aas_reachability_t *reach;
 	const aas_reversedreachability_t *revreach;
@@ -1316,12 +1316,11 @@ static void AAS_UpdateAreaRoutingCache(aas_routingcache_t *areacache)
 	clusterareanum = AAS_ClusterAreaNum(areacache->cluster, areacache->areanum);
 	if (clusterareanum >= numreachabilityareas) return;
 	//
-	Com_Memset(startareatraveltimes, 0, sizeof(startareatraveltimes));
-	//
 	curupdate = &aasworld.areaupdate[clusterareanum];
 	curupdate->areanum = areacache->areanum;
 	//VectorCopy(areacache->origin, curupdate->start);
-	curupdate->areatraveltimes = startareatraveltimes;
+	// NOTQ3L: no time through the start area, however many links lead into it (a fixed array of 128 was read past)
+	curupdate->areatraveltimes = NULL;
 	curupdate->tmptraveltime = areacache->starttraveltime;
 	//
 	areacache->traveltimes[clusterareanum] = areacache->starttraveltime;
@@ -1366,7 +1365,7 @@ static void AAS_UpdateAreaRoutingCache(aas_routingcache_t *areacache)
 			//the current area plus the travel time from the reachability
 			t = curupdate->tmptraveltime +
 						//AAS_AreaTravelTime(curupdate->areanum, curupdate->start, reach->end) +
-						curupdate->areatraveltimes[i] +
+						(curupdate->areatraveltimes ? curupdate->areatraveltimes[i] : 0) +
 							reach->traveltime;
 			//
 			if (!areacache->traveltimes[clusterareanum] ||

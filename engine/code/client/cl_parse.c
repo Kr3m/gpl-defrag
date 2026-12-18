@@ -727,6 +727,11 @@ static void CL_ParseDownload( msg_t *msg ) {
 	unsigned char data[ MAX_MSGLEN ];
 	uint16_t block;
 
+	// NOTQ3L
+	if ( !FS_DownloadsAllowed() ) {
+		Com_Error( ERR_DROP, "The server sent a file download; notql does not download files" );
+	}
+
 	if (!*clc.downloadTempName) {
 		Com_Printf("Server sending download, but no download was requested\n");
 		CL_AddReliableCommand( "stopdl", qfalse );

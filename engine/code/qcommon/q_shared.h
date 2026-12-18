@@ -212,7 +212,16 @@ void CopyLongSwap( void *dest, void *src );
 #endif
 
 #if defined (_WIN32)
-#if !defined(_MSC_VER)
+#if defined(__clang__)
+// NOTQ3L: clang wants the buffer as void **; under AddressSanitizer the frames a longjmp skips are unpoisoned first
+#define Q_setjmp(b) __builtin_setjmp((void **)(b))
+#if defined(__has_feature) && __has_feature(address_sanitizer)
+void __asan_handle_no_return(void);
+#define Q_longjmp(b, v) do { __asan_handle_no_return(); __builtin_longjmp((void **)(b), (v)); } while (0)
+#else
+#define Q_longjmp(b, v) __builtin_longjmp((void **)(b), (v))
+#endif
+#elif !defined(_MSC_VER)
 // use GCC/Clang functions
 #define Q_setjmp __builtin_setjmp
 #define Q_longjmp __builtin_longjmp

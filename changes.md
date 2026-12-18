@@ -40,3 +40,7 @@ and the commit log; the area notes have the detail. `tools/docs/md2pdf.py change
 - **DeFRaG's cvars (2026-12-18):** at your suggestion, base DeFRaG's own cvarlist (821 cvars) is now the reference for
   the menus' parity, with a check that compares ours with it. 273 of the 533 DeFRaG's modules use are still missing
   here; the menus step closes that.
+- **NOTQ3L's fixes (2026-12-18):** at your word, the 25 NOTQ3L commits since the engine was copied are merged in: the
+  fixes its fuzzing and static analysis found in the file and network readers, updated zlib, libjpeg and libogg, and
+  the Windows sanitizer and reproducible builds. The game code got the same two fixes (padded engine calls, entity
+  field offsets).

@@ -32,6 +32,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include <pwd.h>
 #include <dlfcn.h>
 #include <libgen.h>
+#include <fcntl.h>
+#include <sys/wait.h>
 
 #include "../qcommon/q_shared.h"
 #include "../qcommon/qcommon.h"
@@ -626,3 +628,42 @@ qboolean Sys_SetAffinityMask( const uint64_t mask )
 	}
 }
 #endif // USE_AFFINITY_MASK
+
+
+/*
+==================
+Sys_OpenSteamItem
+
+NOTQ3L: Steam opens the item's page, where the player subscribes. xdg-open runs detached, without a shell.
+==================
+*/
+void Sys_OpenSteamItem( const char *id )
+{
+	char url[64];
+	const char *p;
+	pid_t pid;
+
+	for ( p = id; *p; p++ ) {
+		if ( *p < '0' || *p > '9' )
+			return;
+	}
+	if ( p == id || p - id > 20 )
+		return;
+
+	Com_sprintf( url, sizeof( url ), "steam://url/CommunityFilePage/%s", id );
+	pid = fork();
+	if ( pid == 0 ) {
+		int fd = open( "/dev/null", O_RDWR );
+		if ( fd >= 0 ) {
+			dup2( fd, 0 ); dup2( fd, 1 ); dup2( fd, 2 );
+		}
+		setsid();
+		if ( fork() == 0 ) {
+			execlp( "xdg-open", "xdg-open", url, (char *)NULL );
+		}
+		_exit( 0 );
+	}
+	if ( pid > 0 ) {
+		waitpid( pid, NULL, 0 );
+	}
+}

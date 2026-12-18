@@ -277,6 +277,9 @@ static void CMod_LoadBrushes( const lump_t *l ) {
 		numSides = LittleLong( in->numSides );
 		if ( (uint64_t)firstSide + numSides > cm.numBrushSides )
 			Com_Error( ERR_DROP, "%s: bad brushsides", __func__ );
+		// NOTQ3L: the bounds come from the six axial sides every compiled brush starts with
+		if ( numSides < 6 )
+			Com_Error( ERR_DROP, "%s: brush %i has %u sides", __func__, i, numSides );
 
 		out->sides = cm.brushsides + firstSide;
 		out->numsides = numSides;
@@ -683,6 +686,41 @@ static void CM_ValidateTree( void ) {
 
 
 /*
+NOTQ3L: some maps keep lumps at offsets that are not a multiple of 4 (ql_solarium, Quake 2
+conversions: their entity string is not padded). The loaders read lumps in place as ints and
+floats, so such a map is read from a copy with every lump aligned.
+*/
+static byte *CM_AlignLumps( dheader_t *header, const byte *buf, int length, const char *name ) {
+	uint64_t size = 0;
+	uint32_t at;
+	byte *copy;
+	int i;
+
+	for ( i = 0; i < HEADER_LUMPS; i++ ) {
+		if ( header->lumps[i].fileofs & 3 ) {
+			break;
+		}
+	}
+	if ( i == HEADER_LUMPS ) {
+		return NULL;
+	}
+	for ( i = 0; i < HEADER_LUMPS; i++ ) {
+		size += PAD( (uint64_t)header->lumps[i].filelen, 4 );
+	}
+	if ( size > (uint64_t)length + 4 * HEADER_LUMPS ) {
+		Com_Error( ERR_DROP, "%s: %s has overlapping lumps", __func__, name );
+	}
+	copy = Hunk_AllocateTempMemory( size + 4 );
+	for ( at = 0, i = 0; i < HEADER_LUMPS; i++ ) {
+		Com_Memcpy( copy + at, buf + header->lumps[i].fileofs, header->lumps[i].filelen );
+		header->lumps[i].fileofs = at;
+		at += PAD( header->lumps[i].filelen, 4 );
+	}
+	return copy;
+}
+
+
+/*
 ==================
 CM_LoadMap
 
@@ -691,6 +729,7 @@ Loads in the map and all submodels
 */
 void *CM_LoadMap( const char *name, qboolean clientload, int *checksum ) {
 	void			*buf;
+	byte			*aligned;
 	int				i;
 	dheader_t		header;
 	int				length;
@@ -768,6 +807,10 @@ void *CM_LoadMap( const char *name, qboolean clientload, int *checksum ) {
 	}
 
 	cmod_base = (byte *)buf;
+	aligned = CM_AlignLumps( &header, buf, length, name );
+	if ( aligned ) {
+		cmod_base = aligned;
+	}
 
 	// pre-calculate some stuff
 	cm.numBrushes = header.lumps[LUMP_BRUSHES].filelen / sizeof(dbrush_t);
@@ -786,6 +829,11 @@ void *CM_LoadMap( const char *name, qboolean clientload, int *checksum ) {
 	CMod_LoadEntityString (&header.lumps[LUMP_ENTITIES]);
 	CMod_LoadVisibility( &header.lumps[LUMP_VISIBILITY] );
 	CMod_LoadPatches( &header.lumps[LUMP_SURFACES], &header.lumps[LUMP_DRAWVERTS] );
+
+	if ( aligned ) {
+		Hunk_FreeTempMemory( aligned );
+		cmod_base = NULL;
+	}
 
 	// we are NOT freeing the file, because it is cached for the ref
 	// FS_FreeFile( buf );

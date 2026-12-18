@@ -362,7 +362,9 @@ static void *neon_download_thread( void *arg )
 				ne_uri_free( &uri );
 				return NULL;
 			}
-			ne_ssl_trust_default_ca( sess );
+#ifndef _WIN32
+			ne_ssl_trust_default_ca( sess );	// NOTQ3L: neon has no SSL on Windows (config.h), so the check above returned
+#endif
 		}
 
 		/* Build request path (with optional query string) */

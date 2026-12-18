@@ -1,4 +1,4 @@
-List of changes applied over original jpegsrc.v9d.tar.gz distribution files
+List of changes applied over original jpegsrc.v10.tar.gz distribution files
 
 ------
 
@@ -20,6 +20,56 @@ List of changes applied over original jpegsrc.v9d.tar.gz distribution files
  
  /* Expanded data source object for stdio input */
  
+--- code/libjpeg-orig/jdmarker.c
++++ code/libjpeg/jdmarker.c
+@@ -375,14 +375,18 @@
+ 
+   id_found:
+ 
+     cinfo->cur_comp_info[i] = compptr;
+     INPUT_BYTE(cinfo, c, return FALSE);
+     compptr->dc_tbl_no = (c >> 4) & 15;
+     compptr->ac_tbl_no = (c     ) & 15;
++    /* NOTQ3L: Huffman scans index four tables; refuse others before they address one */
++    if (! cinfo->arith_code &&
++	(compptr->dc_tbl_no >= NUM_HUFF_TBLS || compptr->ac_tbl_no >= NUM_HUFF_TBLS))
++      ERREXIT1(cinfo, JERR_NO_HUFF_TABLE, c);
+ 
+     TRACEMS3(cinfo, 1, JTRC_SOS_COMPONENT, compptr->component_id,
+ 	     compptr->dc_tbl_no, compptr->ac_tbl_no);
+   }
+ 
+   /* Collect the additional scan parameters Ss, Se, Ah/Al. */
+   INPUT_BYTE(cinfo, c, return FALSE);
+@@ -497,24 +501,25 @@
+       ERREXIT(cinfo, JERR_BAD_HUFF_TABLE);
+ 
+     for (i = 0; i < count; i++)
+       INPUT_BYTE(cinfo, huffval[i], return FALSE);
+ 
+     length -= count;
+ 
++    /* NOTQ3L: check the index before it addresses a table */
++    if ((index & ~0x10) < 0 || (index & ~0x10) >= NUM_HUFF_TBLS)
++      ERREXIT1(cinfo, JERR_DHT_INDEX, index & ~0x10);
++
+     if (index & 0x10) {		/* AC table definition */
+       index -= 0x10;
+       htblptr = &cinfo->ac_huff_tbl_ptrs[index];
+     } else {			/* DC table definition */
+       htblptr = &cinfo->dc_huff_tbl_ptrs[index];
+     }
+ 
+-    if (index < 0 || index >= NUM_HUFF_TBLS)
+-      ERREXIT1(cinfo, JERR_DHT_INDEX, index);
+-
+     if (*htblptr == NULL)
+       *htblptr = jpeg_alloc_huff_table((j_common_ptr) cinfo);
+   
+     MEMCOPY((*htblptr)->bits, bits, SIZEOF((*htblptr)->bits));
+     if (count > 0)
+       MEMCOPY((*htblptr)->huffval, huffval, count * SIZEOF(UINT8));
+   }
 --- code/libjpeg-orig/jerror.c
 +++ code/libjpeg/jerror.c
 @@ -25,14 +25,16 @@

@@ -491,7 +491,8 @@ static qboolean FindChunk(struct BufferedFile *BF, uint32_t ChunkType)
 
 			if(Length)
 			{
-				if(!BufferedFileSkip(BF, Length + PNG_ChunkCRC_Size))
+				// NOTQ3L: a length near 4 GB would wrap past the check
+				if(Length > (unsigned)BF->BytesLeft || !BufferedFileSkip(BF, Length + PNG_ChunkCRC_Size))
 				{
 					return(qfalse);
 				}  
@@ -522,11 +523,11 @@ static uint32_t DecompressIDATs(struct BufferedFile *BF, uint8_t **Buffer)
 
 	int BytesToRewind;
 
-	int32_t   puffResult;
+	int       puffResult;
 	uint8_t  *puffDest;
-	uint32_t  puffDestLen;
+	unsigned long puffDestLen;
 	uint8_t  *puffSrc;
-	uint32_t  puffSrcLen;
+	unsigned long puffSrcLen;
 
 	/*
 	 *  input verification
@@ -612,7 +613,7 @@ static uint32_t DecompressIDATs(struct BufferedFile *BF, uint8_t **Buffer)
 
 		if(Length)
 		{
-			if(!BufferedFileSkip(BF, Length + PNG_ChunkCRC_Size))
+			if(Length > (unsigned)BF->BytesLeft || !BufferedFileSkip(BF, Length + PNG_ChunkCRC_Size))	// NOTQ3L: no wrap
 			{
 				BufferedFileRewind(BF, BytesToRewind);
 
@@ -698,6 +699,14 @@ static uint32_t DecompressIDATs(struct BufferedFile *BF, uint8_t **Buffer)
 		} 
 	}
 
+	// NOTQ3L: too little data for the zlib header and check value would underflow the length below
+	if(CompressedDataLength <= PNG_ZlibHeader_Size + PNG_ZlibCheckValue_Size)
+	{
+		ri.Free(CompressedData);
+
+		return((unsigned)-1);
+	}
+
 	/*
 	 *  Let puff() calculate the decompressed data length.
 	 */
@@ -717,7 +726,8 @@ static uint32_t DecompressIDATs(struct BufferedFile *BF, uint8_t **Buffer)
 	 */
 
 	puffResult = puff(puffDest, &puffDestLen, puffSrc, &puffSrcLen);
-	if(!((puffResult == 0) && (puffDestLen > 0)))
+	// NOTQ3L: no image needs more than 16-bit RGBA at 4096x4096; a larger stream is a decompression bomb
+	if(!((puffResult == 0) && (puffDestLen > 0) && (puffDestLen <= (4096UL * 8 + 1) * 4096)))
 	{
 		ri.Free(CompressedData);
 

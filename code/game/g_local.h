@@ -777,7 +777,7 @@ qboolean G_MapExist( const char *map );
 extern	level_locals_t	level;
 extern	gentity_t		g_entities[MAX_GENTITIES];
 
-#define	FOFS(x) ((intptr_t)&(((gentity_t *)0)->x))
+#define	FOFS(x) ((intptr_t)__builtin_offsetof( gentity_t, x ))	// GPL-DEFRAG (NOTQ3L 2314b3a): no null-pointer member access
 
 #define EXTERN_G_CVAR
 	#include "g_cvar.h"

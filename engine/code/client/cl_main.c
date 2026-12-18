@@ -2203,7 +2203,8 @@ and determine if we need to download them
 */
 void CL_InitDownloads( void ) {
 
-	if ( !(cl_allowDownload->integer & DLF_ENABLE) )
+	// NOTQ3L: notql takes nothing from a server; a missing Workshop item opens its Steam page instead
+	if ( !(cl_allowDownload->integer & DLF_ENABLE) || !FS_DownloadsAllowed() )
 	{
 		char missingfiles[ MAXPRINTMSG ];
 
@@ -2236,7 +2237,7 @@ void CL_InitDownloads( void ) {
 	}
 
 #ifdef USE_NEON
-	if ( cl_mapAutoDownload->integer && ( !(clc.sv_allowDownload & DLF_ENABLE) || clc.demoplaying ) )
+	if ( cl_mapAutoDownload->integer && FS_DownloadsAllowed() && ( !(clc.sv_allowDownload & DLF_ENABLE) || clc.demoplaying ) )
 	{
 		const char *info, *mapname, *bsp;
 
@@ -3457,6 +3458,19 @@ static refexport_t *CL_LoadRenderer( const char *name, refimport_t *rimp, char *
 	GetRefAPI_t GetRefAPI;
 	char dllName[ MAX_OSPATH ], *ospath;
 	refexport_t *ret;
+	const char *c;
+
+	// NOTQ3L: the name becomes part of a file name in the install folder: letters and digits only
+	for ( c = name; *c; c++ ) {
+		if ( !( ( *c >= 'a' && *c <= 'z' ) || ( *c >= 'A' && *c <= 'Z' ) || ( *c >= '0' && *c <= '9' ) ) ) {
+			Com_sprintf( why, whySize, "not a renderer name" );
+			return NULL;
+		}
+	}
+	if ( !name[0] ) {
+		Com_sprintf( why, whySize, "not a renderer name" );
+		return NULL;
+	}
 
 	if ( CL_RendererFailsInit( name ) ) {
 		Com_sprintf( why, whySize, "r_failInit" );
@@ -5229,6 +5243,12 @@ qboolean CL_Download( const char *cmd, const char *pakname, qboolean autoDownloa
 	char url[MAX_OSPATH];
 	char name[MAX_CVAR_VALUE_STRING];
 	const char *s;
+
+	if ( !FS_DownloadsAllowed() )
+	{
+		Com_Printf( S_COLOR_YELLOW "notql does not download files.\n" );
+		return qfalse;
+	}
 
 	if ( cl_dlURL->string[0] == '\0' )
 	{

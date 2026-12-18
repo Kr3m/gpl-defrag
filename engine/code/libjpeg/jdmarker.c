@@ -2,7 +2,7 @@
  * jdmarker.c
  *
  * Copyright (C) 1991-1998, Thomas G. Lane.
- * Modified 2009-2019 by Guido Vollbeding.
+ * Modified 2009-2025 by Guido Vollbeding.
  * This file is part of the Independent JPEG Group's software.
  * For conditions of distribution and use, see the accompanying README file.
  *
@@ -379,6 +379,10 @@ get_sos (j_decompress_ptr cinfo)
     INPUT_BYTE(cinfo, c, return FALSE);
     compptr->dc_tbl_no = (c >> 4) & 15;
     compptr->ac_tbl_no = (c     ) & 15;
+    /* NOTQ3L: Huffman scans index four tables; refuse others before they address one */
+    if (! cinfo->arith_code &&
+	(compptr->dc_tbl_no >= NUM_HUFF_TBLS || compptr->ac_tbl_no >= NUM_HUFF_TBLS))
+      ERREXIT1(cinfo, JERR_NO_HUFF_TABLE, c);
 
     TRACEMS3(cinfo, 1, JTRC_SOS_COMPONENT, compptr->component_id,
 	     compptr->dc_tbl_no, compptr->ac_tbl_no);
@@ -501,15 +505,16 @@ get_dht (j_decompress_ptr cinfo)
 
     length -= count;
 
+    /* NOTQ3L: check the index before it addresses a table */
+    if ((index & ~0x10) < 0 || (index & ~0x10) >= NUM_HUFF_TBLS)
+      ERREXIT1(cinfo, JERR_DHT_INDEX, index & ~0x10);
+
     if (index & 0x10) {		/* AC table definition */
       index -= 0x10;
       htblptr = &cinfo->ac_huff_tbl_ptrs[index];
     } else {			/* DC table definition */
       htblptr = &cinfo->dc_huff_tbl_ptrs[index];
     }
-
-    if (index < 0 || index >= NUM_HUFF_TBLS)
-      ERREXIT1(cinfo, JERR_DHT_INDEX, index);
 
     if (*htblptr == NULL)
       *htblptr = jpeg_alloc_huff_table((j_common_ptr) cinfo);
@@ -664,7 +669,7 @@ get_lse (j_decompress_ptr cinfo)
   if (tmp != 0x0D)	/* ID inverse transform specification */
     ERREXIT1(cinfo, JERR_UNKNOWN_MARKER, cinfo->unread_marker);
   INPUT_2BYTES(cinfo, tmp, return FALSE);
-  if (tmp != MAXJSAMPLE) goto bad;		/* MAXTRANS */
+  cinfo->LSE_maxtrans = (UINT16) tmp;		/* MAXTRANS */
   INPUT_BYTE(cinfo, tmp, return FALSE);
   if (tmp != 3) goto bad;			/* Nt=3 */
   INPUT_BYTE(cinfo, cid, return FALSE);

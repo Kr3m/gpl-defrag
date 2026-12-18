@@ -1,12 +1,6 @@
-/*
- *  This is a modified version of Mark Adlers work,
- *  see below for the original copyright.
- *  2006 - Joerg Dietrich <dietrich_joerg@gmx.de>
- */
-
 /* puff.h
-  Copyright (C) 2002, 2003 Mark Adler, all rights reserved
-  version 1.7, 3 Mar 2002
+  Copyright (C) 2002-2013 Mark Adler, all rights reserved
+  version 2.3, 21 Jan 2013
 
   This software is provided 'as-is', without any express or implied
   warranty.  In no event will the author be held liable for any damages
@@ -27,17 +21,15 @@
   Mark Adler    madler@alumni.caltech.edu
  */
 
-#ifndef __PUFF_H
-#define __PUFF_H
-
-#include "q_shared.h"			/* for definitions of the <stdint.h> types */
 
 /*
  * See puff.c for purpose and usage.
  */
-int32_t puff(uint8_t  *dest,		/* pointer to destination pointer */
-             uint32_t *destlen,		/* amount of output space */
-             uint8_t  *source,		/* pointer to source data pointer */
-             uint32_t *sourcelen);	/* amount of input available */
+#ifndef NIL
+#  define NIL ((unsigned char *)0)      /* for no output option */
+#endif
 
-#endif // __PUFF_H
+int puff(unsigned char *dest,           /* pointer to destination pointer */
+         unsigned long *destlen,        /* amount of output space */
+         const unsigned char *source,   /* pointer to source data pointer */
+         unsigned long *sourcelen);     /* amount of input available */

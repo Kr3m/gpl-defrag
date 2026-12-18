@@ -1299,18 +1299,34 @@ static void RB_SurfaceSkip( void *surf ) {
 }
 
 
+// NOTQ3L: called through void (*)(void *), so each entry must have that type (UBSan -fsanitize=function)
+#define SURF_THUNK( f ) static void f##_v( void *surf ) { f( surf ); }
+SURF_THUNK( RB_SurfaceBad )
+SURF_THUNK( RB_SurfaceFace )
+SURF_THUNK( RB_SurfaceGrid )
+SURF_THUNK( RB_SurfaceTriangles )
+SURF_THUNK( RB_SurfacePolychain )
+SURF_THUNK( RB_SurfaceMesh )
+SURF_THUNK( RB_MDRSurfaceAnim )
+SURF_THUNK( RB_IQMSurfaceAnim )
+SURF_THUNK( RB_SurfaceFlare )
+SURF_THUNK( RB_SurfaceEntity )
+SURF_THUNK( RB_SurfaceVaoMdvMesh )
+SURF_THUNK( RB_IQMSurfaceAnimVao )
+#undef SURF_THUNK
+
 void (*rb_surfaceTable[SF_NUM_SURFACE_TYPES])( void *) = {
-	(void(*)(void*))RB_SurfaceBad,			// SF_BAD, 
-	(void(*)(void*))RB_SurfaceSkip,			// SF_SKIP, 
-	(void(*)(void*))RB_SurfaceFace,			// SF_FACE,
-	(void(*)(void*))RB_SurfaceGrid,			// SF_GRID,
-	(void(*)(void*))RB_SurfaceTriangles,		// SF_TRIANGLES,
-	(void(*)(void*))RB_SurfacePolychain,		// SF_POLY,
-	(void(*)(void*))RB_SurfaceMesh,			// SF_MDV,
-	(void(*)(void*))RB_MDRSurfaceAnim,		// SF_MDR,
-	(void(*)(void*))RB_IQMSurfaceAnim,		// SF_IQM,
-	(void(*)(void*))RB_SurfaceFlare,		// SF_FLARE,
-	(void(*)(void*))RB_SurfaceEntity,		// SF_ENTITY
-	(void(*)(void*))RB_SurfaceVaoMdvMesh,   // SF_VAO_MDVMESH
-	(void(*)(void*))RB_IQMSurfaceAnimVao,   // SF_VAO_IQM
+	RB_SurfaceBad_v,		// SF_BAD,
+	RB_SurfaceSkip,			// SF_SKIP,
+	RB_SurfaceFace_v,		// SF_FACE,
+	RB_SurfaceGrid_v,		// SF_GRID,
+	RB_SurfaceTriangles_v,	// SF_TRIANGLES,
+	RB_SurfacePolychain_v,	// SF_POLY,
+	RB_SurfaceMesh_v,		// SF_MDV,
+	RB_MDRSurfaceAnim_v,	// SF_MDR,
+	RB_IQMSurfaceAnim_v,	// SF_IQM,
+	RB_SurfaceFlare_v,		// SF_FLARE,
+	RB_SurfaceEntity_v,		// SF_ENTITY
+	RB_SurfaceVaoMdvMesh_v,	// SF_VAO_MDVMESH
+	RB_IQMSurfaceAnimVao_v,	// SF_VAO_IQM
 };

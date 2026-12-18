@@ -91,7 +91,7 @@ wait for the answer. Reading references under `tmp/` and using a scratch folder 
 | Symlink | Is | Used for |
 |---|---|---|
 | `tmp/AIProjectManager` | `/home/kevin/GitHub/AIProjectManager`, `9591488` | this workflow's template and rules |
-| `tmp/NOTQ3L` | `/home/kevin/GitHub/NOTQ3L`, `1f9535d` | the engine (copied into `engine/`), the SuperHUD and the BE UI to port |
+| `tmp/NOTQ3L` | `/home/kevin/GitHub/NOTQ3L`, `3f80546` | the engine (copied into `engine/`), the SuperHUD and the BE UI to port |
 | `tmp/defrag` | `~/.q3a/defrag`: DeFRaG 1.91.31 (`zz-defrag_vm_191.pk3`), proxymod's `cgamex86_64.so`, configs, docs, maps | the reference: physics, cvars, HUD, menus |
 | `tmp/OSP2-BE` | `/home/kevin/GitHub/OSP2-BE`, `8c1b693` | its UI (BE UI) only; none of its cgame code |
 

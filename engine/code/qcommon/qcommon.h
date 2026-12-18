@@ -873,6 +873,7 @@ const char *FS_GameData( void );
 qboolean FS_ExternalPak( const char *pakName );
 qboolean FS_ModeInstalled( const char *game );
 qboolean FS_UsesQuakeLive( void );
+qboolean FS_DownloadsAllowed( void );
 qboolean FS_Quake3MapsOnly( void );
 qboolean FS_idPak( const char *pak, const char *base, int numPaks );
 qboolean FS_ComparePaks( char *neededpaks, int len, qboolean dlstring );
@@ -1360,6 +1361,7 @@ const char *Sys_DefaultBasePath( void );
 const char *Sys_DefaultHomePath( void );
 const char *Sys_SteamPath( void );
 const char *Sys_SteamRootPath( int index );	// NOTQ3L: Steam client folders, NULL after the last
+void Sys_OpenSteamItem( const char *id );	// NOTQ3L: a Workshop item's page in Steam, id all digits
 
 #ifdef DEDICATED
 qboolean SV_PluginPrint( const char *text );	// NOTQ3L: sv_plugin.c

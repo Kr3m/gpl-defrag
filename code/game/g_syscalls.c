@@ -28,10 +28,13 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #error "Do not use in VM build"
 #endif
 
-static dllSyscall_t syscall = (dllSyscall_t)-1;
+static dllSyscall_t syscall_ = (dllSyscall_t)-1;
+// GPL-DEFRAG (from NOTQ3L b8bfcc8): the engine reads a fixed number of arguments for every call; pad them so it
+// never reads past what was passed (Windows x64)
+#define syscall( ... ) syscall_( __VA_ARGS__, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 )
 
 DLLEXPORT void dllEntry( dllSyscall_t syscallptr ) {
-	syscall = syscallptr;
+	syscall_ = syscallptr;
 }
 
 int PASSFLOAT( float x ) {
