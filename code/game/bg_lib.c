@@ -561,15 +561,15 @@ double tan( double x ) {
 #endif
 
 
-static int randSeed = 0;
+static unsigned randSeed = 0;	// GPL-DEFRAG (as NOTQ3L): unsigned, so the step wraps instead of overflowing
 
 void	srand( unsigned seed ) {
 	randSeed = seed;
 }
 
 int		rand( void ) {
-	randSeed = (69069 * randSeed + 1);
-	return randSeed & 0x7fff;
+	randSeed = 69069u * randSeed + 1u;
+	return (int)( randSeed & 0x7fff );
 }
 
 double atof( const char *string ) {
