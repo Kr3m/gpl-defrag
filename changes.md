@@ -1,16 +1,16 @@
 # gpl-defrag — what has been done, by prompt
 
-Up to 2026-12-17. The prompts are in `claude-notes/`. This file is drawn from `claude-notes/01-status.md`
+Up to 2026-12-18. The prompts are in `claude-notes/`. This file is drawn from `claude-notes/01-status.md`
 and the commit log; the area notes have the detail. `tools/docs/md2pdf.py changes.md` makes a PDF.
 
 | Prompt | Subject | State |
 |---|---|---|
 | 00–01 | Init prompt, status | done |
 | 01 | Setup: hygiene, rules, workflow, engine | done |
-| 02 | SuperHUD from NOTQ3L | not started |
+| 02 | SuperHUD from NOTQ3L | in progress |
 | 03 | CGAZ | not started |
 | 04 | DeFRaG menus, cvar parity | not started |
-| 05 | Physics parity suite | waits for your choice of harness |
+| 05 | Physics parity suite | planned: a test-only oDFe running DeFRaG is the reference |
 
 ## 00–01 — Start-up
 
@@ -35,3 +35,5 @@ and the commit log; the area notes have the detail. `tools/docs/md2pdf.py change
   and the game code is built native only.
 - **gnu17 (2026-12-18):** the game code moved from C99 to gnu17, the standard the engine already uses. The movement
   code compiles to the same machine code as before.
+- **Parity reference (2026-12-18):** at your go, the parity suite compares against a test-only patched oDFe running
+  DeFRaG at 125 fps. None of oDFe's code goes into gpl-defrag.

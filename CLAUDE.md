@@ -16,9 +16,9 @@ game. It plays the player's own Quake 3 data and DeFRaG maps. Its movement must 
 CPM (`df_promode`), and land in the same place at every frame rate; the HUD gives DeFRaG's HUD, the SuperHUD and CGAZ
 natively, and the menus are DeFRaG's, with cvar parity.
 
-**Status 2026-12-17:** the engine is in `engine/` and builds the game, server, renderers and native modules; client
-and server run DeFRaG maps (headless check). Next: SuperHUD from NOTQ3L, CGAZ, the DeFRaG menus, and the physics
-parity suite once Kr3m picks its harness (`claude-notes/01-status.md`).
+**Status 2026-12-18:** the engine is in `engine/` and builds the game, server, renderers and native modules (native only,
+gnu17); client and server run DeFRaG maps (headless check). Next: SuperHUD from NOTQ3L, CGAZ, the DeFRaG menus, then the
+physics parity suite against a test-only oDFe running DeFRaG (`claude-notes/01-status.md`).
 
 ## Decisions
 
@@ -33,14 +33,11 @@ parity suite once Kr3m picks its harness (`claude-notes/01-status.md`).
 | 2026-12-17 | Kr3m | Tests run headless and muted, never take focus or use the primary monitor, and every test process is killed by PID and checked with `pgrep`. Each test has its own PDF report with its own themed cover, plus an overall report; reports never credit AI, the code is Kr3m's |
 | 2026-12-18 | Kr3m | Native only: gpl-defrag has no QVM support. The engine loads native modules only and the game code is built native only; the QVM builds are gone |
 | 2026-12-18 | Kr3m | The project may move from C99 to a modern C standard: the engine and the game code are built as gnu17 (Claude's pick, the engine's own; C23 later if Kr3m wants it) |
-
-**Proposed, waiting for the user's go:** the physics parity harness: a test-only QVM build of our own engine running
-DeFRaG's `qagame.qvm` (recommended) or oDFe running DeFRaG (`claude-notes/physics-parity.md`).
+| 2026-12-18 | Kr3m | The parity reference is a test-only, never-shipped patched copy of oDFe running DeFRaG 1.91.31, matched at 125 fps (8 ms steps); no oDFe code goes into gpl-defrag |
 
 **Working assumptions, not confirmed by the user** (say so when they matter, and ask before building on
-them): the reference for "every frame rate" is DeFRaG at 125 fps (8 ms steps, as `pmove_fixed 1`, `pmove_msec 8`), not
-DeFRaG's own 333 fps behaviour; the player's Quake 3 data comes from `fs_q3path` and DeFRaG maps from `fs_mapspath`,
-read at run time and never copied.
+them): the player's Quake 3 data comes from `fs_q3path` and DeFRaG maps from `fs_mapspath`, read at run time and
+never copied.
 
 ## Team and workflow
 
@@ -190,7 +187,8 @@ A prompt starts with up to three switches; if one is missing, use the default (l
 - **Licences:** gpl-defrag's code is GPL-2.0-or-later; copied code keeps its licence and is recorded (source, commit,
   date, licence) in an `IMPORT.md`. proxymod-derived code is GPL-3.0-or-later until Kr3m clean-rooms it.
 - **Native only:** gpl-defrag has no QVM support. The engine loads native modules only and the game code is built
-  native only; never bring back a QVM build or the interpreter.
+  native only; never bring back a QVM build or the interpreter. Only the parity suite's test-only oDFe runs DeFRaG's
+  QVMs, outside gpl-defrag.
 - **Physics:** the same start and inputs land in the same place at every fps (125 to uncapped) and match DeFRaG 1:1;
   game code is built without fast-math or FP contraction, and the Linux and Windows builds compute the same thing.
 - **Tests:** headless (dedicated server, or `scripts/headless.sh` for the client), muted (`s_initsound 0`), never a

@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-17 (project set up). **Update this file in the last commit of every step.** It is the
+Updated 2026-12-18. **Update this file in the last commit of every step.** It is the
 hand-over between sessions: a new session reads `CLAUDE.md`, then this.
 
 ## Where things stand
@@ -10,24 +10,24 @@ hand-over between sessions: a new session reads `CLAUDE.md`, then this.
   OSP2-BE SuperHUD port removed (`6df0e66`). Client and dedicated server run DeFRaG's `st1` headless.
 - **Planned:** SuperHUD and menus (`hud-ui.md`), CGAZ (`cgaz.md`), cvar parity (`defrag-cvars.md`), physics parity
   (`physics-parity.md`).
-- **Next:** step 2, the SuperHUD from NOTQ3L; step 5 waits for Kr3m's choice of harness.
+- **Decided 2026-12-18 (Kr3m):** native only, the QVM builds dropped (`dc5eb81`); the game code on gnu17 (`ac7fc96`);
+  the parity reference is a test-only oDFe running DeFRaG at 125 fps (`physics-parity.md`).
+- **Next:** step 2, the SuperHUD from NOTQ3L (imported unmodified in `9568c53`, being ported); then CGAZ, the menus and
+  the parity suite.
 
 ## Steps
 
 | Step | Prompt | State |
 |---|---|---|
 | 1 | setup (hygiene, rules, workflow, engine) | done |
-| 2 | SuperHUD from NOTQ3L | not started |
+| 2 | SuperHUD from NOTQ3L | in progress |
 | 3 | CGAZ from proxymod | not started |
 | 4 | DeFRaG menus, cvar parity | not started |
-| 5 | physics parity suite | waits for the harness choice |
+| 5 | physics parity suite | planned: a test-only oDFe is the reference |
 
 ## Open decisions (for the user)
 
-| # | Question | Recommendation |
-|---|---|---|
-| 1 | Parity harness: a test-only QVM build of our engine, or oDFe running DeFRaG? | The QVM build (`physics-parity.md`) |
-| 2 | Is the fps reference DeFRaG at 125 fps (8 ms steps)? | Yes: it is what the locked tick gives at every fps |
+None.
 
 ## Decisions to review
 

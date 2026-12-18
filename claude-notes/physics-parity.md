@@ -1,38 +1,55 @@
-# Physics parity suite (step 5, proposal: waits for Kr3m's choice of harness)
+# Physics parity suite (step 5)
 
 **Goal (Kr3m, 2026-12-17):** the same start (origin, angles, velocity, state) and the same inputs reach exactly the
 same destination at every frame rate, 125 fps to uncapped, and match DeFRaG 1:1, VQ3 and CPM. The same approach NOTQ3L
 used against Quake Live, with DeFRaG as the reference.
 
-## What "every frame rate" means here
+## What "every frame rate" means here (decision 2026-12-18, Kr3m)
 
 The engine locks the tick (`sv_fps` 125, `pmove_fixed` 1, `pmove_msec` 8). Pmove then always steps 8 ms, whatever the
-client's frame rate, so one input script must give one result at every fps: the suite proves it. DeFRaG at 125 fps runs
-the same 8 ms steps, so **the reference is DeFRaG at 125 fps** (or `pmove_fixed 1`, `pmove_msec 8`). DeFRaG at 333 fps
-gives other jump heights on purpose (3 ms steps); that is not a target unless Kr3m says so.
+client's frame rate, so one input script must give one result at every fps: the suite proves it. **The reference is
+DeFRaG at 125 fps** (8 ms steps, as `pmove_fixed 1`, `pmove_msec 8`). DeFRaG at 333 fps gives other jump heights on
+purpose (3 ms steps); that is not a target.
 
-## Harness options
+## The reference: a test-only oDFe running DeFRaG (decision 2026-12-18, Kr3m)
 
-DeFRaG's physics are in `qagame.qvm` / `cgame.qvm`, and this engine loads native modules only.
+gpl-defrag is native only, so DeFRaG 1.91.31's `qagame.qvm` runs in another program: oDFe (`7da03278`, GPL-2.0), the
+engine DeFRaG players use, patched with test hooks. It is a test tool only: never shipped, packaged or installed, and
+none of its code goes into gpl-defrag (Kr3m: oDFe is not used for the game).
 
-**A. A test-only QVM build of gpl-defrag's own engine (recommended).**
-- `make -C engine QVM_TESTS=1` builds `gpl-defrag-qvmtest.ded.x64` in its own folder, with Quake3e's QVM interpreter and
-  JIT turned back on (their sources are still in `engine/code/qcommon`, only compiled out by `NOTQ3L_NATIVE_ONLY`).
-  Its own build id; never packaged or installed, like NOTQ3L's `TICK_TESTS`.
-- It runs DeFRaG's `qagame.qvm`, read at run time from the player's `zz-defrag_vm_191.pk3` (never copied), and then
-  gpl-defrag's native `qagame`, on the same map in the same engine. Collision, timing and the server frame are the
-  same code, so any difference is game physics.
-- Test-only hooks in that build: a scripted client whose usercmds (move, angles, buttons, weapon, `serverTime`) come
-  from a file at any command length (8 ms = 125 fps down to 1 ms and jittered for uncapped), and a per-frame dump of
-  the player state (origin, velocity, ground, `pm_flags`, `pm_time`, events).
-- Headless by nature (dedicated server, no window, no sound), fast, deterministic. Spike first: DeFRaG 1.91.31's
-  qagame must start in this engine (game syscalls are Quake3e's, NOTQ3L only appends).
+- Built from Kr3m's clone `/home/kevin/GitHub/oDFe` at `7da03278`, exported with `git archive` into a git-ignored work
+  folder of the suite; the clone is never built, patched or run in place. The project keeps only the suite's patch
+  and scripts.
+- Runs as a dedicated server: no window, no sound. DeFRaG's base pk3s (`zz-defrag_*_19x.pk3`) and the maps are read at
+  run time from the player's install through links in the work folder, never copied; no player config is loaded.
+- The patch adds what oDFe lacks: a scripted client (a server-side client with no network, whose usercmds, move,
+  angles, buttons, weapon and `serverTime`, come from an input file), and a dump of its player state after every
+  command (origin, velocity, view angles, ground entity, `pm_flags`, `pm_time`, events, floats as exact bits).
+- The same build, run as a client under `scripts/headless.sh`, gives DeFRaG's full `cvarlist` (`defrag-cvars.md`).
 
-**B. oDFe running DeFRaG.** Local clone `/home/kevin/GitHub/oDFe` (RemyTek, `7da03278`), built in a scratch folder.
-- The engine players use with DeFRaG, but it cannot take scripted per-frame inputs: it needs a patched copy, or demos,
-  which replay rather than re-simulate. Its collision and frame timing are another engine's, so a difference may not
-  be physics. Needs a client under Xvfb per run, slower.
-- Worth keeping as a later cross-check of a few runs, and as the source of DeFRaG's full `cvarlist` (`defrag-cvars.md`).
+## Our side
+
+A test-only build of our engine (`make -C engine PARITY_TESTS=1`, its own output folder, never packaged) gets the same
+two hooks, with the same input and dump formats, and runs gpl-defrag's native `qagame`. The suite runs each scenario
+in both, compares the dumps frame by frame, and runs our side again at every fps.
+
+## Order of work
+
+1. Spike: the patched oDFe server loads DeFRaG's `qagame.qvm` on a DeFRaG map, the scripted client spawns and moves,
+   and the dump is written. DeFRaG may want things a real client sends (userinfo keys, `begin`); the patch supplies
+   them.
+2. The same hooks in our `PARITY_TESTS` build; one scenario (a standing jump, VQ3) compared end to end.
+3. The scenarios below, VQ3 and CPM; then the reports.
+
+## Known risk: QVM float arithmetic
+
+DeFRaG's QVMs come from q3lcc, where `double` is 32 bits and every floating constant is a float; `sqrt`, `sin`, `cos`,
+`atan2`, `floor` and `ceil` are engine calls whose double result comes back rounded to float. A native build works in
+double wherever a constant such as `0.1`, a `double` variable or a libm result enters an expression, so a value can
+round differently. Single float operations match exactly. Places to expect it: decimal constants in `bg_pmove.c`,
+`bg_phy.c` and `bg_slidemove.c`, and `atof` in `bg_lib.c` (its fraction is a `double`), which parses map keys. The
+suite finds what differs; the fix goes into the shared code (float constants and temporaries), or
+`-fsingle-precision-constant` if that covers it.
 
 ## Scenarios (each in VQ3 and CPM, each at 125, 142, 166, 200, 250, 333, 500, 1000 fps and uncapped)
 
