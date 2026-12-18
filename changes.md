@@ -28,6 +28,16 @@ and the commit log; the area notes have the detail. `tools/docs/md2pdf.py change
 - Client and server run DeFRaG maps headless. Plans for the SuperHUD, CGAZ, the menus, cvar parity and the parity suite
   are in `claude-notes/`.
 
+## 02 — SuperHUD
+
+- NOTQ3L's SuperHUD runs in gpl-defrag: your `hud/defrag.cfg` is the default HUD (`cg_shud 1`, `ch_file defrag`), with
+  new `DefragTimer` and `DefragTimer_Best` elements for the run and best times, and the race countdown on top.
+  `cg_shud 0` gives the classic HUD back.
+- `reloadHUD`, `+shudkey1`..`8`, `+shudchat` and `cg_dynamicmem` work; changing `ch_file` or `cg_shudStyle` reloads the
+  HUD, and a missing file falls back to `defrag.cfg`. The edit mode comes with the menus.
+- It passed the sanitizer build (client and server) and clang's analyzer; one old overflow in the game's random numbers
+  was fixed on the way.
+
 ## Outside the numbered steps
 
 - **Team:** Claude does the work; Hank coordinates through `taskmanager.md` and `response.md`.
@@ -44,3 +54,5 @@ and the commit log; the area notes have the detail. `tools/docs/md2pdf.py change
   fixes its fuzzing and static analysis found in the file and network readers, updated zlib, libjpeg and libogg, and
   the Windows sanitizer and reproducible builds. The game code got the same two fixes (padded engine calls, entity
   field offsets).
+- **Menus and audits (2026-12-18):** at your word, the menus will carry every DeFRaG and CGAZ option, organised by
+  what it does, and every feature passes NOTQ3L's security audits before it is committed.

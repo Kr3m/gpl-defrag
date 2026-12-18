@@ -12,15 +12,18 @@ hand-over between sessions: a new session reads `CLAUDE.md`, then this.
   (`physics-parity.md`).
 - **Decided 2026-12-18 (Kr3m):** native only, the QVM builds dropped (`dc5eb81`); the game code on gnu17 (`ac7fc96`);
   the parity reference is a test-only oDFe running DeFRaG at 125 fps (`physics-parity.md`).
-- **Next:** step 2, the SuperHUD from NOTQ3L (imported unmodified in `9568c53`, being ported); then CGAZ, the menus and
-  the parity suite.
+- **Done (step 2, 2026-12-18):** NOTQ3L's SuperHUD runs in gpl-defrag with `hud/defrag.cfg` as the default
+  (`hud-ui.md`); NOTQ3L's fixes up to `3f80546` merged (`550c1af`).
+- **Decided 2026-12-18 (Kr3m):** the menus carry every DeFRaG and CGAZ option, organised by what it does; every
+  feature passes NOTQ3L's security audits (`security.md`).
+- **Next:** port NOTQ3L's audit tooling (`security.md`), then CGAZ (step 3), the menus (step 4) and the parity suite.
 
 ## Steps
 
 | Step | Prompt | State |
 |---|---|---|
 | 1 | setup (hygiene, rules, workflow, engine) | done |
-| 2 | SuperHUD from NOTQ3L | in progress |
+| 2 | SuperHUD from NOTQ3L | done |
 | 3 | CGAZ from proxymod | not started |
 | 4 | DeFRaG menus, cvar parity | not started |
 | 5 | physics parity suite | planned: a test-only oDFe is the reference |
@@ -38,6 +41,8 @@ None.
 | 1 | gpl-defrag's assets packed as `gpl-defrag/zz-gpl-defrag.pk3` by `scripts/pack-pk3.py` | `pak000.pk3` with 7z, as the old QVM build did | `engine/Makefile` |
 | 1 | The OSP2-BE SuperHUD port removed before NOTQ3L's comes in | fixing the port | revert `6df0e66` |
 | 2 | Native only: the QVM build files, their tools and the `.asm` syscall stubs deleted; the source lists moved to `code/srcs.mk` | keeping a QVM developer build | revert `dc5eb81` |
+| 2 | The SuperHUD's edit mode (`shudedit`) left out until the menus bring NOTQ3L's UI part | porting the UI part now | `cg_consolecmds.c` |
+| 2 | Features DeFRaG lacks (freeze tag, clan arena, killcam, stats window…) are compiled "never" values, not removed elements | deleting those elements from the imported files | `cg_shud_defrag.h` |
 | 2 | The game code builds as gnu17, the engine's standard | C23: it changes the meaning of old declarations, so more edits, and the mingw here is GCC 13 | `-std` in `engine/gamecode.mk` |
 
 ## Verification log
@@ -51,3 +56,8 @@ None.
 - 2026-12-18: DeFRaG's own cvarlist (821 cvars) dumped headless from the test-only oDFe into
   `tests/cvars/defrag-1.91.31.tsv`; `tests/cvars/check.sh` on gpl-defrag: 260 of DeFRaG's 533 module cvars present,
   273 missing, 14 other defaults, 23 other flags (the menus step closes this); no test process left.
+- 2026-12-18: SuperHUD: `make -C engine` builds with no new warnings; headless `st1` with `cg_shud 1` draws
+  `defrag.cfg` (speed, health/armour bars, ammo, FPS, DefragTimer, race countdown) and with `cg_shud 0` the classic HUD;
+  the `SANITIZE=1` client runs clean under ASan, UBSan and LeakSanitizer through HUD reloads, a missing file, a bad
+  style, toggles, `+shudkey1` and a map change (zone use steady at 130,760 bytes), the server clean too; clang's
+  analyzer finds nothing new; no test process left.
