@@ -45,8 +45,8 @@ and the commit log; the area notes have the detail. `tools/docs/md2pdf.py change
   are hidden in the scoreboard, intermission and free spectating.
 - It is tested headless (standing, running, in the air, VQ3 and CPM), fuzzed with hostile settings and server data,
   and run under the sanitizers. Until you clean-room it, a build with it is GPL-3.
-- Still to come in this step: the snap HUD (`mdd_snap`), DeFRaG's own `df_hud_cgaz`, and a pixel check against
-  proxymod on DeFRaG.
+- proxymod's snap HUD (`mdd_snap` and its settings) is in too, drawn after the zones as proxymod does.
+- Still to come in this step: DeFRaG's own `df_hud_cgaz`, and a pixel check against proxymod on DeFRaG.
 
 ## Outside the numbered steps
 

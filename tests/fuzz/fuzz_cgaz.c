@@ -1,7 +1,7 @@
 /*
-gpl-defrag fuzz target: the CGAZ HUD (code/cgame/cg_cgaz.c) with hostile cvar values, player states and usercmds.
+gpl-defrag fuzz target: the CGAZ and snap HUDs (code/cgame/cg_cgaz.c) with hostile cvar values, player states and usercmds.
 The whole native cgame is linked; the engine's side of each syscall is stood in for here. The input is a fixed-size
-header (player state, usercmd, promode, screen width, fov), then the ten mdd_ cvar strings, one per line. Every
+header (player state, usercmd, promode, screen width, fov), then the 21 mdd_ cvar strings (CGAZ's, then the snap HUD's), one per line. Every
 rectangle CGAZ draws must be finite and on the screen, and its colour finite and in 0..1; anything else is a finding.
 Copyright (C) 2026 Kevin Remisoski (Kr3m). GPL-2.0-or-later.
 */
@@ -17,7 +17,7 @@ Copyright (C) 2026 Kevin Remisoski (Kr3m). GPL-2.0-or-later.
 int LLVMFuzzerTestOneInput( const uint8_t *data, size_t size );
 void dllEntry( dllSyscall_t syscallptr );
 
-#define FUZZ_CVARS 10
+#define FUZZ_CVARS 21
 
 static vmCvar_t *fuzz_vm[FUZZ_CVARS];
 static int fuzz_vm_count;

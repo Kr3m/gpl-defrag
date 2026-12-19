@@ -36,7 +36,7 @@ debug print. Its header, `code/qcommon/qcommon.h`, is gpl-defrag's own with the 
 
 | | |
 |---|---|
-| Source | cgame_proxymod, Kr3m's fork of Jelvan1's proxymod, `src/cg_cgaz.c`, with the parts of `src/bg_pmove.c` (`PM_CmdScale`, `PM_AltCmdScale`, `PM_CheckJump`, `PM_GroundTrace`, `PM_CorrectAllSolid`, `PM_SetWaterLevel`, `PM_CheckDuck`), `src/cg_draw.c` (`CG_FillAngleYaw` and its projection), `src/cg_cvar.c` (`cvar_getInteger`, `ParseVec`) and `include/bg_local.h` (DeFRaG's movement constants) it needs |
+| Source | cgame_proxymod, Kr3m's fork of Jelvan1's proxymod, `src/cg_cgaz.c` and `src/cg_snap.c` (the snap HUD), with the parts of `src/bg_pmove.c` (`PM_CmdScale`, `PM_AltCmdScale`, `PM_CheckJump`, `PM_GroundTrace`, `PM_CorrectAllSolid`, `PM_SetWaterLevel`, `PM_CheckDuck`), `src/cg_draw.c` (`CG_FillAngleYaw` and its projection), `src/cg_cvar.c` (`cvar_getInteger`, `ParseVec`) and `include/bg_local.h` (DeFRaG's movement constants) it needs |
 | Commit | `cfa74ea` |
 | Imported | 2026-12-19 |
 | Licence | GPL-3.0-or-later: a build that contains it is GPL-3 until Kr3m clean-rooms it (decision 2026-12-17) |
@@ -46,5 +46,7 @@ own state struct), never on the game's `pm`/`pml`; gpl-defrag's names and style;
 of DeFRaG's `PMF_PROMODE`; drawn in real pixels from `cgs.glconfig` with proxymod's scale (`y * vidWidth / 640`) and
 the view's `cg.refdef.fov_x` unless `mdd_fov` is set; cvar strings parsed without `strtof`/`strtol`, every value kept
 finite and in range, colours clamped to 0..1, and nothing drawn from a velocity or angle that is not a number; the
-asserts and the `help` text left out. A followed player or a demo draws with forward input: DeFRaG's
+asserts and the `help` text left out. The snap HUD keeps only the per-zone acceleration it draws from (not
+proxymod's x and y arrays), keeps its acceleration in 0..50 (a NaN or negative `mdd_snap_scale` draws nothing),
+clamps `acosf`'s argument, and guards the colour and height scales against a zero range. A followed player or a demo draws with forward input: DeFRaG's
 `stats[13]` input bits are not in gpl-defrag's player state.

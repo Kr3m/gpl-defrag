@@ -18,7 +18,7 @@ natively, and the menus are DeFRaG's, with cvar parity.
 
 **Status 2026-12-19:** the engine is in `engine/` and builds the game, server, renderers and native modules (native only,
 gnu17); client and server run DeFRaG maps with NOTQ3L's SuperHUD and proxymod's CGAZ; NOTQ3L's security audits run
-here. Next: the rest of CGAZ (snap HUD, `df_hud_cgaz`), the DeFRaG menus, then the physics parity suite against a
+here. Next: the rest of CGAZ (`df_hud_cgaz`), the DeFRaG menus, then the physics parity suite against a
 test-only oDFe running DeFRaG (`claude-notes/01-status.md`).
 
 ## Decisions

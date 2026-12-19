@@ -1,6 +1,6 @@
 /*
- * CGAZ: the strafe zones HUD (mdd_cgaz*), ported from cgame_proxymod's src/cg_cgaz.c, src/bg_pmove.c and
- * src/cg_draw.c (Kr3m's fork of Jelvan1's proxymod, commit cfa74ea; code/cgame/IMPORT.md).
+ * CGAZ: the strafe zones HUD (mdd_cgaz*) and the snap zones HUD (mdd_snap*), ported from cgame_proxymod's
+ * src/cg_cgaz.c, src/cg_snap.c, src/bg_pmove.c and src/cg_draw.c (Kr3m's fork of Jelvan1's proxymod, commit cfa74ea; code/cgame/IMPORT.md).
  *
  * Copyright (C) 2019-2024 the cgame_proxymod authors (Jelvan1 and contributors).
  * Changes for gpl-defrag Copyright (C) 2026 Kevin Remisoski (Kr3m).
@@ -63,6 +63,12 @@ static vmCvar_t cgaz_rgbaFullAccel;
 static vmCvar_t cgaz_rgbaTurnZone;
 static vmCvar_t mdd_fov;
 static vmCvar_t mdd_projection;
+static vmCvar_t snap;
+static vmCvar_t snap_trueness;
+static vmCvar_t snap_min_speed;
+static vmCvar_t snap_scale;
+static vmCvar_t snap_yh;
+static vmCvar_t snap_rgba[6];	// def, alt, hl_def, hl_alt, 45_def, 45_alt
 
 typedef struct {
 	vmCvar_t	*vmCvar;
@@ -84,6 +90,18 @@ static const cgazCvar_t cgazCvars[] = {
 	// proxymod's HUD-wide view settings, used by its angle drawing
 	{ &mdd_fov, "mdd_fov", "0", CGAZ_ARCHIVE_ND },
 	{ &mdd_projection, "mdd_projection", "0", CGAZ_ARCHIVE_ND },
+	// the snap zones HUD
+	{ &snap, "mdd_snap", "0b00011", CGAZ_ARCHIVE_ND },
+	{ &snap_trueness, "mdd_snap_trueness", "0b000", CGAZ_ARCHIVE_ND },
+	{ &snap_min_speed, "mdd_snap_min_speed", "0", CGAZ_ARCHIVE_ND },
+	{ &snap_scale, "mdd_snap_scale", "1", CGAZ_ARCHIVE_ND },
+	{ &snap_yh, "mdd_snap_yh", "176 4", CGAZ_ARCHIVE_ND },
+	{ &snap_rgba[0], "mdd_snap_def_rgba", ".9 .5 .7 .7", CGAZ_ARCHIVE_ND },
+	{ &snap_rgba[1], "mdd_snap_alt_rgba", ".05 .05 .05 .15", CGAZ_ARCHIVE_ND },
+	{ &snap_rgba[2], "mdd_snap_hl_def_rgba", ".5 .7 .9 .7", CGAZ_ARCHIVE_ND },
+	{ &snap_rgba[3], "mdd_snap_hl_alt_rgba", ".5 .7 .9 .15", CGAZ_ARCHIVE_ND },
+	{ &snap_rgba[4], "mdd_snap_45_def_rgba", ".5 .7 .9 .7", CGAZ_ARCHIVE_ND },
+	{ &snap_rgba[5], "mdd_snap_45_alt_rgba", ".05 .05 .05 .15", CGAZ_ARCHIVE_ND },
 };
 
 typedef struct {
@@ -107,6 +125,8 @@ typedef struct {
 
 	int			flags;		// mdd_cgaz, parsed
 	int			trueness;	// mdd_cgaz_trueness, parsed
+	int			snapFlags;	// mdd_snap, parsed
+	int			snapTrueness;	// mdd_snap_trueness, parsed
 
 	pmove_t		pm;
 	playerState_t ps;
@@ -114,6 +134,9 @@ typedef struct {
 } cgaz_t;
 
 static cgaz_t s;
+
+static void CG_CGazReadCmd( int defaultForward, int defaultRight );
+static void CG_SnapPmove( void );
 
 
 /*
@@ -244,6 +267,8 @@ static void CG_CGazUpdateCvars( void ) {
 	}
 	s.flags = CG_CGazParseInt( cgaz.string );
 	s.trueness = CG_CGazParseInt( cgaz_trueness.string );
+	s.snapFlags = CG_CGazParseInt( snap.string );
+	s.snapTrueness = CG_CGazParseInt( snap_trueness.string );
 }
 
 
@@ -775,32 +800,8 @@ proxymod's PmoveSingle: the zones for the current frame; qfalse when there is no
 ==================
 */
 static qboolean CG_CGazPmove( void ) {
-	memset( &s.pm.cmd, 0, sizeof( s.pm.cmd ) );
-	// the player's own input; a followed player or a demo has none here, so it is the default below
-	if ( !cg.demoPlayback && !( s.ps.pm_flags & PMF_FOLLOW ) ) {
-		trap_GetUserCmd( trap_GetCurrentCmdNumber(), &s.pm.cmd );
-	}
-
-	memset( &s.pml, 0, sizeof( s.pml ) );
-	VectorCopy( s.ps.velocity, s.pml.previous_velocity );
-	AngleVectors( s.ps.viewangles, s.pml.forward, s.pml.right, s.pml.up );
-
-	if ( s.pm.cmd.upmove < 10 ) {
-		s.ps.pm_flags &= ~PMF_JUMP_HELD;
-	}
-	if ( s.ps.pm_type >= PM_DEAD ) {
-		s.pm.cmd.forwardmove = 0;
-		s.pm.cmd.rightmove = 0;
-		s.pm.cmd.upmove = 0;
-	}
 	// with no input, forward
-	if ( !s.pm.cmd.forwardmove && !s.pm.cmd.rightmove ) {
-		s.pm.cmd.forwardmove = 127;
-	}
-
-	CG_CGazCheckDuck();
-	CG_CGazSetWaterLevel();
-	CG_CGazGroundTrace();
+	CG_CGazReadCmd( 127, 0 );
 
 	if ( s.ps.powerups[PW_FLIGHT] || ( s.ps.pm_flags & ( PMF_GRAPPLE_PULL | PMF_TIME_WATERJUMP ) )
 		|| s.pm.waterlevel > 1 ) {
@@ -839,43 +840,420 @@ static void CG_CGazDrawZones( void ) {
 
 
 /*
-==================
-CG_DrawCGaz
+=============================================================================
 
-Called from CG_Draw2D, under the rest of the HUD
+SNAP ZONES (proxymod's cg_snap.c)
+
+The view angles where the velocity a frame adds snaps (is rounded) to a bigger whole number, in short angles
+(65536 to the turn), one quadrant worked out and drawn four times.
+
+=============================================================================
+*/
+
+// mdd_snap bits
+#define SNAP_NORMAL		1
+#define SNAP_HL_ACTIVE	2
+#define SNAP_45			4
+#define SNAP_BLUERED	8
+#define SNAP_HEIGHT		16
+
+// mdd_snap_trueness bits
+#define SNAP_JUMPCROUCH	1
+#define SNAP_CPM		2
+#define SNAP_GROUND		4
+
+#define SNAP_MAX_ACCEL	50	// 2.56 * 15 (CPM) * 1.3 (haste)
+#define SNAP_MAX_ZONES	( 2 * SNAP_MAX_ACCEL + 1 )
+
+#define SNAP_RAD2SHORT( a )	( ( a ) * ( 32768.f / (float)M_PI ) )
+#define SNAP_SHORT2RAD( a )	( ( a ) * ( (float)M_PI / 32768.f ) )
+
+typedef struct {
+	float			a;
+	int				maxAccel;		// round( a ), at most SNAP_MAX_ACCEL
+	unsigned short	zones[SNAP_MAX_ZONES];
+	float			absAccel[SNAP_MAX_ZONES];
+	float			minAbsAccel;
+	float			maxAbsAccel;
+	vec2_t			yh;
+	vec4_t			rgba[6];
+} snap_t;
+
+static snap_t sn;
+
+
+static unsigned short CG_SnapZoneAngle( int i ) {
+	float c = ( i + 0.5f ) / sn.a;
+
+	if ( c > 1.0f ) {
+		c = 1.0f;
+	}
+	return (unsigned short)SNAP_RAD2SHORT( acosf( c ) );
+}
+
+
+static void CG_SnapAccelAt( int k, int xAccel, int yAccel ) {
+	const float abs = sqrtf( (float)( xAccel * xAccel + yAccel * yAccel ) );
+
+	if ( abs < sn.minAbsAccel ) {
+		sn.minAbsAccel = abs;
+	}
+	if ( abs > sn.maxAbsAccel ) {
+		sn.maxAbsAccel = abs;
+	}
+	sn.absAccel[k] = abs;
+	sn.absAccel[2 * sn.maxAccel - k] = abs;
+}
+
+
+/*
+==================
+CG_SnapUpdateState
+
+proxymod's update_snap_state: the zone borders below 45 degrees from asin (increasing) and acos (decreasing),
+merged, then mirrored to the upper half of the quadrant
 ==================
 */
-void CG_DrawCGaz( void ) {
-	float minSpeed;
+static void CG_SnapUpdateState( void ) {
+	const int	xnyAccel = (int)( sn.a / sqrtf( 2.f ) + .5f );	// the x and y accel at 45 degrees
+	int			i, j, k, bi, ei, bj, ej, xAccel, yAccel;
 
-	CG_CGazUpdateCvars();
-	if ( !( s.flags & 1 ) ) {
+	sn.maxAccel = (int)( sn.a + .5f );
+	if ( sn.maxAccel > SNAP_MAX_ACCEL ) {
+		sn.maxAccel = SNAP_MAX_ACCEL;
+	}
+	if ( sn.maxAccel < 1 ) {
+		sn.maxAccel = 0;
 		return;
 	}
 
+	for ( i = 0; i <= xnyAccel - 1; i++ ) {
+		sn.zones[sn.maxAccel + i] = 16383 - CG_SnapZoneAngle( i );
+	}
+	for ( i = xnyAccel; i <= sn.maxAccel - 1; i++ ) {
+		sn.zones[sn.maxAccel + ( sn.maxAccel - 1 ) - ( i - xnyAccel )] = CG_SnapZoneAngle( i );
+	}
+
+	bi = sn.maxAccel;
+	ei = sn.maxAccel + xnyAccel;
+	bj = sn.maxAccel + xnyAccel;
+	ej = sn.maxAccel + sn.maxAccel;
+	i = bi;
+	j = bj;
+	k = 0;
+	xAccel = sn.maxAccel - ( j - bj );
+	yAccel = i - bi;
+	sn.minAbsAccel = (float)( 2 * sn.maxAccel );
+	sn.maxAbsAccel = 0;
+	while ( i < ei && j < ej ) {
+		CG_SnapAccelAt( k, xAccel, yAccel );
+		if ( sn.zones[i] < sn.zones[j] ) {
+			sn.zones[k++] = sn.zones[i++];
+			yAccel = i - bi;
+		} else {
+			sn.zones[k++] = sn.zones[j++];
+			xAccel = sn.maxAccel - ( j - bj );
+		}
+	}
+	while ( i < ei ) {
+		CG_SnapAccelAt( k, xAccel, yAccel );
+		sn.zones[k++] = sn.zones[i++];
+		yAccel = i - bi;
+	}
+	while ( j < ej ) {
+		CG_SnapAccelAt( k, xAccel, yAccel );
+		sn.zones[k++] = sn.zones[j++];
+		xAccel = sn.maxAccel - ( j - bj );
+	}
+	// the zone at 45 degrees
+	CG_SnapAccelAt( k, xnyAccel, xnyAccel );
+
+	for ( i = 0; i < sn.maxAccel; i++ ) {
+		sn.zones[sn.maxAccel + i] = 16383 - sn.zones[sn.maxAccel - 1 - i];
+	}
+	sn.zones[2 * sn.maxAccel] = sn.zones[0] + 16384;
+}
+
+
+static void CG_SnapAccelerate( float wishspeed, float accel ) {
+	float a = accel * ( snap_scale.value * wishspeed ) * CGAZ_FRAMETIME;
+
+	if ( !( a > 0 ) ) {	// also NaN
+		a = 0;
+	} else if ( a > SNAP_MAX_ACCEL ) {
+		a = SNAP_MAX_ACCEL;
+	}
+	if ( a != sn.a ) {
+		sn.a = a;
+		CG_SnapUpdateState();
+	}
+}
+
+
+static void CG_SnapUpdateWishvel( void ) {
+	int i;
+
+	for ( i = 0; i < 2; i++ ) {
+		s.wishvel[i] = s.pm.cmd.forwardmove * s.pml.forward[i] + s.pm.cmd.rightmove * s.pml.right[i];
+	}
+}
+
+
+static void CG_SnapAirMove( void ) {
+	const float	scale = CG_CGazCmdScale( &s.pm.cmd, ( s.snapTrueness & SNAP_JUMPCROUCH ) ? qtrue : qfalse );
+	float		wishspeed;
+
+	s.pml.forward[2] = 0;
+	s.pml.right[2] = 0;
+	VectorNormalize( s.pml.forward );
+	VectorNormalize( s.pml.right );
+	CG_SnapUpdateWishvel();
+	wishspeed = scale * CG_CGazLength2( s.wishvel );
+
+	if ( cgs.df_promode == CGAZ_PROMODE ) {
+		if ( s.snapTrueness & SNAP_CPM ) {
+			if ( !s.pm.cmd.forwardmove && s.pm.cmd.rightmove ) {
+				CG_SnapAccelerate( wishspeed > CGAZ_CPM_AIRWISHSPEED ? CGAZ_CPM_AIRWISHSPEED : wishspeed,
+					CGAZ_CPM_AIRSTRAFEACCEL );
+			} else {
+				CG_SnapAccelerate( wishspeed, CGAZ_AIRACCELERATE );
+			}
+		} else {
+			// the full-beat zones are only symmetric with a level roll: always show the zones for two keys
+			if ( ANGLE2SHORT( s.ps.viewangles[ROLL] ) % 32768 == 0 ) {
+				if ( s.pm.cmd.forwardmove ) {
+					s.pm.cmd.rightmove = s.pm.cmd.forwardmove;
+				} else {
+					s.pm.cmd.forwardmove = s.pm.cmd.rightmove;
+				}
+				CG_SnapUpdateWishvel();	// only places the HUD now
+			}
+			CG_SnapAccelerate( wishspeed, CGAZ_AIRACCELERATE );
+		}
+	} else {
+		CG_SnapAccelerate( wishspeed, CGAZ_AIRACCELERATE );
+	}
+}
+
+
+static qboolean CG_SnapWalkMove( void ) {
+	const qboolean	cpm = cgs.df_promode == CGAZ_PROMODE;
+	float			scale, wishspeed;
+
+	if ( s.pm.waterlevel > 2 && DotProduct( s.pml.forward, s.pml.groundTrace.plane.normal ) > 0 ) {
+		return qfalse;
+	}
+	if ( CG_CGazCheckJump() ) {
+		if ( s.pm.waterlevel > 1 ) {
+			return qfalse;
+		}
+		CG_SnapAirMove();
+		return qtrue;
+	}
+
+	scale = CG_CGazCmdScale( &s.pm.cmd, ( s.snapTrueness & SNAP_JUMPCROUCH ) ? qtrue : qfalse );
+	s.pml.forward[2] = 0;
+	s.pml.right[2] = 0;
+	VectorNormalize( s.pml.forward );
+	VectorNormalize( s.pml.right );
+	CG_SnapUpdateWishvel();
+	wishspeed = scale * CG_CGazLength2( s.wishvel );
+
+	if ( ( s.ps.pm_flags & PMF_DUCKED ) && wishspeed > s.ps.speed * CGAZ_DUCKSCALE ) {
+		wishspeed = s.ps.speed * CGAZ_DUCKSCALE;
+	}
+	if ( s.pm.waterlevel ) {
+		const float waterScale = 1.f - ( 1.f - CGAZ_SWIMSCALE ) * s.pm.waterlevel / 3.f;
+		if ( wishspeed > s.ps.speed * waterScale ) {
+			wishspeed = s.ps.speed * waterScale;
+		}
+	}
+	if ( s.snapTrueness & SNAP_GROUND ) {
+		if ( ( s.pml.groundTrace.surfaceFlags & SURF_SLICK ) || ( s.ps.pm_flags & PMF_TIME_KNOCKBACK ) ) {
+			CG_SnapAccelerate( wishspeed, cpm ? CGAZ_CPM_SLICKACCELERATE : CGAZ_SLICKACCELERATE );
+		} else {
+			CG_SnapAccelerate( wishspeed, cpm ? CGAZ_CPM_ACCELERATE : CGAZ_ACCELERATE );
+		}
+	} else {
+		CG_SnapAccelerate( wishspeed, CGAZ_AIRACCELERATE );
+	}
+	return qtrue;
+}
+
+
+static void CG_SnapZoneDraw( int start, int end, int yaw, float y, float h, const float *color, int alt,
+	qboolean highlight ) {
+	if ( highlight && ( ( yaw - start ) & 65535 ) <= ( ( end - start ) & 65535 ) ) {
+		color = sn.rgba[2 + alt];
+	}
+	CG_CGazFillAngleYaw( SNAP_SHORT2RAD( start ), SNAP_SHORT2RAD( end ), SNAP_SHORT2RAD( yaw ), y, h, color );
+}
+
+
+static void CG_SnapDraw( int yaw ) {
+	const float	diffAbsAccel = sn.maxAbsAccel - sn.minAbsAccel;
+	const int	n = 2 * sn.maxAccel;
+	int			i, j, alt;
+
+	CG_CGazParseVec( snap_yh.string, sn.yh, 2 );
+	for ( i = 0; i < 6; i++ ) {
+		CG_CGazParseColor( snap_rgba[i].string, sn.rgba[i] );
+	}
+
+	if ( s.snapFlags & SNAP_BLUERED ) {	// blue to red, least to most acceleration
+		for ( i = 0; i < n; i++ ) {
+			const float	gain = diffAbsAccel > 0 ? ( sn.absAccel[i + 1] - sn.minAbsAccel ) / diffAbsAccel : 0;
+			vec4_t		color;
+
+			color[0] = gain;
+			color[1] = 0;
+			color[2] = 1.f - gain;
+			color[3] = sn.rgba[0][3];
+			for ( j = 0; j < 65536; j += 16384 ) {
+				CG_SnapZoneDraw( sn.zones[i] + 1 + j, sn.zones[i + 1] + j, yaw, sn.yh[0], sn.yh[1], color, 0,
+					( s.snapFlags & SNAP_HL_ACTIVE ) ? qtrue : qfalse );
+			}
+		}
+	}
+	if ( s.snapFlags & SNAP_45 ) {	// shifted by 45 degrees
+		for ( i = 0, alt = 0; i < n; i++, alt ^= 1 ) {
+			for ( j = 0; j < 65536; j += 16384 ) {
+				CG_SnapZoneDraw( sn.zones[i] + 1 + j, sn.zones[i + 1] + j, yaw + 8192, sn.yh[0], sn.yh[1],
+					sn.rgba[4 + alt], alt, qfalse );
+			}
+		}
+	}
+	if ( s.snapFlags & SNAP_NORMAL ) {
+		for ( i = 0, alt = 0; i < n; i++, alt ^= 1 ) {
+			for ( j = 0; j < 65536; j += 16384 ) {
+				CG_SnapZoneDraw( sn.zones[i] + 1 + j, sn.zones[i + 1] + j, yaw, sn.yh[0], sn.yh[1], sn.rgba[alt],
+					alt, ( s.snapFlags & SNAP_HL_ACTIVE ) ? qtrue : qfalse );
+			}
+		}
+	}
+	if ( s.snapFlags & SNAP_HEIGHT ) {	// the height by acceleration, after breadsticks'
+		for ( i = 0; i < n; i++ ) {
+			float gain = diffAbsAccel > 0 ? ( sn.absAccel[i + 1] - sn.minAbsAccel ) / diffAbsAccel : 0;
+
+			gain = gain * .8f + .2f;
+			for ( j = 0; j < 65536; j += 16384 ) {
+				CG_SnapZoneDraw( sn.zones[i] + 1 + j, sn.zones[i + 1] + j, yaw, sn.yh[0] + sn.yh[1] * ( 1.f - gain ),
+					sn.yh[1] * gain, sn.rgba[0], 0, ( s.snapFlags & SNAP_HL_ACTIVE ) ? qtrue : qfalse );
+			}
+		}
+	}
+}
+
+
+/*
+==================
+CG_SnapPmove
+
+proxymod's PmoveSingle for the snap HUD: with no input, forward and right
+==================
+*/
+static void CG_SnapPmove( void ) {
+	CG_CGazReadCmd( 127, 127 );
+
+	if ( s.ps.powerups[PW_FLIGHT] || ( s.ps.pm_flags & ( PMF_GRAPPLE_PULL | PMF_TIME_WATERJUMP ) )
+		|| s.pm.waterlevel > 1 ) {
+		return;
+	}
+	if ( s.pml.walking ) {
+		if ( !CG_SnapWalkMove() ) {
+			return;
+		}
+	} else {
+		CG_SnapAirMove();
+	}
+	if ( sn.maxAccel < 1 ) {
+		return;
+	}
+	CG_SnapDraw( (int)lroundf( SNAP_RAD2SHORT( atan2f( s.wishvel[1], s.wishvel[0] ) ) ) & 65535 );
+}
+
+
+/*
+==================
+CG_CGazPrepare
+
+A copy of the predicted state to re-run pmove on; qfalse when nothing is to be drawn for it
+==================
+*/
+static qboolean CG_CGazPrepare( float minSpeed ) {
 	s.ps = cg.predictedPlayerState;
 	if ( s.ps.pm_type != PM_NORMAL && s.ps.pm_type != PM_DEAD ) {
-		return;
+		return qfalse;
 	}
 	// the state comes from the server: nothing is drawn from a velocity or view that is not a number
 	if ( !isfinite( s.ps.velocity[0] ) || !isfinite( s.ps.velocity[1] ) || !isfinite( s.ps.velocity[2] )
 		|| !isfinite( s.ps.viewangles[0] ) || !isfinite( s.ps.viewangles[1] ) || !isfinite( s.ps.viewangles[2] ) ) {
-		return;
+		return qfalse;
 	}
 	memset( &s.pm, 0, sizeof( s.pm ) );
 	s.pm.ps = &s.ps;
 	s.pm.tracemask = s.ps.pm_type == PM_DEAD ? MASK_PLAYERSOLID & ~CONTENTS_BODY : MASK_PLAYERSOLID;
 
-	minSpeed = cgaz_min_speed.value;
 	if ( !( minSpeed == minSpeed ) || minSpeed < 0 ) {
 		minSpeed = 0;
 	} else if ( minSpeed > CGAZ_MAX_VALUE ) {
 		minSpeed = CGAZ_MAX_VALUE;
 	}
-	if ( CG_CGazLengthSquared2( s.ps.velocity ) < minSpeed * minSpeed ) {
-		return;
+	return CG_CGazLengthSquared2( s.ps.velocity ) >= minSpeed * minSpeed ? qtrue : qfalse;
+}
+
+
+/*
+==================
+CG_CGazReadCmd
+
+The player's own input; a followed player or a demo has none here (DeFRaG sends it in stats[13], gpl-defrag
+does not), so it is defaultForward and defaultRight, as with no input
+==================
+*/
+static void CG_CGazReadCmd( int defaultForward, int defaultRight ) {
+	memset( &s.pm.cmd, 0, sizeof( s.pm.cmd ) );
+	if ( !cg.demoPlayback && !( s.ps.pm_flags & PMF_FOLLOW ) ) {
+		trap_GetUserCmd( trap_GetCurrentCmdNumber(), &s.pm.cmd );
 	}
-	if ( CG_CGazPmove() ) {
+
+	memset( &s.pml, 0, sizeof( s.pml ) );
+	VectorCopy( s.ps.velocity, s.pml.previous_velocity );
+	AngleVectors( s.ps.viewangles, s.pml.forward, s.pml.right, s.pml.up );
+
+	if ( s.pm.cmd.upmove < 10 ) {
+		s.ps.pm_flags &= ~PMF_JUMP_HELD;
+	}
+	if ( s.ps.pm_type >= PM_DEAD ) {
+		s.pm.cmd.forwardmove = 0;
+		s.pm.cmd.rightmove = 0;
+		s.pm.cmd.upmove = 0;
+	}
+	if ( !s.pm.cmd.forwardmove && !s.pm.cmd.rightmove ) {
+		s.pm.cmd.forwardmove = defaultForward;
+		s.pm.cmd.rightmove = defaultRight;
+	}
+
+	CG_CGazCheckDuck();
+	CG_CGazSetWaterLevel();
+	CG_CGazGroundTrace();
+}
+
+
+/*
+==================
+CG_DrawCGaz
+
+Called from CG_Draw2D, under the rest of the HUD: the strafe zones, then the snap zones (proxymod's order)
+==================
+*/
+void CG_DrawCGaz( void ) {
+	CG_CGazUpdateCvars();
+
+	if ( ( s.flags & 1 ) && CG_CGazPrepare( cgaz_min_speed.value ) && CG_CGazPmove() ) {
 		CG_CGazDrawZones();
+	}
+	if ( s.snapFlags && CG_CGazPrepare( snap_min_speed.value ) ) {
+		CG_SnapPmove();
 	}
 }

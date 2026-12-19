@@ -1,4 +1,4 @@
-# CGAZ HUD (step 3)
+# CGAZ and snap HUDs (step 3)
 
 DeFRaG players draw CGAZ with Jelvan1's cgame proxymod on top of DeFRaG 1.91.31's `cgame.qvm`; `bundle_hud.cfg`
 turns DeFRaG's own off and proxymod's on (`df_hud_cgaz 0`, `mdd_cgaz 1`, `mdd_cgaz_yh "182 7"`,
@@ -30,11 +30,21 @@ in its own native cgame. NOTQ3L and OSP2-BE have no CGAZ code.
 - **Gotcha:** below 320 ups in the air every direction near the velocity accelerates, so there is no partial zone
   then; that is right, not a bug.
 
+## mdd_snap (done, 2026-12-19)
+
+- **Where:** the same file, `CG_SnapPmove` and `CG_SnapDraw`, drawn after the strafe zones (proxymod's order) from
+  `CG_DrawCGaz`. proxymod's names and defaults (`mdd_snap` `0b00011`: on, as in proxymod; DeFRaG's `bundle_hud.cfg`
+  sets it to 0), listed in `docs/client.txt`.
+- **Model:** proxymod's: with no input, forward and right; the zones for one quadrant from the acceleration a frame
+  adds (at most 50, `SNAP_MAX_ACCEL`), cached until it changes (`CG_SnapUpdateState`).
+- **Check:** `tests/cgaz/run.py` counts the two alternating colours on the snap bar's row; fuzz target `cgaz` and the
+  memory sweep cover it with hostile values.
+
 ## Left
 
 - A followed player or a demo draws with forward input: DeFRaG sends the player's keys in `stats[13]`
   (`PSF_USERINPUT_*`), gpl-defrag's player state does not. Adding it is a boundary change (player state, demos).
-- `mdd_snap` (proxymod's snap zones), then DeFRaG's own `df_hud_cgaz`, rebuilt from its documented behaviour
+- DeFRaG's own `df_hud_cgaz`, rebuilt from its documented behaviour
   (`docs/readme-[CampingGaz-HUD].txt`), for parity.
 - A pixel comparison with proxymod on DeFRaG (the test-only oDFe) with the same demo, at 1280×720.
 - Menu: a CGAZ page for every `mdd_cgaz*`, `mdd_snap*` and `df_hud_cgaz*` cvar (step 4).

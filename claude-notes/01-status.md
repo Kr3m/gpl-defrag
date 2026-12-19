@@ -18,8 +18,8 @@ hand-over between sessions: a new session reads `CLAUDE.md`, then this.
   feature passes NOTQ3L's security audits (`security.md`).
 - **Done (2026-12-19):** NOTQ3L's audit tooling ported and passing (`security.md`): memory sweep, fuzzing, analyzer,
   CVE lookup with VEX, reproducible build; the game code's printf bounded and the SuperHUD parser bugs it found fixed.
-- **Step 3 in progress (2026-12-19):** proxymod's CGAZ (`mdd_cgaz*`) draws in the native cgame (`cgaz.md`); left:
-  `mdd_snap`, DeFRaG's `df_hud_cgaz`, the pixel comparison with proxymod, a followed player's input.
+- **Step 3 in progress (2026-12-19):** proxymod's CGAZ (`mdd_cgaz*`) and snap HUD (`mdd_snap*`) draw in the native cgame
+  (`cgaz.md`); left: DeFRaG's `df_hud_cgaz`, the pixel comparison with proxymod, a followed player's input.
 - **Next:** the rest of step 3, the menus (step 4) and the parity suite; NOTQ3L has 15 new commits since `3f80546`
   to review.
 
@@ -29,7 +29,7 @@ hand-over between sessions: a new session reads `CLAUDE.md`, then this.
 |---|---|---|
 | 1 | setup (hygiene, rules, workflow, engine) | done |
 | 2 | SuperHUD from NOTQ3L | done |
-| 3 | CGAZ from proxymod | in progress: `mdd_cgaz` done |
+| 3 | CGAZ from proxymod | in progress: `mdd_cgaz`, `mdd_snap` done |
 | 4 | DeFRaG menus, cvar parity | not started |
 | 5 | physics parity suite | planned: a test-only oDFe is the reference |
 
@@ -75,3 +75,6 @@ None.
   and CPM standing, running and in the air, none with `mdd_cgaz 0`, survives hostile values; the memory sweep's client
   runs (with CGAZ and hostile values) clean under the sanitizers; fuzz target `cgaz` clean for 60 s; analyzer 0 new;
   no test process left.
+- 2026-12-19: snap HUD: `make -C engine` builds with no new warnings; `tests/cgaz/run.py` draws both bars in VQ3 and
+  CPM, none when off; fuzz target `cgaz` clean for 120 s; memory sweep 3 of 3 clean with both HUDs and hostile values;
+  analyzer 0 new; no test process left.
