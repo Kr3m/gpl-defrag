@@ -132,7 +132,7 @@ static void CG_DrawClientScore( int y, score_t *score, float *color, float fade,
 				}
 			}
 		} else if ( ci->handicap < 100 ) {
-			BG_sprintf( string, "%i", ci->handicap );
+			Com_sprintf( string, sizeof( string ), "%i", ci->handicap );
 			if ( cgs.gametype == GT_TOURNAMENT )
 				CG_DrawString( iconx, y - SMALLCHAR_HEIGHT/2, string, color, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0, DS_FORCE_COLOR );
 			else
@@ -141,7 +141,7 @@ static void CG_DrawClientScore( int y, score_t *score, float *color, float fade,
 
 		// draw the wins / losses
 		if ( cgs.gametype == GT_TOURNAMENT ) {
-			BG_sprintf( string, "%i/%i", ci->wins, ci->losses );
+			Com_sprintf( string, sizeof( string ), "%i/%i", ci->wins, ci->losses );
 			if( ci->handicap < 100 && !ci->botSkill ) {
 				CG_DrawString( iconx, y + SMALLCHAR_HEIGHT/2, string, color, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0, DS_FORCE_COLOR );
 			} else {
@@ -174,11 +174,11 @@ static void CG_DrawClientScore( int y, score_t *score, float *color, float fade,
 #endif
 	// draw the score line
 	if ( score->ping == -1 ) {
-		BG_sprintf( string, " connecting" );
+		Com_sprintf( string, sizeof( string ), " connecting" );
 	} else if ( ci->team == TEAM_SPECTATOR ) {
-		BG_sprintf( string, " SPECT %3i %4i", score->ping, score->time );
+		Com_sprintf( string, sizeof( string ), " SPECT %3i %4i", score->ping, score->time );
 	} else {
-		BG_sprintf( string, "%5i %4i %4i", score->score, score->ping, score->time );
+		Com_sprintf( string, sizeof( string ), "%5i %4i %4i", score->score, score->ping, score->time );
 	}
 
 	// highlight your position

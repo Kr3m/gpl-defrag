@@ -1226,7 +1226,7 @@ qboolean core_SlideMove(qboolean gravity) {
 	vec3_t  end;
 	float   time_left;
 	float   into;
-	vec3_t  endVelocity;
+	vec3_t  endVelocity = { 0, 0, 0 };	// GPL-DEFRAG: read below without gravity, never used then
 	vec3_t  endClipVelocity;
 
 	numbumps = 4;

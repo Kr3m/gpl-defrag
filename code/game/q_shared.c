@@ -140,7 +140,7 @@ char *COM_Parse( char **data_p )
 }
 
 
-extern int ED_vsprintf( char *buffer, const char *fmt, va_list argptr );
+extern int ED_vsnprintf( char *buffer, int size, const char *fmt, va_list argptr );
 
 
 void COM_ParseError( char *format, ... )
@@ -149,7 +149,7 @@ void COM_ParseError( char *format, ... )
 	static char string[4096];
 
 	va_start (argptr, format);
-	ED_vsprintf (string, format, argptr);
+	ED_vsnprintf( string, sizeof( string ), format, argptr);
 	va_end (argptr);
 
 	Com_Printf("ERROR: %s, line %d: %s\n", com_parsename, com_lines, string);
@@ -162,7 +162,7 @@ void COM_ParseWarning( char *format, ... )
 	static char string[4096];
 
 	va_start (argptr, format);
-	ED_vsprintf (string, format, argptr);
+	ED_vsnprintf( string, sizeof( string ), format, argptr);
 	va_end (argptr);
 
 	Com_Printf("WARNING: %s, line %d: %s\n", com_parsename, com_lines, string);
@@ -1005,11 +1005,14 @@ int QDECL Com_sprintf( char *dest, int size, const char *fmt, ... ) {
 	int len;
 
 	va_start( argptr, fmt );
-	len = ED_vsprintf( dest, fmt, argptr );
+	len = ED_vsnprintf( dest, size, fmt, argptr );
 	va_end( argptr );
 
+	// GPL-DEFRAG: the output is cut to fit, as in Quake 3 1.32, and the length returned is what was written, so a
+	// caller that appends at it stays inside dest
 	if ( len >= size ) {
-		Com_Error( ERR_FATAL, "Com_sprintf: overflow of %i in %i\n", len, size );
+		Com_Printf( "Com_sprintf: overflow of %i in %i\n", len, size );
+		return size > 0 ? size - 1 : 0;
 	}
 
 	return len;
@@ -1036,7 +1039,7 @@ char * QDECL va( const char *format, ... )
 	index ^= 1;
 
 	va_start( argptr, format );
-	ED_vsprintf( buf, format, argptr );
+	ED_vsnprintf( buf, sizeof( string[0] ), format, argptr );
 	va_end( argptr );
 
 	return buf;

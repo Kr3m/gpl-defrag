@@ -649,6 +649,12 @@ static void CG_SHUDExecuteCommands(const char* commands)
 
 static qboolean shud_visContextValid;
 
+/* GPL-DEFRAG: the line a message names; at the end of the file there is none (fuzz) */
+static int CG_SHUDFileLineNumber(const configFileInfo_t* finfo)
+{
+	return finfo->last_line ? finfo->last_line->line_number : 0;
+}
+
 qboolean CG_SHUDLoadConfigPrivate(const char* filename, qboolean silent)
 {
 	char superhudFilename[MAX_QPATH];
@@ -719,24 +725,24 @@ qboolean CG_SHUDLoadConfigPath(const char* superhudFilename, qboolean silent)
 			case SUPERHUD_CONFIG_OK:
 				break;
 			case SUPERHUD_CONFIG_UNEXPECTED_CHARACTER:
-				CG_Printf("^1SuperHUD: found unexpected character: file %s, line %d, pos %d.\n", superhudFilename, finfo.last_line->line_number, finfo.pos);
+				CG_Printf("^1SuperHUD: found unexpected character: file %s, line %d, pos %d.\n", superhudFilename, CG_SHUDFileLineNumber(&finfo), finfo.pos);
 				goto error_exit;
 			case SUPERHUD_CONFIG_WRONG_ELEMENT_NAME:
-				CG_Printf("^1Element not found ^1%s^1: file %s, line %d, pos %d.\n", statusElement.name, superhudFilename, finfo.last_line->line_number, finfo.pos);
+				CG_Printf("^1Element not found ^1%s^1: file %s, line %d, pos %d.\n", statusElement.name, superhudFilename, CG_SHUDFileLineNumber(&finfo), finfo.pos);
 				if (!CG_SHUDFileInfoSkipElementBody(&finfo))
 				{
 					goto error_exit;
 				}
 				continue;
 			case SUPERHUD_CONFIG_LOST_ELEMENT_BODY:
-				CG_Printf("^1SuperHUD: found wrong wrong element body: file %s, line %d, pos %d.\n", superhudFilename, finfo.last_line->line_number, finfo.pos);
+				CG_Printf("^1SuperHUD: found wrong wrong element body: file %s, line %d, pos %d.\n", superhudFilename, CG_SHUDFileLineNumber(&finfo), finfo.pos);
 				goto error_exit;
 			case SUPERHUD_CONFIG_END_OF_FILE:
 				eof = qtrue;
 				break;
 			case SUPERHUD_CONFIG_END_OF_ELEMENT:
 			case SUPERHUD_CONFIG_WRONG_COMMAND_NAME:
-				CG_Printf("^1SuperHUD: found command name or end of element: file %s, line %d, pos %d.\n", superhudFilename, finfo.last_line->line_number, finfo.pos);
+				CG_Printf("^1SuperHUD: found command name or end of element: file %s, line %d, pos %d.\n", superhudFilename, CG_SHUDFileLineNumber(&finfo), finfo.pos);
 				goto error_exit;
 		}
 		if (statusElement.status == SUPERHUD_CONFIG_OK)
@@ -757,7 +763,7 @@ qboolean CG_SHUDLoadConfigPath(const char* superhudFilename, qboolean silent)
 			//  varParseStatus = CG_SHUDParseVarElement(&finfo);
 			//  if (varParseStatus != SUPERHUD_CONFIG_OK)
 			//  {
-			//      CG_Printf("^1SuperHUD: error parsing VAR element: file %s, line %d, pos %d.\n", superhudFilename, finfo.last_line->line_number, finfo.pos);
+			//      CG_Printf("^1SuperHUD: error parsing VAR element: file %s, line %d, pos %d.\n", superhudFilename, CG_SHUDFileLineNumber(&finfo), finfo.pos);
 			//      goto error_exit;
 			//  }
 			//  /* Skip this element, don't create HUD element for VAR */
@@ -788,7 +794,7 @@ qboolean CG_SHUDLoadConfigPath(const char* superhudFilename, qboolean silent)
 				execParseStatus = CG_SHUDParseExecuteElement(&finfo, &execConfig);
 				if (execParseStatus != SUPERHUD_CONFIG_OK)
 				{
-					CG_Printf("^1SuperHUD: error parsing EXECUTE element: file %s, line %d, pos %d.\n", superhudFilename, finfo.last_line->line_number, finfo.pos);
+					CG_Printf("^1SuperHUD: error parsing EXECUTE element: file %s, line %d, pos %d.\n", superhudFilename, CG_SHUDFileLineNumber(&finfo), finfo.pos);
 					goto error_exit;
 				}
 				if (execConfig.execute.isSet && cg_exec_shud.integer && !shudEditActive)
@@ -831,20 +837,20 @@ qboolean CG_SHUDLoadConfigPath(const char* superhudFilename, qboolean silent)
 					case SUPERHUD_CONFIG_OK:
 						break;
 					case SUPERHUD_CONFIG_UNEXPECTED_CHARACTER:
-						CG_Printf("^1SuperHUD: found unexpected character: file %s, line %d, pos %d.\n", superhudFilename, finfo.last_line->line_number, finfo.pos);
+						CG_Printf("^1SuperHUD: found unexpected character: file %s, line %d, pos %d.\n", superhudFilename, CG_SHUDFileLineNumber(&finfo), finfo.pos);
 						goto error_exit;
 					case SUPERHUD_CONFIG_END_OF_FILE:
-						CG_Printf("^1SuperHUD: found unexpected end of file: file %s, line %d, pos %d.\n", superhudFilename, finfo.last_line->line_number, finfo.pos);
+						CG_Printf("^1SuperHUD: found unexpected end of file: file %s, line %d, pos %d.\n", superhudFilename, CG_SHUDFileLineNumber(&finfo), finfo.pos);
 						goto error_exit;
 					case SUPERHUD_CONFIG_END_OF_ELEMENT:
 						eoe = qtrue;
 						break;
 					case SUPERHUD_CONFIG_WRONG_ELEMENT_NAME:
 					case SUPERHUD_CONFIG_LOST_ELEMENT_BODY:
-						CG_Printf("^1SuperHUD: found unexpected result: file %s, line %d, pos %d.\n", superhudFilename, finfo.last_line->line_number, finfo.pos);
+						CG_Printf("^1SuperHUD: found unexpected result: file %s, line %d, pos %d.\n", superhudFilename, CG_SHUDFileLineNumber(&finfo), finfo.pos);
 						goto error_exit;
 					case SUPERHUD_CONFIG_WRONG_COMMAND_NAME:
-						CG_Printf("^3SuperHUD: found unknown command name: file %s, line %d, pos %d.\n", superhudFilename, finfo.last_line->line_number, finfo.pos);
+						CG_Printf("^3SuperHUD: found unknown command name: file %s, line %d, pos %d.\n", superhudFilename, CG_SHUDFileLineNumber(&finfo), finfo.pos);
 						goto error_exit;
 				}
 				if (statusCommand.status == SUPERHUD_CONFIG_OK)
@@ -856,18 +862,18 @@ qboolean CG_SHUDLoadConfigPath(const char* superhudFilename, qboolean silent)
 						case SUPERHUD_CONFIG_OK:
 							break;
 						case SUPERHUD_CONFIG_UNEXPECTED_CHARACTER:
-							CG_Printf("^1SuperHUD: found unexpected character: file %s, line %d, pos %d.\n", superhudFilename, finfo.last_line->line_number, finfo.pos);
+							CG_Printf("^1SuperHUD: found unexpected character: file %s, line %d, pos %d.\n", superhudFilename, CG_SHUDFileLineNumber(&finfo), finfo.pos);
 							goto error_exit;
 						case SUPERHUD_CONFIG_END_OF_FILE:
-							CG_Printf("^1SuperHUD: found unexpected end of file: file %s, line %d, pos %d.\n", superhudFilename, finfo.last_line->line_number, finfo.pos);
+							CG_Printf("^1SuperHUD: found unexpected end of file: file %s, line %d, pos %d.\n", superhudFilename, CG_SHUDFileLineNumber(&finfo), finfo.pos);
 							goto error_exit;
 						case SUPERHUD_CONFIG_END_OF_ELEMENT:
-							CG_Printf("^1SuperHUD: found unexpected end of element: file %s, line %d, pos %d.\n", superhudFilename, finfo.last_line->line_number, finfo.pos);
+							CG_Printf("^1SuperHUD: found unexpected end of element: file %s, line %d, pos %d.\n", superhudFilename, CG_SHUDFileLineNumber(&finfo), finfo.pos);
 							goto error_exit;
 						case SUPERHUD_CONFIG_WRONG_ELEMENT_NAME:
 						case SUPERHUD_CONFIG_WRONG_COMMAND_NAME:
 						case SUPERHUD_CONFIG_LOST_ELEMENT_BODY:
-							CG_Printf("^1SuperHUD: found unexpected result: file %s, line %d, pos %d.\n", superhudFilename, finfo.last_line->line_number, finfo.pos);
+							CG_Printf("^1SuperHUD: found unexpected result: file %s, line %d, pos %d.\n", superhudFilename, CG_SHUDFileLineNumber(&finfo), finfo.pos);
 							goto error_exit;
 							break;
 					}

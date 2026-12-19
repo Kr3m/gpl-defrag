@@ -1619,7 +1619,7 @@ void CG_DrawWeaponSelect( void ) {
 			CG_DrawPic( x, y, 32, 32, cgs.media.noammoShader );
 		} else if ( weaponSelect > 1 && cg.snap->ps.ammo[ i ] > 0 ) {
 			// ammo counter
-			BG_sprintf( buf, "%i", cg.snap->ps.ammo[ i ] );
+			Com_sprintf( buf, sizeof( buf ), "%i", cg.snap->ps.ammo[ i ] );
 			if ( weaponSelect == 2 ) {
 				// horizontal ammo counters
 				CG_DrawString( x + 32/2, y - 20, buf, color, AMMO_FONT_SIZE, AMMO_FONT_SIZE, 0, DS_CENTER | DS_PROPORTIONAL );

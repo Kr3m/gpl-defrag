@@ -113,7 +113,7 @@ void QDECL PrintMsg( gentity_t *ent, const char *fmt, ... ) {
 	char		*p;
 	
 	va_start (argptr,fmt);
-	if ( ED_vsprintf( msg, fmt, argptr ) >= sizeof( msg ) ) {
+	if ( ED_vsnprintf( msg, sizeof( msg ), fmt, argptr ) >= sizeof( msg ) ) {
 		G_Error ( "PrintMsg overrun" );
 	}
 	va_end (argptr);
@@ -1139,7 +1139,7 @@ void TeamplayInfoMessage( gentity_t *ent ) {
 			if (h < 0) h = 0;
 			if (a < 0) a = 0;
 
-			j = BG_sprintf( entry, " %i %i %i %i %i %i",
+			j = Com_sprintf( entry, sizeof( entry ), " %i %i %i %i %i %i",
 //				level.sortedClients[i], player->client->pers.teamState.location, h, a, 
 				i, player->client->pers.teamState.location, h, a, 
 				player->client->ps.weapon, player->s.powerups);

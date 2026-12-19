@@ -2112,62 +2112,66 @@ qboolean BigEndian( void )
 #define is_digit(c)		((unsigned)to_digit(c) <= 9)
 #define to_char(n)		((n) + '0')
 
-static void AddInt( char **buf_p, int val, int width, int flags ) {
+// GPL-DEFRAG: the formatter writes through an edOut_t and never past its size; it counts what it would have written,
+// as vsnprintf does, so a caller can see the cut. The output is the same as the unbounded one it replaces.
+typedef struct {
+	char	*buf;
+	size_t	size;	// room in buf, the closing '\0' included
+	size_t	len;	// characters produced so far, written or not
+} edOut_t;
+
+static void EdPut( edOut_t *out, char c ) {
+	if ( out->len + 1 < out->size ) {
+		out->buf[out->len] = c;
+	}
+	out->len++;
+}
+
+static void AddInt( edOut_t *out, int val, int width, int flags ) {
 	char	text[32];
 	int		digits;
-	int		signedVal;
-	char	*buf;
+	unsigned int	uval;
 
 	if ( flags & REDUCE && val == 0 )
 		return;
 
 	digits = 0;
-	signedVal = val;
-	if ( val < 0 ) {
-		val = -val;
-	}
+	uval = val < 0 ? 0u - (unsigned int)val : (unsigned int)val;	// GPL-DEFRAG: -INT_MIN without overflow
 	do {
-		text[digits] = '0' + val % 10;
+		text[digits] = '0' + uval % 10;
 		digits++;
-		val /= 10;
-	} while ( val );
+		uval /= 10;
+	} while ( uval );
 
-	if ( signedVal < 0 ) {
+	if ( val < 0 ) {
 		text[digits] = '-';
 		digits++;
 	}
 
-	buf = *buf_p;
-
 	if( !( flags & LADJUST ) ) {
 		while ( digits < width ) {
-			*buf = ( flags & ZEROPAD ) ? '0' : ' ';
-			buf++;
+			EdPut( out, ( flags & ZEROPAD ) ? '0' : ' ' );
 			width--;
 		}
 	}
 
 	while ( digits-- > 0 ) {
-		*buf = text[digits]; buf++;
+		EdPut( out, text[digits] );
 		width--;
 	}
 
 	if( flags & LADJUST ) {
 		while ( width > 0 ) {
-			*buf = ( flags & ZEROPAD ) ? '0' : ' ';
-			buf++;
+			EdPut( out, ( flags & ZEROPAD ) ? '0' : ' ' );
 			width--;
 		}
 	}
-
-	*buf_p = buf;
 }
 
-static void AddFloat( char **buf_p, float fval, int width, int prec, int reduce ) {
+static void AddFloat( edOut_t *out, float fval, int width, int prec, int reduce ) {
 	char	text[32];
 	int		digits;
 	float	signedVal;
-	char	*buf;
 	int		val;
 
 	if ( reduce && fval == 0.0f )
@@ -2193,8 +2197,6 @@ static void AddFloat( char **buf_p, float fval, int width, int prec, int reduce 
 		digits++;
 	}
 
-	buf = *buf_p;
-
 	// fix precisiion
 	if ( prec < 0 ) {
 		prec = 6;
@@ -2206,17 +2208,18 @@ static void AddFloat( char **buf_p, float fval, int width, int prec, int reduce 
 	// end
 
 	while ( digits < width ) {
-		*buf = ' ';	buf++;
+		EdPut( out, ' ' );
 		width--;
 	}
 
 	while ( digits-- > 0 ) {
-		*buf = text[digits]; buf++;
+		EdPut( out, text[digits] );
 	}
 
-	*buf_p = buf;
-
 	// write the fraction
+	if ( prec > (int)sizeof( text ) ) {
+		prec = sizeof( text );	// GPL-DEFRAG: text holds the fraction's digits
+	}
 	digits = 0;
 	while (digits < prec) {
 		fval -= (int) fval;
@@ -2227,21 +2230,16 @@ static void AddFloat( char **buf_p, float fval, int width, int prec, int reduce 
 	}
 
 	if (digits > 0) {
-		buf = *buf_p;
-		*buf = '.';	buf++;
+		EdPut( out, '.' );
 		for (prec = 0; prec < digits; prec++) {
-			*buf = text[prec]; buf++;
+			EdPut( out, text[prec] );
 		}
-		*buf_p = buf;
 	}
 }
 
 
-static void AddString( char **buf_p, const char *string, int width, int prec ) {
+static void AddString( edOut_t *out, const char *string, int width, int prec ) {
 	int		size;
-	char	*buf;
-
-	buf = *buf_p;
 
 	if ( string == NULL ) {
 		string = "(null)";
@@ -2262,42 +2260,43 @@ static void AddString( char **buf_p, const char *string, int width, int prec ) {
 	width -= size;
 
 	while( size-- ) {
-		*buf = *string;
-		buf++; string++;
+		EdPut( out, *string );
+		string++;
 	}
 
 	while( width-- > 0 ) {
-		*buf = ' '; buf++;
+		EdPut( out, ' ' );
 	}
-
-	*buf_p = buf;
 }
 
 
 /*
-ED_vsprintf
+ED_vsnprintf
 
 I'm not going to support a bunch of the more arcane stuff in here
 just to keep it simpler.  For example, the '$' is not
 currently supported.  I've tried to make it so that it will just
 parse and ignore formats we don't support.
 
-returns: number of char written without ending '\0'
+GPL-DEFRAG: writes at most size - 1 characters and a '\0' (nothing when size is 0).
+returns: the number of characters the whole output has, without the ending '\0'; size or more means it was cut
 */
-int ED_vsprintf( char *buffer, const char *fmt, va_list ap ) {
-	char	*buf_p;
+int ED_vsnprintf( char *buffer, int size, const char *fmt, va_list ap ) {
+	edOut_t	out;
 	char	ch;
 	int		flags;
 	int		width;
 	int		prec;
 	int		n;
 
-	buf_p = buffer;
+	out.buf = buffer;
+	out.size = size > 0 ? (size_t)size : 0;
+	out.len = 0;
 
 	while( qtrue ) {
 		// run through the format string until we hit a '%' or '\0'
 		for ( /*ch = *fmt */; (ch = *fmt) != '\0' && ch != '%'; fmt++ ) {
-			*buf_p = ch; buf_p++;
+			EdPut( &out, ch );
 		}
 		if ( ch == '\0' ) {
 			break;
@@ -2327,7 +2326,9 @@ reswitch:
 			} else {
 				n = 0;
 				while( is_digit( ( ch = *fmt++ ) ) ) {
-					n = 10 * n + ( ch - '0' );
+					if ( n < 100000 ) {	// GPL-DEFRAG: no overflow on a long run of digits
+						n = 10 * n + ( ch - '0' );
+					}
 				}
 				prec = n < 0 ? -1 : n;
 				goto reswitch;
@@ -2346,7 +2347,9 @@ reswitch:
 		case '9':
 			n = 0;
 			do {
-				n = 10 * n + ( ch - '0' );
+				if ( n < 100000 ) {	// GPL-DEFRAG: as above
+					n = 10 * n + ( ch - '0' );
+				}
 				ch = *fmt; fmt++;
 			} while( is_digit( ch ) );
 			width = n;
@@ -2355,51 +2358,45 @@ reswitch:
 			width = va_arg( ap, int );
 			goto rflag;
 		case 'c':
-			*buf_p = (char)va_arg( ap, int ); buf_p++;	// char arrives promoted to int
+			EdPut( &out, (char)va_arg( ap, int ) );	// char arrives promoted to int
 			break;
 		case 'd':
 		case 'i':
-			AddInt( &buf_p, va_arg( ap, int ), width, flags );
+			AddInt( &out, va_arg( ap, int ), width, flags );
 			break;
 		case 'f':
-			AddFloat( &buf_p, va_arg( ap, double ), width, prec, flags & REDUCE );
+			AddFloat( &out, va_arg( ap, double ), width, prec, flags & REDUCE );
 			break;
 		case 's':
-			AddString( &buf_p, va_arg( ap, char * ), width, prec );
+			AddString( &out, va_arg( ap, char * ), width, prec );
 			break;
 		case '%':
-			*buf_p = ch; buf_p++;
+			EdPut( &out, ch );
 			break;
 		 // edawn extension:
 		case 'R':
 			flags |= REDUCE;
 			goto rflag;
+		case '\0':	// GPL-DEFRAG: a format ending in '%' stops here instead of reading past its end
+			fmt--;
+			break;
 		default:
-			*buf_p = (char)va_arg( ap, int ); buf_p++;	// char arrives promoted to int
+			EdPut( &out, (char)va_arg( ap, int ) );	// char arrives promoted to int
 			break;
 		} // switch ( ch )
 	} // while ( qtrue )
 
-	*buf_p = '\0';
-	return buf_p - buffer;
-}
-
-
-int BG_sprintf( char *buf, const char *format, ... ) 
-{
-	int len;
-	va_list	argptr;
-	va_start( argptr, format );
-	len = ED_vsprintf( buf, format, argptr );
-	va_end( argptr );
-	return len;
+	if ( out.size ) {
+		out.buf[ out.len < out.size ? out.len : out.size - 1 ] = '\0';
+	}
+	return out.len > INT_MAX ? INT_MAX : (int)out.len;
 }
 
 
 static int _atoi( const char **stringPtr ) 
 {
 	int		sign;
-	int		value;
+	unsigned int	value;	// GPL-DEFRAG: too many digits wrap, as they always did, without overflowing an int (fuzz)
 	int		c;
 	const char	*string;
 
@@ -2434,7 +2431,7 @@ static int _atoi( const char **stringPtr )
 			break;
 		}
 		c -= '0';
-		value = value * 10 + c;
+		value = value * 10u + (unsigned int)c;
 		string++;
 	} 
 	while ( 1 );
@@ -2443,7 +2440,7 @@ static int _atoi( const char **stringPtr )
 
 	*stringPtr = string;
 
-	return value * sign;
+	return (int)( sign < 0 ? 0u - value : value );
 }
 
 

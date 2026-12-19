@@ -48,7 +48,7 @@ void DeathmatchScoreboardMessage( gentity_t *ent ) {
 	numSorted = level.numConnectedClients;
 
 	// estimate prefix length to avoid oversize of final string
-	prefix = BG_sprintf( entry, "scores %i %i %i", level.teamScores[TEAM_RED], level.teamScores[TEAM_BLUE], numSorted );
+	prefix = Com_sprintf( entry, sizeof( entry ), "scores %i %i %i", level.teamScores[TEAM_RED], level.teamScores[TEAM_BLUE], numSorted );
 	
 	for ( i = 0 ; i < numSorted ; i++ ) {
 
@@ -68,7 +68,7 @@ void DeathmatchScoreboardMessage( gentity_t *ent ) {
 
 		perfect = ( cl->ps.persistant[PERS_RANK] == 0 && cl->ps.persistant[PERS_KILLED] == 0 ) ? 1 : 0;
 
-		j = BG_sprintf( entry, " %i %i %i %i %i %i %i %i %i %i %i %i %i %i",
+		j = Com_sprintf( entry, sizeof( entry ), " %i %i %i %i %i %i %i %i %i %i %i %i %i %i",
 			level.sortedClients[i],
 			cl->ps.persistant[PERS_SCORE],
 			ping,
@@ -1377,7 +1377,7 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 		}
 
 		// handle string values
-		BG_sprintf( base, "g_gametype %i", i );
+		Com_sprintf( base, (int)strlen( base ) + 1, "g_gametype %i", i );	// GPL-DEFRAG: never longer than the vote it replaces
 
 		return qtrue;
 	}

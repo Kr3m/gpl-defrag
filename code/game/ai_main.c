@@ -97,7 +97,7 @@ void QDECL BotAI_Print( int type, const char *fmt, ... ) {
 	va_list ap;
 
 	va_start(ap, fmt);
-	ED_vsprintf(str, fmt, ap);
+	ED_vsnprintf( str, sizeof( str ), fmt, ap);
 	va_end(ap);
 
 	switch(type) {

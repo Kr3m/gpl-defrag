@@ -290,7 +290,7 @@ void CG_DrawInformation( void ) {
 		break;
 #endif
 	default:
-		BG_sprintf( buf, "Gametype #%i", cgs.gametype );
+		Com_sprintf( buf, sizeof( buf ), "Gametype #%i", cgs.gametype );
 		s = buf;
 		break;
 	}

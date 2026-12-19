@@ -36,14 +36,14 @@ void G_LoadMap( const char *map )
 
 	if ( !map || !*map || !G_MapExist( map ) || !Q_stricmp( map, g_mapname.string ) ) {
 		if ( level.time > 12*60*60*1000 || version == 0 || level.denyMapRestart )
-			BG_sprintf( cmd, "map \"%s\"\n", g_mapname.string );
+			Com_sprintf( cmd, sizeof( cmd ), "map \"%s\"\n", g_mapname.string );
 		else
 			Q_strcpy( cmd, "map_restart 0\n" );
 	} else {
 		if ( !G_MapExist( map ) ) // required map doesn't exists, reload existing
-			BG_sprintf( cmd, "map \"%s\"\n", g_mapname.string );
+			Com_sprintf( cmd, sizeof( cmd ), "map \"%s\"\n", g_mapname.string );
 		else
-			BG_sprintf( cmd, "map \"%s\"\n", map );
+			Com_sprintf( cmd, sizeof( cmd ), "map \"%s\"\n", map );
 	}
 
 	trap_SendConsoleCommand( EXEC_APPEND, cmd );

@@ -111,9 +111,12 @@ qboolean is_shud_parser_initialized = qfalse;
       || (CCC == 0) \
        )
 
-#define CG_SHUD_CONFIG_INFO_GET_CHAR(CFI) CFI->last_line->line[CFI->pos]
+/* GPL-DEFRAG: past the last line the file reads as one empty line, so no parser follows a NULL line (fuzz) */
+static char shud_noLine[1];
+#define CG_SHUD_CONFIG_INFO_CURRENT(CFI) ((CFI)->last_line ? (CFI)->last_line->line + (CFI)->pos : shud_noLine)
+#define CG_SHUD_CONFIG_INFO_GET_CHAR(CFI) (*CG_SHUD_CONFIG_INFO_CURRENT(CFI))
 #define CG_SHUD_CONFIG_INFO_NEXT_CHAR(CFI) ++CFI->pos
-#define CG_SHUD_CONFIG_INFO_NEXT_LINE(CFI) CFI->last_line = CFI->last_line->next; CFI->pos = 0
+#define CG_SHUD_CONFIG_INFO_NEXT_LINE(CFI) do { if (CFI->last_line) CFI->last_line = CFI->last_line->next; CFI->pos = 0; } while (0)
 #define CG_SHUD_CONFIG_INFO_IS_END_OF_FILE(CFI) (!CFI->last_line)
 
 #define SHUD_CONFIG_ITEMS_DICT_SIZE   256
@@ -211,7 +214,7 @@ static superhudConfigParseStatus_t CG_SHUDParseString(configFileInfo_t* finfo, c
 	if (c == '"')
 	{
 		/* Parse quoted string */
-		dst = finfo->last_line->line + finfo->pos;
+		dst = CG_SHUD_CONFIG_INFO_CURRENT(finfo);
 
 		do
 		{
@@ -236,7 +239,7 @@ static superhudConfigParseStatus_t CG_SHUDParseString(configFileInfo_t* finfo, c
 		src = Z_Malloc(lenMax + 1);
 		OSP_MEMORY_CHECK(src);
 
-		memcpy(src, finfo->last_line->line + finfo->pos, lenMax);
+		memcpy(src, CG_SHUD_CONFIG_INFO_CURRENT(finfo), lenMax);
 		src[lenMax] = 0;
 
 		rc = Q_sscanf(src, "\"%s\"", dst);
@@ -309,7 +312,7 @@ parse_as_string:
 
 	/* Parse as regular string */
 	finfo->pos = startPos;
-	dst = finfo->last_line->line + finfo->pos;
+	dst = CG_SHUD_CONFIG_INFO_CURRENT(finfo);
 	lenMax = 0;
 
 	do
@@ -335,7 +338,7 @@ parse_as_string:
 	src = Z_Malloc(lenMax + 1);
 	OSP_MEMORY_CHECK(src);
 
-	memcpy(src, finfo->last_line->line + finfo->pos, lenMax);
+	memcpy(src, CG_SHUD_CONFIG_INFO_CURRENT(finfo), lenMax);
 	src[lenMax] = 0;
 
 	rc = Q_sscanf(src, "%s", dst);
@@ -357,6 +360,20 @@ parse_as_string:
 	return SUPERHUD_CONFIG_OK;
 }
 
+/* GPL-DEFRAG: a number in a HUD file stays finite and fits an int, so the elements can convert it (fuzz) */
+#define SHUD_FLOAT_LIMIT 10000000.0f
+static void CG_SHUDClampFloat(float* value)
+{
+	if (!(*value >= -SHUD_FLOAT_LIMIT))
+	{
+		*value = *value != *value ? 0.0f : -SHUD_FLOAT_LIMIT;	/* NaN reads as 0 */
+	}
+	else if (*value > SHUD_FLOAT_LIMIT)
+	{
+		*value = SHUD_FLOAT_LIMIT;
+	}
+}
+
 static superhudConfigParseStatus_t CG_SHUDParseFloat(configFileInfo_t* finfo, float* value)
 {
 	superhudConfigParseStatus_t status;
@@ -374,7 +391,7 @@ static superhudConfigParseStatus_t CG_SHUDParseFloat(configFileInfo_t* finfo, fl
 	startPos = finfo->pos;
 
 	/* Try to parse as number first */
-	rc = Q_sscanf(finfo->last_line->line + finfo->pos, "%f", value);
+	rc = Q_sscanf(CG_SHUD_CONFIG_INFO_CURRENT(finfo), "%f", value);
 
 	if (rc == 1)
 	{
@@ -392,6 +409,7 @@ static superhudConfigParseStatus_t CG_SHUDParseFloat(configFileInfo_t* finfo, fl
 		}
 		while (skip);
 
+		CG_SHUDClampFloat(value);
 		return SUPERHUD_CONFIG_OK;
 	}
 
@@ -429,6 +447,7 @@ static superhudConfigParseStatus_t CG_SHUDParseFloat(configFileInfo_t* finfo, fl
 	if (CG_SHUDVarGetFloat(varName, &varValue))
 	{
 		*value = varValue;
+		CG_SHUDClampFloat(value);
 		return SUPERHUD_CONFIG_OK;
 	}
 
@@ -454,7 +473,7 @@ static superhudConfigParseStatus_t CG_SHUDParseInt(configFileInfo_t* finfo, int*
 	startPos = finfo->pos;
 
 	/* Try to parse as number first */
-	rc = Q_sscanf(finfo->last_line->line + finfo->pos, "%i", value);
+	rc = Q_sscanf(CG_SHUD_CONFIG_INFO_CURRENT(finfo), "%i", value);
 
 	if (rc == 1)
 	{
@@ -596,7 +615,7 @@ static superhudConfigParseStatus_t CG_SHUDConfigCommandParseTime(configFileInfo_
 static qboolean CG_SHUDConfigCommandParseVisFlagsVariant(configFileInfo_t* finfo, const char* token, int mask, int* flags)
 {
 	qboolean isFound = qfalse;
-	const char* str = finfo->last_line->line + finfo->pos;
+	const char* str = CG_SHUD_CONFIG_INFO_CURRENT(finfo);
 
 	if (Q_stricmpn(str, token, strlen(token)) == 0)
 	{
@@ -629,6 +648,7 @@ static superhudConfigParseStatus_t CG_SHUDConfigCommandParseVisFlags(configFileI
 	do
 	{
 		qboolean negate;
+		int wordStart;
 		int* flagTarget;
 		int* flagTargetExt;
 
@@ -638,7 +658,7 @@ static superhudConfigParseStatus_t CG_SHUDConfigCommandParseVisFlags(configFileI
 			break;
 		}
 
-		c = *(finfo->last_line->line + finfo->pos);
+		c = *(CG_SHUD_CONFIG_INFO_CURRENT(finfo));
 		if (c == 0 || c == '#' || c == '\n' || c == ';' || c == '}')
 		{
 			break; // end of command
@@ -703,6 +723,7 @@ static superhudConfigParseStatus_t CG_SHUDConfigCommandParseVisFlags(configFileI
 			++flagsFound;
 		}
 		//skip word
+		wordStart = finfo->pos;
 		do
 		{
 			c = CG_SHUD_CONFIG_INFO_GET_CHAR(finfo);
@@ -715,6 +736,12 @@ static superhudConfigParseStatus_t CG_SHUDConfigCommandParseVisFlags(configFileI
 			}
 		}
 		while (skip);
+		// GPL-DEFRAG: a character that is no flag and no word ('$', a byte past 127) is passed over; it made this
+		// loop spin forever (fuzz)
+		if (finfo->pos == wordStart && c != 0)
+		{
+			CG_SHUD_CONFIG_INFO_NEXT_CHAR(finfo);
+		}
 	}
 	while (qtrue);
 
@@ -1705,7 +1732,7 @@ static superhudConfigParseStatus_t CG_SHUDConfigCommandParseWeaponMaxValue(confi
 
 	/* Parse unquoted string - read until ; or } */
 	finfo->pos = startPos;
-	dst = finfo->last_line->line + finfo->pos;
+	dst = CG_SHUD_CONFIG_INFO_CURRENT(finfo);
 	lenMax = 0;
 
 	do
@@ -1727,7 +1754,7 @@ static superhudConfigParseStatus_t CG_SHUDConfigCommandParseWeaponMaxValue(confi
 
 	/* Copy string, trimming trailing whitespace */
 	i = 0;
-	src = finfo->last_line->line + finfo->pos;
+	src = CG_SHUD_CONFIG_INFO_CURRENT(finfo);
 	while (i < lenMax && i < (sizeof(config->weaponMaxValue.value) - 1))
 	{
 		c = src[i];
@@ -2035,6 +2062,10 @@ qboolean CG_SHUDFileInfoSkipElementBody(configFileInfo_t* cfi)
 	at_body = qfalse;
 	while (!at_body)
 	{
+		if (CG_SHUD_CONFIG_INFO_IS_END_OF_FILE(cfi))	// GPL-DEFRAG: the last line ends with no '{' (fuzz)
+		{
+			return qfalse;
+		}
 		c = CG_SHUD_CONFIG_INFO_GET_CHAR(cfi);
 		if (c == '{')
 		{

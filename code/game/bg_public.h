@@ -769,8 +769,7 @@ qboolean	BG_PlayerTouchesItem( playerState_t *ps, entityState_t *item, int atTim
 
 // custom functions
 
-int BG_sprintf( char *buf, const char *format, ... );
-int ED_vsprintf( char *buffer, const char *fmt, va_list argptr );
+int ED_vsnprintf( char *buffer, int size, const char *fmt, va_list argptr );
 
 char *Q_stristr( const char * str1, const char * str2 );
 

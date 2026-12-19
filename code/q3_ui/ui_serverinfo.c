@@ -261,7 +261,7 @@ void UI_ServerInfoMenu( void )
 		// align key name
 		for ( i = 0; i < len; i++ )
 			buf[i] = ' ';
-		BG_sprintf( buf + i, "%s ^3%s", key, value );
+		Com_sprintf( buf + i, (int)sizeof( buf ) - i, "%s ^3%s", key, value );	// GPL-DEFRAG: bounded; key and value come from the server
 
 		// take care about overflow in destination string
 		buf[INFO_LINE_WIDTH*3-1] = '\0';
