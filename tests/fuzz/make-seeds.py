@@ -94,6 +94,12 @@ def main():
             put("shudcfg", n, open(os.path.join(ROOT, "assets", "hud", n), "rb").read())
     put("shudcfg", "seed0.cfg", b'!default { font sansman; fontsize 8 12; }\n# Name { rect 0 0 64 32; color 1 1 1 1; text "x;}"; }\n'
         b'DefragTimer { rect 10 10 20 20; visflags !intermission; }\nvar $x 3\n#comment\n')
+    # CGAZ: 8 floats, 6 ints, 3 moves, then the ten mdd_ cvar values, one per line
+    cvars = b"0b1\n0b110\n1\n180 8\n.25 .25 .25 .5\n0 1 0 .5\n0 .25 .25 .5\n1 1 0 .5\n0\n0\n"
+    put("cgaz", "seed0", struct.pack("<8f6i3b", 400, 50, 0, 30, 0, 1, 1, 90, 0, 0, 320, 800, 0, 1280, 127, 127, 0) + cvars)
+    put("cgaz", "seed1", struct.pack("<8f6i3b", 250, -10, 0, 0, 0, 0.5, 1, 110, 0, 0, 320, 800, 16, 1920, 0, -127, 10) + cvars)
+    put("cgaz", "seed2", struct.pack("<8f6i3b", 600, 600, 20, 200, 10, 0.2, 0.9, 120, 0, 0, 320, 800, 8 | 16, 2560, 127, 0, 0)
+        + b"1\n0b111\n0\n182 7\n0 0 0 0\n0 1 0 1\n0 1 1 1\n1 0 0 1\n100\n2\n")
     put("bsp", "seed0.bsp", bsp(46, True))
     put("bsp", "seed1.bsp", bsp(47, True))
     put("bsp", "seed2.bsp", bsp(46, False))

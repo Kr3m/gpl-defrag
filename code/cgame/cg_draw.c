@@ -24,6 +24,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // active (after loading) gameplay
 
 #include "cg_local.h"
+#include "cg_cgaz.h"
 
 #ifdef MISSIONPACK
 #include "../ui/ui_shared.h"
@@ -2703,6 +2704,12 @@ static void CG_Draw2D( stereoFrame_t stereoFrame )
 	if ( cg.snap->ps.pm_type == PM_INTERMISSION ) {
 		CG_DrawIntermission();
 		return;
+	}
+
+	// GPL-DEFRAG: CGAZ, under the rest of the HUD; not over the scoreboard, a free spectator or the dead
+	if ( !cg.showScores && cg.snap->ps.stats[STAT_HEALTH] > 0
+		&& ( cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR || ( cg.snap->ps.pm_flags & PMF_FOLLOW ) ) ) {
+		CG_DrawCGaz();
 	}
 
 	// GPL-DEFRAG: the SuperHUD draws the crosshair, the centre print, the scoreboard and its elements

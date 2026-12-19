@@ -16,9 +16,10 @@ game. It plays the player's own Quake 3 data and DeFRaG maps. Its movement must 
 CPM (`df_promode`), and land in the same place at every frame rate; the HUD gives DeFRaG's HUD, the SuperHUD and CGAZ
 natively, and the menus are DeFRaG's, with cvar parity.
 
-**Status 2026-12-18:** the engine is in `engine/` and builds the game, server, renderers and native modules (native only,
-gnu17); client and server run DeFRaG maps (headless check). Next: SuperHUD from NOTQ3L, CGAZ, the DeFRaG menus, then the
-physics parity suite against a test-only oDFe running DeFRaG (`claude-notes/01-status.md`).
+**Status 2026-12-19:** the engine is in `engine/` and builds the game, server, renderers and native modules (native only,
+gnu17); client and server run DeFRaG maps with NOTQ3L's SuperHUD and proxymod's CGAZ; NOTQ3L's security audits run
+here. Next: the rest of CGAZ (snap HUD, `df_hud_cgaz`), the DeFRaG menus, then the physics parity suite against a
+test-only oDFe running DeFRaG (`claude-notes/01-status.md`).
 
 ## Decisions
 
@@ -226,7 +227,7 @@ A prompt starts with up to three switches; if one is missing, use the default (l
   `zz-gpl-defrag.pk3` in `engine/build/release-linux-x86_64/`.
 - **Run:** in that folder, `./gpl-defrag.x64 +set fs_q3path <folder that holds baseq3> +set fs_mapspath ~/.q3a/defrag
   +map st1` (`claude-notes/engine.md`).
-- **Test and lint:** headless checks with `scripts/headless.sh`; the DeFRaG cvar check
+- **Test and lint:** headless checks with `scripts/headless.sh`; CGAZ `tests/cgaz/run.py`; the audits in `claude-notes/security.md`; the DeFRaG cvar check
   `tests/cvars/check.sh <folder that holds baseq3> ~/.q3a/defrag` (`claude-notes/defrag-cvars.md`); the parity suite
   arrives with step 5. No linter: build
   warnings are read.
@@ -252,7 +253,7 @@ A prompt starts with up to three switches; if one is missing, use the default (l
 | What has been done, for the user | `changes.md` | this file, *Task queue, response.md and changes.md* |
 | Engine: layout, build, run, what was changed | `engine/`, `engine/IMPORT.md`, `engine/gamecode.mk` | `engine.md` |
 | SuperHUD and the DeFRaG menus | `code/cgame/`, `code/q3_ui/`, `assets/hud/` | `hud-ui.md` |
-| CGAZ HUD | `code/cgame/` | `cgaz.md` |
+| CGAZ HUD | `code/cgame/cg_cgaz.c`, `tests/cgaz/` | `cgaz.md` |
 | DeFRaG cvar parity | `tests/cvars/` | `defrag-cvars.md` |
 | Physics parity suite; the test-only oDFe | `tests/odfe/` | `physics-parity.md` |
 | Security audits (NOTQ3L's) | `engine/Makefile` (`SANITIZE`) | `security.md` |

@@ -8,7 +8,7 @@
 server  The dedicated server on DeFRaG maps: map changes, restarts, VQ3 and CPM, then hostile console input
         (unclosed '[' and '?' past the end in filters, long filters and values, bad paths and names).
 client  The client under scripts/headless.sh on each renderer it has (OpenGL on Mesa, Vulkan on lavapipe), muted:
-        two maps drawn with the SuperHUD, its reloads, a missing and hostile HUD names, a bad style, toggles,
+        two maps drawn with the SuperHUD and CGAZ, its reloads, a missing and hostile HUD names, a bad style, toggles,
         +shudkey, the classic HUD, then disconnect and quit.
 
 The player's Quake 3 data (GPLDEFRAG_Q3PATH, a folder that holds baseq3/pak0.pk3) and DeFRaG maps
@@ -68,6 +68,15 @@ def client_script(maps):
            "wait 100", "ch_file defrag", "wait 100", "cg_shudStyle 9", "wait 100", "cg_shudStyle -3", "wait 100",
            "cg_shud 0", "wait 200", "cg_shud 1", "wait 100", "reloadHUD", "+shudkey1", "wait 50", "-shudkey1",
            "+shudchat", "wait 50", "-shudchat", "say memsweep ^1colour ^^ %s %n", "wait 100", "cg_dynamicmem"]
+    # CGAZ: drawn while moving, then hostile values in its cvars
+    hud += ["set mdd_cgaz 1", "set mdd_cgaz_min_speed 0", "+forward", "+left", "wait 100", "+moveup", "+moveright",
+            "wait 30", "-moveup", "-moveright", "-left", "-forward"]
+    for v in ("nan", "inf", "-1e99", "0b" + "1" * 80, "9" * 80, "x" * 300):
+        hud += ["set mdd_cgaz_trueness %s" % v, "set mdd_cgaz_min_speed %s" % v, "set mdd_cgaz_yh \"%s %s\"" % (v, v),
+                "set mdd_cgaz_rgbaTurnZone \"%s %s %s %s\"" % (v, v, v, v), "set mdd_fov %s" % v,
+                "set mdd_projection %s" % v, "+forward", "wait 10", "-forward"]
+    hud += ["set mdd_fov 0", "set mdd_projection 0", "set mdd_cgaz_yh \"180 8\"", "set mdd_cgaz_trueness 0b110",
+            "set mdd_cgaz_min_speed 1"]
     lines = ["set g_doWarmup 0", "set cg_shud 1", "map %s" % maps[0], "wait 600", "screenshotJPEG memsweep-1",
              "wait 30"] + hud
     if len(maps) > 1:

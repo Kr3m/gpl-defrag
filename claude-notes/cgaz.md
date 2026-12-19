@@ -1,41 +1,40 @@
-# CGAZ HUD (plan, step 3)
+# CGAZ HUD (step 3)
 
-**Today** the player's DeFRaG draws CGAZ with Jelvan1's cgame proxymod (`cgamex86_64.so` in `~/.q3a/defrag`), which
-runs on top of DeFRaG 1.91.31's `cgame.qvm` (`zz-defrag_vm_191.pk3`). `bundle_hud.cfg` turns DeFRaG's own CGAZ off and
-proxymod's on: `df_hud_cgaz 0`, `mdd_cgaz 1`, `mdd_cgaz_yh "182 7"`, `mdd_cgaz_rgbaNoAccel "0 0 0 0"`, and the snap HUD
-set up but off (`mdd_snap 0`, `mdd_snap_yh "182 2"`, `mdd_snap_def_rgba "1 1 4 .4"`, `mdd_snap_alt_rgba "0 0 0 0"`).
+DeFRaG players draw CGAZ with Jelvan1's cgame proxymod on top of DeFRaG 1.91.31's `cgame.qvm`; `bundle_hud.cfg`
+turns DeFRaG's own off and proxymod's on (`df_hud_cgaz 0`, `mdd_cgaz 1`, `mdd_cgaz_yh "182 7"`,
+`mdd_cgaz_rgbaNoAccel "0 0 0 0"`, the snap HUD set up but off). gpl-defrag loads no proxy and no QVM, so the HUD is
+in its own native cgame. NOTQ3L and OSP2-BE have no CGAZ code.
 
-gpl-defrag loads no proxy and no QVM, so the HUD must be in its own native cgame.
+## mdd_cgaz (done, 2026-12-19)
 
-## What exists
+- **Where:** `code/cgame/cg_cgaz.c` (`CG_DrawCGaz`, `CG_CGazRegisterCvars`), called from `CG_Draw2D` (`cg_draw.c`)
+  under the rest of the HUD, and from `CG_RegisterCvars` (`cg_main.c`). Source and changes: `code/cgame/IMPORT.md`.
+- **Licence (decision 2026-12-17, Kr3m):** proxymod's code, GPL-3.0-or-later; a build with it is GPL-3 until Kr3m
+  clean-rooms it.
+- **Model:** proxymod's, i.e. DeFRaG's constants and its 8 ms step, re-run on a copy of `cg.predictedPlayerState` and
+  the current usercmd (`trap_GetUserCmd`). It never touches the game's `pm`/`pml`. **Decision 2026-12-19 (Claude):** the
+  zones come from proxymod's own DeFRaG model, not from gpl-defrag's `bg_phy.c`, because the game's movement is not at
+  parity yet (step 5); once it is, both agree. Revert: replace the helpers with calls into `bg_phy.c`.
+- **Cvars:** proxymod's names, defaults and flags (`CVAR_ARCHIVE | CVAR_NODEFAULT`): `mdd_cgaz`, `mdd_cgaz_trueness`,
+  `mdd_cgaz_min_speed`, `mdd_cgaz_yh`, `mdd_cgaz_rgba{NoAccel,PartialAccel,FullAccel,TurnZone}`, plus proxymod's
+  `mdd_fov` and `mdd_projection`; binary `0b…` values parsed as proxymod does. Listed in `docs/client.txt`.
+- **Drawing:** real pixels; x from the projection over `cg.refdef.fov_x` (or `mdd_fov`), y and h in proxymod's units
+  (`* vidWidth / 640`), so a DeFRaG config lands where it did. Hidden with `cg_draw2D 0`, the scoreboard, intermission,
+  the dead and free spectators; drawn when following.
+- **Input it must survive:** every cvar value is kept finite and in range, colours in 0..1; nothing is drawn from a
+  non-finite velocity or view angle (they come from the server). Fuzz target `cgaz` (`tests/fuzz/fuzz_cgaz.c`):
+  every rectangle finite and on screen, every colour in range.
+- **Check:** `tests/cgaz/run.py [--keep]`: headless st1, VQ3 and CPM, standing, running and in the air, zones counted
+  by colour on the bar's row; off draws nothing; hostile values don't stop it. The memory sweep's client run draws it
+  too, with hostile values, under the sanitizers.
+- **Gotcha:** below 320 ups in the air every direction near the velocity accelerates, so there is no partial zone
+  then; that is right, not a bug.
 
-- **NOTQ3L and OSP2-BE: no CGAZ code at all** (checked 2026-12-17).
-- **DeFRaG's own CampingGaz HUD** (`df_hud_cgaz`, `df_hud_cgaz_opacity`, `df_hud_cgaz_ypos`; DeFRaG's
-  `docs/readme-[CampingGaz-HUD].txt`): an acceleration bar above the crosshair, a strafe helper bar below it (no-accel,
-  accel, turn zones), a world-axes bar, and a speedometer. Closed source: rebuilt from its documented behaviour only.
-- **proxymod's CGAZ** (`src/cg_cgaz.c`, 644 lines, GPL-3.0-or-later), local clone `/home/kevin/GitHub/cgame_proxymod`,
-  Kr3m's fork, commit `cfa74ea`. Cvars and defaults: `mdd_cgaz` "0b1", `mdd_cgaz_trueness` "0b110",
-  `mdd_cgaz_min_speed` "1", `mdd_cgaz_yh` "180 8", `mdd_cgaz_rgbaNoAccel` ".25 .25 .25 .5",
-  `mdd_cgaz_rgbaPartialAccel` "0 1 0 .5", `mdd_cgaz_rgbaFullAccel` "0 .25 .25 .5", `mdd_cgaz_rgbaTurnZone` "1 1 0 .5".
-  It re-runs the current frame's pmove from the predicted state and the current usercmd, then draws the zones from the
-  acceleration math (`update_d_min`, `update_d_opt`, `update_d_max`).
-- gpl-defrag's `cgaz` branch: `code/cgame/cg_cgaz.c` (May 2024, "cgaz broken"), an earlier port with proxymod's address
-  comments.
+## Left
 
-## Plan
-
-**Decision 2026-12-17 (Kr3m):** proceed with proxymod's code now; Kr3m clean-rooms it later. Until then a build that
-contains it is GPL-3 (allowed: id's and Quake3e's code are GPL-2-or-later), and `code/cgame/IMPORT.md` records it.
-
-1. `code/cgame/cg_cgaz.c` from proxymod `cfa74ea`: its pmove re-run calls gpl-defrag's own `bg_pmove` code (VQ3 and
-   CPM through `df_promode`), so the zones always match the physics the game runs, not a copy of it. proxymod's helpers
-   (`cvar_getInteger`, its draw and `help` code) map onto gpl-defrag's `CG_FillRect`, `trap_Cvar_*` and cvar table.
-2. Same cvar names, defaults and archive flags as proxymod, so `bundle_hud.cfg` works unchanged; `mdd_cgaz_*` listed in
-   `docs/` and the in-game help.
-3. Drawn in `CG_Draw2D` after the crosshair, scaled to the 640×480 virtual screen with the engine's wide-screen bias,
-   hidden in the scoreboard, during intermission and when spectating free.
-4. Then `mdd_snap` (snap zones; same source file family), and DeFRaG's own `df_hud_cgaz` for parity, rebuilt from its
-   documented behaviour.
-5. Menu: a CGAZ page in the DeFRaG settings (`hud-ui.md`) for every `mdd_cgaz*`, `mdd_snap*` and `df_hud_cgaz*` cvar.
-6. Check: a headless screenshot per state (strafing left and right, ground, air, CPM air control) against proxymod on
-   DeFRaG with the same demo; the zone edges agree to a pixel at 1280×720.
+- A followed player or a demo draws with forward input: DeFRaG sends the player's keys in `stats[13]`
+  (`PSF_USERINPUT_*`), gpl-defrag's player state does not. Adding it is a boundary change (player state, demos).
+- `mdd_snap` (proxymod's snap zones), then DeFRaG's own `df_hud_cgaz`, rebuilt from its documented behaviour
+  (`docs/readme-[CampingGaz-HUD].txt`), for parity.
+- A pixel comparison with proxymod on DeFRaG (the test-only oDFe) with the same demo, at 1280×720.
+- Menu: a CGAZ page for every `mdd_cgaz*`, `mdd_snap*` and `df_hud_cgaz*` cvar (step 4).

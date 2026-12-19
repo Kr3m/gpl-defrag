@@ -14,7 +14,7 @@ CG_SRC = \
  cg_main cg_syscalls \
  cg_consolecmds cg_draw cg_drawtools cg_effects cg_ents cg_event cg_info \
  cg_localents cg_marks cg_players cg_playerstate cg_predict cg_scoreboard \
- cg_servercmds cg_snapshot cg_view cg_weapons \
+ cg_servercmds cg_snapshot cg_view cg_weapons cg_cgaz \
  cg_superhud cg_superhud_compat cg_superhud_configparser cg_superhud_edit cg_superhud_element_ammomessage \
  cg_superhud_element_announcer cg_superhud_element_attackdefend cg_superhud_element_attacker_icon \
  cg_superhud_element_attacker_name cg_superhud_element_centermessage cg_superhud_element_chat cg_superhud_element_defragtimer \

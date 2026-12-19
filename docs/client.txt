@@ -170,3 +170,56 @@ ch_FilterLocationsTeamchat, cg_shud_currentWeapons, cg_exec_shud
 
     the SuperHUD's own settings, with NOTQ3L's names and defaults; the menus
     step gives them their place and help
+
+
+****************************************************
+*********************** CGAZ ***********************
+****************************************************
+
+CGAZ draws the strafe zones: a bar across the screen that shows, for the
+direction you are moving, which view angles gain speed. It is proxymod's
+(mdd_cgaz*), with its names, defaults and meaning, so DeFRaG configs such as
+bundle_hud.cfg work unchanged. The zones follow DeFRaG's movement for
+df_promode 0 (VQ3) and 1 (CPM). Values are binary (0b...), hex (0x...) or
+decimal; colours are "r g b a" from 0 to 1.
+
+========================
+mdd_cgaz <0b0|0b1>
+
+    0b1 - draw the zones (default)
+
+========================
+mdd_cgaz_trueness <0b000..0b111>
+
+    0b001 - true zones while holding jump or crouch
+    0b010 - true CPM air control zones
+    0b100 - true ground zones
+    (default 0b110)
+
+========================
+mdd_cgaz_min_speed <ups>
+
+    draw only from this speed on (default 1)
+
+========================
+mdd_cgaz_yh "<y> <h>"
+
+    where the bar is and how tall, in a 640-wide screen scaled the same on
+    both axes (default "180 8")
+
+========================
+mdd_cgaz_rgbaNoAccel, mdd_cgaz_rgbaPartialAccel, mdd_cgaz_rgbaFullAccel,
+mdd_cgaz_rgbaTurnZone "<r> <g> <b> <a>"
+
+    the colours of the zones: no acceleration (".25 .25 .25 .5"), partial
+    ("0 1 0 .5"), full ("0 .25 .25 .5") and the turn zone ("1 1 0 .5")
+
+========================
+mdd_fov <degrees>
+
+    the field of view the zones are drawn for; 0 uses the view's own (default)
+
+========================
+mdd_projection <0|1|2>
+
+    0 - rectilinear (default), 1 - cylindrical, 2 - Panini

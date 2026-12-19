@@ -8,7 +8,7 @@ and the commit log; the area notes have the detail. `tools/docs/md2pdf.py change
 | 00–01 | Init prompt, status | done |
 | 01 | Setup: hygiene, rules, workflow, engine | done |
 | 02 | SuperHUD from NOTQ3L | done |
-| 03 | CGAZ | not started |
+| 03 | CGAZ | in progress |
 | 04 | DeFRaG menus, cvar parity | not started |
 | 05 | Physics parity suite | planned: a test-only oDFe running DeFRaG is the reference |
 
@@ -37,6 +37,16 @@ and the commit log; the area notes have the detail. `tools/docs/md2pdf.py change
   HUD, and a missing file falls back to `defrag.cfg`. The edit mode comes with the menus.
 - It passed the sanitizer build (client and server) and clang's analyzer; one old overflow in the game's random numbers
   was fixed on the way.
+
+## 03 — CGAZ
+
+- proxymod's CGAZ is in gpl-defrag's own cgame: `mdd_cgaz` and its settings, with proxymod's names and defaults, so
+  your `bundle_hud.cfg` works unchanged. The zones follow DeFRaG's VQ3 and CPM, land where proxymod puts them, and
+  are hidden in the scoreboard, intermission and free spectating.
+- It is tested headless (standing, running, in the air, VQ3 and CPM), fuzzed with hostile settings and server data,
+  and run under the sanitizers. Until you clean-room it, a build with it is GPL-3.
+- Still to come in this step: the snap HUD (`mdd_snap`), DeFRaG's own `df_hud_cgaz`, and a pixel check against
+  proxymod on DeFRaG.
 
 ## Outside the numbered steps
 

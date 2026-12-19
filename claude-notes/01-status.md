@@ -18,7 +18,10 @@ hand-over between sessions: a new session reads `CLAUDE.md`, then this.
   feature passes NOTQ3L's security audits (`security.md`).
 - **Done (2026-12-19):** NOTQ3L's audit tooling ported and passing (`security.md`): memory sweep, fuzzing, analyzer,
   CVE lookup with VEX, reproducible build; the game code's printf bounded and the SuperHUD parser bugs it found fixed.
-- **Next:** CGAZ (step 3), the menus (step 4) and the parity suite; NOTQ3L has 15 new commits since `3f80546` to review.
+- **Step 3 in progress (2026-12-19):** proxymod's CGAZ (`mdd_cgaz*`) draws in the native cgame (`cgaz.md`); left:
+  `mdd_snap`, DeFRaG's `df_hud_cgaz`, the pixel comparison with proxymod, a followed player's input.
+- **Next:** the rest of step 3, the menus (step 4) and the parity suite; NOTQ3L has 15 new commits since `3f80546`
+  to review.
 
 ## Steps
 
@@ -26,7 +29,7 @@ hand-over between sessions: a new session reads `CLAUDE.md`, then this.
 |---|---|---|
 | 1 | setup (hygiene, rules, workflow, engine) | done |
 | 2 | SuperHUD from NOTQ3L | done |
-| 3 | CGAZ from proxymod | not started |
+| 3 | CGAZ from proxymod | in progress: `mdd_cgaz` done |
 | 4 | DeFRaG menus, cvar parity | not started |
 | 5 | physics parity suite | planned: a test-only oDFe is the reference |
 
@@ -45,6 +48,7 @@ None.
 | 2 | Native only: the QVM build files, their tools and the `.asm` syscall stubs deleted; the source lists moved to `code/srcs.mk` | keeping a QVM developer build | revert `dc5eb81` |
 | 2 | The SuperHUD's edit mode (`shudedit`) left out until the menus bring NOTQ3L's UI part | porting the UI part now | `cg_consolecmds.c` |
 | 2 | Features DeFRaG lacks (freeze tag, clan arena, killcam, stats window…) are compiled "never" values, not removed elements | deleting those elements from the imported files | `cg_shud_defrag.h` |
+| 3 | CGAZ's zones come from proxymod's own DeFRaG model (constants, 8 ms step), not from `bg_phy.c` | calling the game's pmove | `cg_cgaz.c` helpers |
 | 2 | The game code builds as gnu17, the engine's standard | C23: it changes the meaning of old declarations, so more edits, and the mingw here is GCC 13 | `-std` in `engine/gamecode.mk` |
 
 ## Verification log
@@ -67,3 +71,7 @@ None.
   client, 2 of 2 screenshots each); `analyze` 232 findings, all in the baseline, 0 new; `vuln-check.py` 27 CVEs reach
   the versions in use, 0 open; `fuzz` every target clean; `repro/run.py --worktree` 8 files, 0 differ; no test
   process left.
+- 2026-12-19: CGAZ: `make -C engine` builds with no new warnings; `tests/cgaz/run.py` draws the zones on st1 in VQ3
+  and CPM standing, running and in the air, none with `mdd_cgaz 0`, survives hostile values; the memory sweep's client
+  runs (with CGAZ and hostile values) clean under the sanitizers; fuzz target `cgaz` clean for 60 s; analyzer 0 new;
+  no test process left.
