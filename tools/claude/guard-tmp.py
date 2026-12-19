@@ -3,10 +3,13 @@
 """Claude Code PreToolUse hook: the project's tmp/ folder is read-only.
 
 tmp/ (git-ignored) holds links to other repositories and data used as references. Nothing in it, and
-nothing a link in it leads to, may be written, deleted, moved, built, run or committed unless the user says so
+nothing a link in it leads to, may be written, deleted, moved, built in or committed unless the user says so
 in words, and then each change is confirmed by the user. This hook never lets Write, Edit, MultiEdit,
 NotebookEdit or a Bash command that would change tmp/ run silently: it answers "ask", so the user sees the call
-and allows or refuses it, every time. Reading stays allowed. It is wired up in .claude/settings.json:
+and allows or refuses it, every time. Read-only is the only rule (user, 2026-12-19): reading, and any program
+given a path in tmp/ to read (make, python3, the game reading data there), passes without asking; only programs
+that change the paths they are given (WRITERS), redirections into tmp/, builds pointed at it and any program run
+inside it are asked about. It is wired up in .claude/settings.json:
 
     "hooks": {"PreToolUse": [{"matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
       "hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/claude/guard-tmp.py\""}]}]}
@@ -25,6 +28,7 @@ import sys
 TOOLS = {"Write": "file_path", "Edit": "file_path", "MultiEdit": "file_path", "NotebookEdit": "notebook_path"}
 SEPARATORS = {";", "&&", "||", "|", "&", "|&", ";;", "(", ")", "{", "}", "\n"}
 REDIRECTS = {">", ">>", ">|", "&>", "&>>", "<>"}
+KEYWORDS = {"do", "then", "else", "elif", "if", "while", "until", "!", "{", "}", "done", "fi"}
 WRAPPERS = {"env", "command", "builtin", "time", "nice", "nohup", "stdbuf", "timeout", "exec", "sudo", "doas"}
 # commands that only read, as long as their arguments say nothing else (see writes_anyway)
 READERS = {
@@ -43,6 +47,16 @@ GIT_READERS = {
 COPIERS = {"cp", "rsync", "install", "ln", "scp"}
 # recursive changes that reach tmp/ through a folder above it
 RECURSIVE = {"rm", "rmdir", "chmod", "chown", "chgrp", "mv", "shred", "trash", "trash-put", "gio"}
+# programs that change the paths they are given; any other program only reads a path in tmp/ it is given
+# (make, python3, the game reading data from tmp/ or a link target is a read: user, 2026-12-19)
+WRITERS = RECURSIVE | COPIERS | {
+    "touch", "mkdir", "tee", "truncate", "dd", "unlink", "patch", "tar", "unzip", "7z", "7za", "zip", "gzip",
+    "gunzip", "bzip2", "xz", "zstd", "setfacl", "chattr", "mkfifo", "mknod", "rename", "ed", "ex", "vi", "vim",
+    "nvim", "nano", "emacs", "code", "sqlite3", "npm", "pip", "pip3", "cargo", "go", "cmake", "ninja", "meson",
+}
+# build tools that write into the folder they are pointed at
+DIR_FLAGS = {"make": ("-C", "--directory"), "gmake": ("-C", "--directory"), "cmake": ("-B", "-S"),
+             "ninja": ("-C",), "meson": ("-C",)}
 
 
 def protected_roots(root):
@@ -116,6 +130,8 @@ def program(words):
         if re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w):
             k, v = w.split("=", 1)
             env[k] = v
+            i += 1
+        elif w in KEYWORDS:  # "do rm x": the program comes after the shell's keyword
             i += 1
         elif base in WRAPPERS:
             i += 1
@@ -214,9 +230,17 @@ def check_bash(command, cwd, root):
             continue
         where = named[0] if named else "tmp/"
         if name not in READERS:
-            return (f"{name} is not a read-only command, in a command that names tmp/ through a variable, "
-                    "substitution or xargs" if strict and not named and not in_tmp
-                    else f"{name} is not a read-only command and it works on {where}")
+            if in_tmp:
+                return f"{name} is not a read-only command and it runs in {here}, inside tmp/"
+            flags = DIR_FLAGS.get(name, ())
+            pointed = [args[k + 1] for k, a in enumerate(args[:-1]) if a in flags] + \
+                [a.split("=", 1)[1] for a in args if any(a.startswith(f + "=") for f in flags if f.startswith("--"))]
+            if any(touches(d, here, roots, root) for d in pointed):
+                return f"{name} builds in {where}, inside tmp/"
+            if name in WRITERS:
+                return (f"{name} changes files, in a command that names tmp/ through a variable, substitution or "
+                        "xargs" if strict and not named else f"{name} changes files and it is given {where}")
+            continue  # any other program given a path in tmp/ only reads it
         if writes_anyway(name, args):
             return f"{name} with these options writes"
         if name == "git":

@@ -20,8 +20,12 @@ hand-over between sessions: a new session reads `CLAUDE.md`, then this.
   CVE lookup with VEX, reproducible build; the game code's printf bounded and the SuperHUD parser bugs it found fixed.
 - **Step 3 in progress (2026-12-19):** proxymod's CGAZ (`mdd_cgaz*`) and snap HUD (`mdd_snap*`) draw in the native cgame
   (`cgaz.md`); left: DeFRaG's `df_hud_cgaz`, the pixel comparison with proxymod, a followed player's input.
-- **Next:** the rest of step 3, the menus (step 4) and the parity suite; NOTQ3L has 15 new commits since `3f80546`
-  to review.
+- **NOTQ3L reviewed to `a0798324` (2026-12-19):** nothing to merge now. Its commits since `3f80546` are Quake Live
+  mode work, branding, the BE UI editor (taken with the menus, step 4), docs, and a pmove change that runs each 8 ms
+  step from the command as sent: not taken, because DeFRaG's own behaviour is the reference (the parity suite
+  decides). Its clean-room tool (`tools/cleanroom/`, `a0798324`) is the way to clean-room CGAZ later.
+- **Next:** the rest of step 3 (`df_hud_cgaz` needs a reference: DeFRaG's readme only describes it), the menus
+  (step 4) and the parity suite.
 
 ## Steps
 

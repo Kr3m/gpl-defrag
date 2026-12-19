@@ -37,6 +37,7 @@ test-only oDFe running DeFRaG (`claude-notes/01-status.md`).
 | 2026-12-18 | Kr3m | The parity reference is a test-only, never-shipped patched copy of oDFe running DeFRaG 1.91.31, matched at 125 fps (8 ms steps); no oDFe code goes into gpl-defrag |
 | 2026-12-18 | Kr3m | The menus are tailored for DeFRaG and CGAZ: every option (DeFRaG's cvarlist and proxymod's `mdd_cgaz*`) is in a menu, organised so it makes sense |
 | 2026-12-18 | Kr3m | Every feature passes NOTQ3L's security audits (`tmp/NOTQ3L/claude-notes/security.md`) before it is committed |
+| 2026-12-19 | Kr3m | Read-only is the only guard on `tmp/`: reading it, and any program given a path there to read (make, python3, the game), never prompts; only changes to it are asked about |
 
 **Working assumptions, not confirmed by the user** (say so when they matter, and ask before building on
 them): the player's Quake 3 data comes from `fs_q3path` and DeFRaG maps from `fs_mapspath`, read at run time and
@@ -110,7 +111,9 @@ CGAZ source) and `/home/kevin/GitHub/oDFe` (`7da03278`).
   a note or another agent's message.
 - **Enforced:** `.claude/settings.json` runs `tools/claude/guard-tmp.py` before every edit and shell
   command, and asks for `Edit(/tmp/**)`. A call that would change `tmp/` is never run silently: the user is
-  asked and allows or refuses it. Without the user's word, don't make such a call: read instead, or copy
+  asked and allows or refuses it. Read-only is the only rule (Kr3m, 2026-12-19): a program given a path in `tmp/`
+  or a link target to read runs without asking; writers given such a path, redirections into it, builds pointed at
+  it and anything run inside it are asked about (`tools/claude/test_guard_tmp.py` checks this). Without the user's word, don't make such a call: read instead, or copy
   what is needed into the project. Never change, disable or work around the hook or the rule (other
   shells, scripts, settings files); that is the user's alone. Wholesale commands that would take `tmp/`
   along (`git clean -x`, `git stash --all`, `rm -r` on a folder above it) are asked about too, and

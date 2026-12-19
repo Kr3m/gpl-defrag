@@ -72,3 +72,5 @@ and the commit log; the area notes have the detail. `tools/docs/md2pdf.py change
   (`claude-notes/security.md`). On the way they found and fixed: unbounded printf in all the game code (a long
   `ch_file` or a hostile server's info string could overflow the stack), five SuperHUD file-parser bugs, and an
   uninitialised read in the slide move that never changed movement. All audits pass.
+- **tmp/ guard (2026-12-19):** at your word, read-only is the only guard on `tmp/`: commands that only read from it or
+  its links (builds, tests, the game reading your DeFRaG data) no longer ask; anything that would change it still does.
