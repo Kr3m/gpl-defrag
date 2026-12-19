@@ -1,0 +1,300 @@
+{
+ "comment": "Every third-party component built into gpl-defrag's programs (from NOTQ3L's packaging/components.json at 82d988c). scripts/vuln-check.py looks each one up in the NVD and holds its CVEs against packaging/vex.json.",
+ "components": [
+  {
+   "name": "Quake3e",
+   "version": "8209fb469580fba7a49ddd78b2aa0191563b91d4",
+   "supplier": "Kevin Remisoski (Kr3m), fork of ec-/Quake3e",
+   "license": "GPL-2.0-or-later",
+   "source": "https://github.com/Kr3m/Quake3e",
+   "folders": [
+    "engine/code/qcommon",
+    "engine/code/client",
+    "engine/code/server",
+    "engine/code/renderer",
+    "engine/code/renderervk",
+    "engine/code/renderercommon",
+    "engine/code/botlib",
+    "engine/code/unix",
+    "engine/code/win32",
+    "engine/code/sdl"
+   ],
+   "in": [
+    "client",
+    "server"
+   ],
+   "purl": "pkg:github/Kr3m/Quake3e@8209fb469580fba7a49ddd78b2aa0191563b91d4",
+   "nvd_cpes": [
+    "cpe:2.3:a:quake3e_project:quake3e:*:*:*:*:*:*:*:*",
+    "cpe:2.3:a:ioquake3:ioquake3:*:*:*:*:*:*:*:*",
+    "cpe:2.3:a:ioquake3:ioquake3_engine:*:*:*:*:*:*:*:*",
+    "cpe:2.3:a:id_software:quake_3_engine:*:*:*:*:*:*:*:*",
+    "cpe:2.3:a:id_software:quake_3_arena:*:*:*:*:*:*:*:*"
+   ],
+   "nvd_keywords": [
+    "Quake3e",
+    "ioquake3"
+   ]
+  },
+  {
+   "name": "gpl-defrag game code",
+   "version": "dev-branch",
+   "supplier": "Kevin Remisoski (Kr3m)",
+   "license": "GPL-2.0-or-later",
+   "source": "gpl-defrag",
+   "folders": [
+    "code"
+   ],
+   "in": [
+    "modules"
+   ]
+  },
+  {
+   "name": "OSP2-BE SuperHUD",
+   "version": "be v1.11 (via NOTQ3L 3f80546)",
+   "supplier": "the OSP2 and OSP2-BE authors",
+   "license": "GPL-2.0-only",
+   "source": "https://github.com/Kr3m/NOTQ3L",
+   "folders": [
+    "code/cgame"
+   ],
+   "in": [
+    "modules"
+   ]
+  },
+  {
+   "name": "dav1d",
+   "version": "1.5.5",
+   "supplier": "VideoLAN",
+   "license": "BSD-2-Clause",
+   "source": "https://downloads.videolan.org/pub/videolan/dav1d/1.5.5/dav1d-1.5.5.tar.xz",
+   "source_sha256": "ca96b1d0ba3f01f55de7231d775892b64994ba061aaeeaaa4f662a390b3abf9e",
+   "folders": [
+    "engine/code/libdav1d"
+   ],
+   "in": [
+    "client"
+   ],
+   "purl": "pkg:generic/dav1d@1.5.5",
+   "cpe": "cpe:2.3:a:videolan:dav1d:1.5.5:*:*:*:*:*:*:*",
+   "nvd_keywords": [
+    "dav1d"
+   ]
+  },
+  {
+   "name": "libopus",
+   "version": "1.6.1",
+   "supplier": "Xiph.Org",
+   "license": "BSD-3-Clause",
+   "source": "https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz",
+   "source_sha256": "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
+   "folders": [
+    "engine/code/libopus"
+   ],
+   "in": [
+    "client"
+   ],
+   "purl": "pkg:generic/opus@1.6.1",
+   "cpe": "cpe:2.3:a:opus-codec:opus:1.6.1:*:*:*:*:*:*:*"
+  },
+  {
+   "name": "nestegg",
+   "version": "767aab25013acefbdcc6d68a2a7a2c9081303e3f",
+   "supplier": "Mozilla",
+   "license": "ISC",
+   "source": "https://github.com/mozilla/nestegg",
+   "source_sha256": "bd597e86e5a7c00171aa56d914501e3f597ea46dbc7d432324e97da94a8a4b5e",
+   "folders": [
+    "engine/code/libnestegg"
+   ],
+   "in": [
+    "client"
+   ],
+   "purl": "pkg:github/mozilla/nestegg@767aab25013acefbdcc6d68a2a7a2c9081303e3f",
+   "nvd_keywords": [
+    "nestegg"
+   ]
+  },
+  {
+   "name": "libogg",
+   "version": "1.3.6",
+   "supplier": "Xiph.Org",
+   "license": "BSD-3-Clause",
+   "source": "https://downloads.xiph.org/releases/ogg/libogg-1.3.6.tar.gz",
+   "source_sha256": "83e6704730683d004d20e21b8f7f55dcb3383cdf84c0daedf30bde175f774638",
+   "folders": [
+    "engine/code/libogg"
+   ],
+   "in": [
+    "client"
+   ],
+   "purl": "pkg:generic/libogg@1.3.6",
+   "cpe": "cpe:2.3:a:xiph:libogg:1.3.6:*:*:*:*:*:*:*",
+   "nvd_keywords": [
+    "libogg"
+   ]
+  },
+  {
+   "name": "libvorbis",
+   "version": "1.3.7",
+   "supplier": "Xiph.Org",
+   "license": "BSD-3-Clause",
+   "source": "https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.gz",
+   "source_sha256": "0e982409a9c3fc82ee06e08205b1355e5c6aa4c36bca58146ef399621b0ce5ab",
+   "folders": [
+    "engine/code/libvorbis"
+   ],
+   "in": [
+    "client"
+   ],
+   "purl": "pkg:generic/libvorbis@1.3.7",
+   "cpe": "cpe:2.3:a:xiph:libvorbis:1.3.7:*:*:*:*:*:*:*",
+   "nvd_keywords": [
+    "libvorbis"
+   ],
+   "patches": [
+    {
+     "type": "backport",
+     "file": "code/libvorbis/lib/vorbisfile.c",
+     "url": "https://github.com/xiph/vorbis/pull/137",
+     "resolves": [
+      "CVE-2026-137078"
+     ]
+    },
+    {
+     "type": "backport",
+     "file": "code/libvorbis/lib/vorbisfile.c",
+     "url": "https://github.com/xiph/vorbis/pull/136",
+     "resolves": [
+      "CVE-2026-137079"
+     ]
+    },
+    {
+     "type": "unofficial",
+     "file": "code/libvorbis/lib/vorbisfile.c",
+     "note": "_bisect_forward_serialno frees the serial number list and the link's headers on every error return"
+    }
+   ]
+  },
+  {
+   "name": "libjpeg",
+   "version": "10",
+   "supplier": "Independent JPEG Group",
+   "license": "IJG",
+   "source": "https://ijg.org/files/jpegsrc.v10.tar.gz",
+   "source_sha256": "8b9eaa13242690ebd03e1728ab1edf97a81a78ed6e83624d493655f31ac95ab5",
+   "folders": [
+    "engine/code/libjpeg"
+   ],
+   "in": [
+    "client"
+   ],
+   "purl": "pkg:generic/libjpeg@10",
+   "cpe": "cpe:2.3:a:ijg:libjpeg:10:*:*:*:*:*:*:*",
+   "patches": [
+    {
+     "type": "unofficial",
+     "file": "code/libjpeg/libjpeg-changes.diff",
+     "note": "the game's changes to jpeg-10, among them get_dht and get_sos refusing Huffman table numbers past the four tables"
+    }
+   ]
+  },
+  {
+   "name": "zlib",
+   "version": "1.4",
+   "supplier": "Jean-loup Gailly and Mark Adler",
+   "license": "Zlib",
+   "source": "https://zlib.net/zlib-1.4.tar.gz",
+   "source_sha256": "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584",
+   "folders": [
+    "engine/code/zlib"
+   ],
+   "in": [
+    "client",
+    "server"
+   ],
+   "purl": "pkg:generic/zlib@1.4",
+   "cpe": "cpe:2.3:a:zlib:zlib:1.4:*:*:*:*:*:*:*"
+  },
+  {
+   "name": "neon",
+   "version": "0.33.0",
+   "supplier": "Joe Orton",
+   "license": "LGPL-2.0-or-later",
+   "source": "https://notroj.github.io/neon/",
+   "folders": [
+    "engine/code/libneon"
+   ],
+   "in": [
+    "client"
+   ],
+   "purl": "pkg:generic/neon@0.33.0",
+   "cpe": "cpe:2.3:a:webdav:neon:0.33.0:*:*:*:*:*:*:*",
+   "note": "HTTP downloads of the other modules; notql never downloads"
+  },
+  {
+   "name": "stb_truetype",
+   "version": "1.26",
+   "supplier": "Sean Barrett",
+   "license": "MIT",
+   "source": "https://github.com/nothings/stb",
+   "folders": [
+    "engine/code/libstb"
+   ],
+   "in": [
+    "client"
+   ],
+   "purl": "pkg:github/nothings/stb@5736b15",
+   "cpe": "cpe:2.3:a:nothings:stb_truetype.h:1.26:*:*:*:*:*:*:*",
+   "nvd_keywords": [
+    "stb_truetype"
+   ]
+  },
+  {
+   "name": "puff",
+   "version": "2.3",
+   "supplier": "Mark Adler",
+   "license": "Zlib",
+   "source": "https://github.com/madler/zlib/tree/develop/contrib/puff",
+   "files": [
+    "code/qcommon/puff.c",
+    "code/qcommon/puff.h"
+   ],
+   "in": [
+    "client"
+   ],
+   "nvd_cpes": [
+    "cpe:2.3:a:zlib:zlib:1.4:*:*:*:*:*:*:*"
+   ]
+  },
+  {
+   "name": "SMAA",
+   "version": "1.0",
+   "supplier": "Jorge Jimenez et al., via CNQ3 ef32da8",
+   "license": "MIT",
+   "source": "http://www.iryoku.com/smaa/",
+   "files": [
+    "code/rendererd3d12/d3d12_smaa.c",
+    "code/renderervk/shaders/smaa.glsl"
+   ],
+   "in": [
+    "client"
+   ]
+  },
+  {
+   "name": "SDL2",
+   "version": "system",
+   "supplier": "the system's package",
+   "license": "Zlib",
+   "source": "linked at run time on Linux; not used on Windows",
+   "folders": [
+    "engine/code/libsdl/include"
+   ],
+   "in": [
+    "client"
+   ],
+   "purl": "pkg:generic/sdl2",
+   "external": true
+  }
+ ]
+}

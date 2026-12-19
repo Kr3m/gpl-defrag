@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-18. **Update this file in the last commit of every step.** It is the
+Updated 2026-12-19. **Update this file in the last commit of every step.** It is the
 hand-over between sessions: a new session reads `CLAUDE.md`, then this.
 
 ## Where things stand
@@ -16,7 +16,9 @@ hand-over between sessions: a new session reads `CLAUDE.md`, then this.
   (`hud-ui.md`); NOTQ3L's fixes up to `3f80546` merged (`550c1af`).
 - **Decided 2026-12-18 (Kr3m):** the menus carry every DeFRaG and CGAZ option, organised by what it does; every
   feature passes NOTQ3L's security audits (`security.md`).
-- **Next:** port NOTQ3L's audit tooling (`security.md`), then CGAZ (step 3), the menus (step 4) and the parity suite.
+- **Done (2026-12-19):** NOTQ3L's audit tooling ported and passing (`security.md`): memory sweep, fuzzing, analyzer,
+  CVE lookup with VEX, reproducible build; the game code's printf bounded and the SuperHUD parser bugs it found fixed.
+- **Next:** CGAZ (step 3), the menus (step 4) and the parity suite; NOTQ3L has 15 new commits since `3f80546` to review.
 
 ## Steps
 
@@ -61,3 +63,7 @@ None.
   the `SANITIZE=1` client runs clean under ASan, UBSan and LeakSanitizer through HUD reloads, a missing file, a bad
   style, toggles, `+shudkey1` and a map change (zone use steady at 130,760 bytes), the server clean too; clang's
   analyzer finds nothing new; no test process left.
+- 2026-12-19: audits: `make -C engine` builds with no warnings; `memsweep` 3 of 3 runs clean (server, OpenGL, Vulkan
+  client, 2 of 2 screenshots each); `analyze` 232 findings, all in the baseline, 0 new; `vuln-check.py` 27 CVEs reach
+  the versions in use, 0 open; `fuzz` every target clean; `repro/run.py --worktree` 8 files, 0 differ; no test
+  process left.

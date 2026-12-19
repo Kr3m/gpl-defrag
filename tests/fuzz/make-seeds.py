@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+# gpl-defrag fuzz seeds, from NOTQ3L's tests/fuzz/make-seeds.py. Copyright (C) 2026 Kevin Remisoski (Kr3m).
+# GPL-2.0-or-later.
+"""Write small valid inputs for each fuzz target into engine/build/fuzz/seeds/<target>/, made from numbers here
+(and ffmpeg for the Ogg and WebM ones, a system DejaVu font for the TrueType one, when present), and the hostile
+fonts of ttf_cves.py."""
+import io
+import os
+import shutil
+import struct
+import subprocess
+import tempfile
+import sys
+import zipfile
+import zlib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ttf_cves  # noqa: E402
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+OUT = os.path.join(ROOT, "engine", "build", "fuzz", "seeds")
+
+
+def put(target, name, data):
+    d = os.path.join(OUT, target)
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, name), "wb") as f:
+        f.write(data)
+
+
+def png(w, h, color_type, depth, interlace=0):
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    ch = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[color_type]
+    row = (w * ch * depth + 7) // 8
+    raw = b"".join(bytes([y % 5]) + bytes((x * 7 + y) & 255 for x in range(row)) for y in range(h))
+    out = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, depth, color_type, 0, 0, interlace))
+    if color_type == 3:
+        out += chunk(b"PLTE", bytes(range(48)))
+    return out + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+
+def bsp(version, aligned):
+    """a box room: one brush, a node splitting two leafs, a 3x3 patch; unaligned lumps as some compilers leave them"""
+    ents = b'{\n"classname" "worldspawn"\n}\n'
+    shaders = b"textures/seed".ljust(64, b"\0") + struct.pack("<ii", 0, 1)
+    planes = b"".join(struct.pack("<4f", *n, 64.0) for n in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)))
+    nodes = struct.pack("<3i3i3i", 0, -1, -2, -64, -64, -64, 64, 64, 64)
+    leafs = struct.pack("<12i", 0, 0, 64, -64, -64, 128, 64, 64, 0, 0, 0, 0) + struct.pack("<12i", 0, 0, -64, -64, -64, 64, 64, 64, 0, 1, 0, 1)
+    leafsurfs = struct.pack("<i", 0)
+    leafbrushes = struct.pack("<i", 0)
+    models = struct.pack("<6f4i", -64, -64, -64, 64, 64, 64, 0, 1, 0, 1)
+    brushes = struct.pack("<3i", 0, 6, 0)
+    sides = b"".join(struct.pack("<2i", i, 0) for i in range(6))
+    verts = b"".join(struct.pack("<3f2f2f3f4B", x * 32.0, y * 32.0, 0, 0, 0, 0, 0, 0, 0, 1, 255, 255, 255, 255) for y in range(3) for x in range(3))
+    surfs = struct.pack("<12i3f9f2i", 0, -1, 2, 0, 9, 0, 0, -1, 0, 0, 0, 0, *([0.0] * 12), 3, 3)
+    lumps = [ents, shaders, planes, nodes, leafs, leafsurfs, leafbrushes, models, brushes, sides, verts, b"", b"", surfs, b"", b"", b""]
+    if version == 47:
+        lumps.append(b"")
+    head = 8 + 8 * len(lumps)
+    out, dirs = b"", b""
+    for data in lumps:
+        if aligned:
+            out += bytes(-(head + len(out)) % 4)
+        dirs += struct.pack("<ii", head + len(out), len(data))
+        out += data
+    return b"IBSP" + struct.pack("<i", version) + dirs + out
+
+
+def main():
+    shutil.rmtree(OUT, ignore_errors=True)
+    for i, method in enumerate((zipfile.ZIP_DEFLATED, zipfile.ZIP_STORED)):
+        b = io.BytesIO()
+        with zipfile.ZipFile(b, "w", method) as z:
+            z.writestr("maps/a.txt", bytes(range(256)) * 8)
+            z.writestr("scripts/a.shader", "textures/a\n{\n\tmap $lightmap\n}\n" * 20)
+        put("pk3", "seed%d.pk3" % i, b.getvalue())
+    for i, args in enumerate(((8, 8, 6, 8), (16, 4, 2, 8), (7, 5, 3, 4), (9, 9, 0, 16), (8, 8, 4, 8), (13, 11, 6, 8, 1))):
+        put("png", "seed%d.png" % i, png(*args))
+    try:
+        from PIL import Image
+        for i, mode in enumerate(("RGB", "L")):
+            b = io.BytesIO()
+            Image.new(mode, (24, 16), 128 if mode == "L" else (10, 200, 30)).save(b, "JPEG", quality=80, progressive=bool(i))
+            put("jpeg", "seed%d.jpg" % i, b.getvalue())
+    except ImportError:
+        pass
+    put("msg", "seed0", bytes([1, 0, 3, 0, 0, 0, 4, 255, 255, 0, 8, 1, 2]) + b"hello\0")
+    put("roq", "seed0.roq", struct.pack("<HIH", 0x1084, 0xffffffff, 30) + struct.pack("<HIH", 0x1001, 8, 0) + struct.pack("<HHHH", 16, 16, 8, 8))
+    put("vdf", "seed0.vdf", b'"libraryfolders"\n{\n\t"0"\n\t{\n\t\t"path"\t\t"/home/x/.steam"\n\t\t"apps"\n\t\t{\n\t\t\t"282440"\t\t"1"\n\t\t}\n\t}\n}\n')
+    put("parse", "seed0", b'textures/a\n{\n\tq3map_sun 1 1 1 100 45 60\n\t{\n\t\tmap $lightmap // c\n\t}\n}\n\\name\\x\\model\\sarge\n/* block */ "quoted string"\n')
+    for n in sorted(os.listdir(os.path.join(ROOT, "assets", "hud"))):
+        if n.endswith(".cfg"):
+            put("shudcfg", n, open(os.path.join(ROOT, "assets", "hud", n), "rb").read())
+    put("shudcfg", "seed0.cfg", b'!default { font sansman; fontsize 8 12; }\n# Name { rect 0 0 64 32; color 1 1 1 1; text "x;}"; }\n'
+        b'DefragTimer { rect 10 10 20 20; visflags !intermission; }\nvar $x 3\n#comment\n')
+    put("bsp", "seed0.bsp", bsp(46, True))
+    put("bsp", "seed1.bsp", bsp(47, True))
+    put("bsp", "seed2.bsp", bsp(46, False))
+    for name, (data, _) in ttf_cves.fonts().items():
+        put("ttf", name, data)
+    for i, f in enumerate(("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+                           "/usr/share/fonts/truetype/lyx/dsrom10.ttf")):
+        if os.path.exists(f):
+            put("ttf", "seed%d.ttf" % i, open(f, "rb").read())
+    ff = shutil.which("ffmpeg")
+    if ff:
+        with tempfile.TemporaryDirectory() as t:
+            o = os.path.join(t, "a.ogg")
+            if subprocess.run([ff, "-nostdin", "-loglevel", "error", "-f", "lavfi", "-i", "sine=f=440:d=0.3", "-c:a", "libvorbis", "-q:a", "0", o]).returncode == 0:
+                put("ogg", "seed0.ogg", open(o, "rb").read())
+            w = os.path.join(t, "a.webm")
+            if subprocess.run([ff, "-nostdin", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=s=64x48:d=0.2:r=10", "-f", "lavfi",
+                               "-i", "sine=d=0.2", "-c:v", "libaom-av1", "-cpu-used", "8", "-c:a", "libopus", "-shortest", w]).returncode == 0:
+                put("webm", "seed0.webm", open(w, "rb").read())
+
+
+if __name__ == "__main__":
+    main()

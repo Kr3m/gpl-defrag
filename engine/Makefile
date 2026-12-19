@@ -1998,6 +1998,33 @@ distclean: clean
 	@rm -rf $(BUILD_DIR)
 
 #############################################################################
+# GPL-DEFRAG: SECURITY AUDITS (NOTQ3L's, claude-notes/security.md); the scripts are in ../tests
+#############################################################################
+
+# the game code's own printf, written and cut at every size, with the sanitizers
+test-printf:
+	@mkdir -p $(BUILD_DIR)/tests
+	cc -std=gnu17 -g -fsanitize=address,undefined -fno-sanitize-recover=all -DQAGAME \
+	  -o $(BUILD_DIR)/tests/test_ed_printf ../tests/printf/test_ed_printf.c ../code/game/bg_misc.c \
+	  ../code/game/q_shared.c ../code/game/q_math.c -lm
+	$(BUILD_DIR)/tests/test_ed_printf
+
+# the programs of make SANITIZE=1 release under the sanitizers, after the sanitized tests
+memsweep: test-printf
+	python3 ../tests/memory/run.py $(MEMSWEEP_ARGS)
+
+# every input parser under libFuzzer with ASan and UBSan, FUZZ_SECONDS each (../tests/fuzz/)
+FUZZ_SECONDS ?= 60
+fuzz:
+	python3 ../tests/fuzz/make-seeds.py
+	python3 ../tests/fuzz/ttf_cves.py
+	python3 ../tests/fuzz/build.py --run $(FUZZ_SECONDS)
+
+# clang's static analyzer over the release build's compile commands; no finding past the baseline
+analyze:
+	python3 ../tests/analyze/run.py
+
+#############################################################################
 # DEPENDENCIES
 #############################################################################
 
@@ -2009,4 +2036,4 @@ endif
 
 .PHONY: all clean clean2 clean-debug clean-release copyfiles \
 	debug default dist distclean makedirs release \
-	targets tools toolsclean
+	targets tools toolsclean test-printf memsweep fuzz analyze

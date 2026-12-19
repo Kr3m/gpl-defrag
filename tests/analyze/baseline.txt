@@ -1,0 +1,217 @@
+# clang --analyze findings that stay, as tests/analyze/run.py counts them: "<count> <file>: <message> [<checker>]".
+# Each core.* and unix.* finding of the engine was traced by hand; the comment above it says why it cannot happen.
+# The rest are dead stores, findings in the bundled libraries (each decoder has a fuzz target) and in the game code
+# that came from id's, OSP2-BE's and NOTQ3L's (run under the sanitizers). A finding of new code is fixed,
+# never added here.
+1 code/cgame/cg_draw.c: Value stored to 'len' is never read [deadcode.DeadStores]
+3 code/cgame/cg_draw.c: Value stored to 'y' is never read [deadcode.DeadStores]
+1 code/cgame/cg_drawtools.c: Value stored to 'fm' is never read [deadcode.DeadStores]
+1 code/cgame/cg_info.c: Value stored to 'ptr' is never read [deadcode.DeadStores]
+1 code/cgame/cg_info.c: Value stored to 'y' is never read [deadcode.DeadStores]
+1 code/cgame/cg_localents.c: Access to field 'next' results in a dereference of a null pointer (loaded from field 'prev') [core.NullDereference]
+1 code/cgame/cg_marks.c: Access to field 'nextMark' results in a dereference of a null pointer (loaded from field 'prevMark') [core.NullDereference]
+1 code/cgame/cg_marks.c: Access to field 'prevMark' results in a dereference of a null pointer (loaded from field 'nextMark') [core.NullDereference]
+1 code/cgame/cg_superhud.c: Null pointer passed to 1st parameter expecting 'nonnull' [core.NonNullParamChecker]
+1 code/cgame/cg_superhud_configparser.c: Access to field 'element' results in a dereference of a null pointer (loaded from field 'next') [core.NullDereference]
+1 code/cgame/cg_superhud_configparser.c: Value stored to 'at_body' is never read [deadcode.DeadStores]
+1 code/cgame/cg_superhud_configparser.c: Value stored to 'done' is never read [deadcode.DeadStores]
+1 code/cgame/cg_superhud_configparser.c: Value stored to 'eoe' is never read [deadcode.DeadStores]
+1 code/cgame/cg_superhud_configparser.c: Value stored to 'floatCount' is never read [deadcode.DeadStores]
+1 code/cgame/cg_superhud_element_centermessage.c: Address of stack memory associated with local variable 'buf' is still referred to by the caller variable 'context' upon returning to the caller.  This will be a dangling reference [core.StackAddressEscape]
+1 code/cgame/cg_superhud_element_gametime.c: Address of stack memory associated with local variable 'timeBuf' is still referred to by the caller variable 'context' upon returning to the caller.  This will be a dangling reference [core.StackAddressEscape]
+1 code/cgame/cg_superhud_element_gametype.c: Address of stack memory associated with local variable 'str' is still referred to by the caller variable 'context' upon returning to the caller.  This will be a dangling reference [core.StackAddressEscape]
+1 code/cgame/cg_superhud_element_itempickup.c: Address of stack memory associated with local variable 'timeBuf' is still referred to by the caller variable 'context' upon returning to the caller.  This will be a dangling reference [core.StackAddressEscape]
+1 code/cgame/cg_superhud_element_obituaries.c: Value stored to 'shouldColorAttacker' is never read [deadcode.DeadStores]
+1 code/cgame/cg_superhud_element_obituaries.c: Value stored to 'shouldColorTarget' is never read [deadcode.DeadStores]
+1 code/cgame/cg_superhud_element_player_name.c: Address of stack memory associated with local variable 'textBuffer' is still referred to by the caller variable 'context' upon returning to the caller.  This will be a dangling reference [core.StackAddressEscape]
+1 code/cgame/cg_superhud_element_warmupinfo.c: Address of stack memory associated with local variable 'str' is still referred to by the caller variable 'context' upon returning to the caller.  This will be a dangling reference [core.StackAddressEscape]
+1 code/cgame/cg_weapons.c: Value stored to 'mark' is never read [deadcode.DeadStores]
+1 code/cgame/cg_weapons.c: Value stored to 'radius' is never read [deadcode.DeadStores]
+1 code/cgame/cg_weapons.c: Value stored to 'sfx' is never read [deadcode.DeadStores]
+1 code/game/ai_main.c: Value stored to 'ent' is never read [deadcode.DeadStores]
+8 code/game/ai_team.c: 1st function call argument is an uninitialized value [core.CallAndMessage]
+1 code/game/ai_team.c: The left operand of '==' is a garbage value [core.UndefinedBinaryOperatorResult]
+2 code/game/ai_team.c: The left operand of '==' is a garbage value due to array index out of bounds [core.UndefinedBinaryOperatorResult]
+3 code/game/bg_phy.c: Value stored to 'realAccel' is never read [deadcode.DeadStores]
+1 code/game/bg_phy.c: Value stored to 'wishspeed' is never read [deadcode.DeadStores]
+1 code/game/g_client.c: Value stored to 'checkTelefrag' is never read [deadcode.DeadStores]
+1 code/game/g_client.c: Value stored to 'checkType' is never read [deadcode.DeadStores]
+1 code/game/g_items.c: Division by zero [core.DivideZero]
+1 code/game/g_main.c: Dereference of null pointer [core.NullDereference]
+1 code/game/g_main.c: Value stored to 'len' is never read [deadcode.DeadStores]
+1 code/game/g_missile.c: Access to field 'hook' results in a dereference of a null pointer (loaded from field 'client') [core.NullDereference]
+1 code/game/g_svcmds.c: Assigned value is uninitialized [core.uninitialized.Assign]
+1 code/game/g_svcmds.c: The left operand of '!=' is a garbage value [core.UndefinedBinaryOperatorResult]
+2 code/game/g_team.c: Value stored to 'team' is never read [deadcode.DeadStores]
+# Q_strncpyz: a NULL dest or src calls Com_Error, which ends in trap_Error and never returns (the engine's Com_Error
+# longjmps out of the module); the analyzer does not know that. Same for the 2nd parameter below.
+1 code/game/q_shared.c: Null pointer passed to 1st parameter expecting 'nonnull' [core.NonNullParamChecker]
+# As above.
+1 code/game/q_shared.c: Null pointer passed to 2nd parameter expecting 'nonnull' [core.NonNullParamChecker]
+1 code/q3_ui/ui_connect.c: Although the value stored to 'width' is used in the enclosing expression, the value is never actually read from 'width' [deadcode.DeadStores]
+1 code/q3_ui/ui_players.c: The right operand of '-' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 code/q3_ui/ui_preferences.c: Value stored to 'y' is never read [deadcode.DeadStores]
+1 code/q3_ui/ui_team.c: Value stored to 'y' is never read [deadcode.DeadStores]
+1 code/q3_ui/ui_video.c: Value stored to 'y' is never read [deadcode.DeadStores]
+# clang --analyze findings that stay, as tests/analyze/run.py counts them: "<count> <file>: <message> [<checker>]".
+# Each core.* and unix.* finding of the engine was traced by hand; the comment above it says why it cannot happen.
+# The rest are dead stores, findings in the bundled libraries (each decoder has a fuzz target) and in the game code
+# that came from id's and NOT3W's (run by the memory sweep under the sanitizers). A finding of new code is fixed,
+# never added here.
+# VectorDistance and VectorMiddle on points of AAS_ClosestEdgePoints: float geometry with no memory access, and it runs
+# only for an .aas file without reachabilities (every map's own file has them). be_aas_route.c's overread was real: fixed.
+1 engine/code/botlib/be_aas_reach.c: The left operand of '+' is a garbage value [core.UndefinedBinaryOperatorResult]
+# As above.
+1 engine/code/botlib/be_aas_reach.c: The right operand of '-' is a garbage value [core.UndefinedBinaryOperatorResult]
+# CL_ParsePacketEntities: without an old frame oldnum is 99999, and every entity number the message carries is below
+# MAX_GENTITIES (MSG_ReadBits of GENTITYNUM_BITS), so the loops that read oldframe never run.
+1 engine/code/client/cl_parse.c: Access to field 'numEntities' results in a dereference of a null pointer (loaded from variable 'oldframe') [core.NullDereference]
+# CL_DeltaEntity is called with old NULL only from the branches above, which cannot be taken without an old frame.
+1 engine/code/client/cl_parse.c: Dereference of null pointer (loaded from variable 'old') [core.NullDereference]
+# S_PaintChannelFromMuLaw: count is clamped to the sound's length before the loop, so it never walks off the chunk list.
+1 engine/code/client/snd_mix.c: Dereference of null pointer (loaded from variable 'samples') [core.NullDereference]
+1 engine/code/libdav1d/src/decode.c: 1st function call argument is an uninitialized value [core.CallAndMessage]
+1 engine/code/libdav1d/src/decode.c: Array subscript is undefined [core.uninitialized.ArraySubscript]
+1 engine/code/libdav1d/src/decode.c: The left operand of '+' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/libdav1d/src/decode.c: The left operand of '==' is a garbage value due to array index out of bounds [core.UndefinedBinaryOperatorResult]
+1 engine/code/libdav1d/src/decode.c: Value stored to 'f' during its initialization is never read [deadcode.DeadStores]
+1 engine/code/libdav1d/src/decode.c: Value stored to 'ref' during its initialization is never read [deadcode.DeadStores]
+1 engine/code/libdav1d/src/filmgrain_tmpl.c: Assigned value is uninitialized [core.uninitialized.Assign]
+1 engine/code/libdav1d/src/itx_tmpl.c: The left operand of '+' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/libdav1d/src/lf_mask.c: 1st function call argument is an uninitialized value [core.CallAndMessage]
+1 engine/code/libdav1d/src/looprestoration_tmpl.c: The left operand of '+' is a garbage value [core.UndefinedBinaryOperatorResult]
+2 engine/code/libdav1d/src/mc_tmpl.c: The left operand of '-' is a garbage value [core.UndefinedBinaryOperatorResult]
+2 engine/code/libdav1d/src/mc_tmpl.c: The right operand of '*' is a garbage value [core.UndefinedBinaryOperatorResult]
+2 engine/code/libdav1d/src/obu.c: Although the value stored to 'res' is used in the enclosing expression, the value is never actually read from 'res' [deadcode.DeadStores]
+1 engine/code/libdav1d/src/obu.c: Division by zero [core.DivideZero]
+1 engine/code/libdav1d/src/recon_tmpl.c: The left operand of '>' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/libdav1d/src/refmvs.c: The left expression of the compound assignment uses uninitialized memory [core.uninitialized.Assign]
+2 engine/code/libdav1d/src/thread_task.c: Access to field 'next' results in a dereference of a null pointer (loaded from variable 'prev_t') [core.NullDereference]
+6 engine/code/libjpeg/jcarith.c: Although the value stored to 'v' is used in the enclosing expression, the value is never actually read from 'v' [deadcode.DeadStores]
+1 engine/code/libjpeg/jccoefct.c: Array access results in an undefined pointer dereference [core.NullDereference]
+1 engine/code/libjpeg/jcmarker.c: Access to field 'sent_table' results in a dereference of a null pointer (loaded from variable 'htbl') [core.NullDereference]
+1 engine/code/libjpeg/jcmaster.c: Branch condition evaluates to a garbage value [core.uninitialized.Branch]
+2 engine/code/libjpeg/jcmaster.c: The left operand of '<' is a garbage value [core.UndefinedBinaryOperatorResult]
+2 engine/code/libjpeg/jcparam.c: Value stored to 'scanptr' is never read [deadcode.DeadStores]
+2 engine/code/libjpeg/jctrans.c: Array access results in an undefined pointer dereference [core.NullDereference]
+1 engine/code/libjpeg/jdatadst.c: Dereference of null pointer (loaded from variable 'outbuffer') [core.NullDereference]
+2 engine/code/libjpeg/jdatadst.c: Dereference of null pointer (loaded from variable 'outsize') [core.NullDereference]
+1 engine/code/libjpeg/jdatadst.c: Null pointer passed to 1st parameter expecting 'nonnull' [core.NonNullParamChecker]
+1 engine/code/libjpeg/jdcoefct.c: Array access results in an undefined pointer dereference [core.NullDereference]
+1 engine/code/libjpeg/jfdctint.c: Value stored to 'ctr' is never read [deadcode.DeadStores]
+4 engine/code/libjpeg/jmemmgr.c: Array access (via field 'mem_buffer') results in a null pointer dereference [core.NullDereference]
+2 engine/code/libjpeg/jmemmgr.c: Dereference of null pointer [core.NullDereference]
+1 engine/code/libjpeg/jquant1.c: Division by zero [core.DivideZero]
+1 engine/code/libjpeg/jquant1.c: Null pointer passed to 1st parameter expecting 'nonnull' [core.NonNullParamChecker]
+1 engine/code/libjpeg/jquant2.c: Division by zero [core.DivideZero]
+# neon serves only the HTTP downloads of the other modules; the QPub Tournament Engine (notql) never calls it.
+1 engine/code/libneon/src/ne_auth.c: The left operand of '==' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/libneon/src/ne_auth.c: Value stored to 'qop_value' is never read [deadcode.DeadStores]
+1 engine/code/libneon/src/ne_dates.c: Although the value stored to 'rv' is used in the enclosing expression, the value is never actually read from 'rv' [deadcode.DeadStores]
+1 engine/code/libneon/src/ne_gnutls.c: Access to field 'issuer' results in a dereference of a null pointer (loaded from variable 'current') [core.NullDereference]
+1 engine/code/libneon/src/ne_gnutls.c: File position of the stream might be 'indeterminate' after a failed operation. Can cause undefined behavior [unix.Stream]
+1 engine/code/libneon/src/ne_gnutls.c: Read function called when stream is in EOF state. Function has no effect [unix.Stream]
+1 engine/code/libneon/src/ne_md5.c: The left operand of '>>' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/libneon/src/ne_socket.c: Assigned value is uninitialized [core.uninitialized.Assign]
+1 engine/code/libnestegg/src/nestegg.c: Access to field 'track' results in a dereference of a null pointer (loaded from variable 'pkt') [core.NullDereference]
+1 engine/code/libnestegg/src/nestegg.c: The left operand of '!=' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/libnestegg/src/nestegg.c: Value stored to 'peeked_id' is never read [deadcode.DeadStores]
+3 engine/code/libopus/celt/bands.c: Array access (from variable 'X') results in a null pointer dereference [core.NullDereference]
+1 engine/code/libopus/celt/bands.c: Array access (from variable 'x') results in a null pointer dereference [core.NullDereference]
+2 engine/code/libopus/celt/bands.c: Null pointer passed to 1st parameter expecting 'nonnull' [core.NonNullParamChecker]
+1 engine/code/libopus/celt/bands.c: The left operand of '+' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/libopus/celt/bands.c: Value stored to 'itheta_q30' is never read [deadcode.DeadStores]
+2 engine/code/libopus/celt/celt_decoder.c: The right operand of '*' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/libopus/celt/celt_encoder.c: The left operand of '-' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/libopus/celt/celt_encoder.c: The left operand of '>' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/libopus/celt/celt_encoder.c: Value stored to 'r22' is never read [deadcode.DeadStores]
+1 engine/code/libopus/celt/celt_lpc.c: The right operand of '*' is a garbage value due to array index out of bounds [core.UndefinedBinaryOperatorResult]
+1 engine/code/libopus/celt/cwrs.c: Array access results in an undefined pointer dereference [core.NullDereference]
+1 engine/code/libopus/celt/entcode.h: Division by zero [core.DivideZero]
+1 engine/code/libopus/celt/entenc.c: Array access (via field 'buf') results in a null pointer dereference [core.NullDereference]
+1 engine/code/libopus/celt/pitch.c: The left operand of '*' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/libopus/celt/pitch.c: The right operand of '+' is a garbage value [core.UndefinedBinaryOperatorResult]
+2 engine/code/libopus/silk/Inlines.h: Division by zero [core.DivideZero]
+1 engine/code/libopus/silk/LPC_inv_pred_gain.c: Right operand is negative in right shift [core.BitwiseShift]
+1 engine/code/libopus/silk/encode_indices.c: Right operand is negative in left shift [core.BitwiseShift]
+1 engine/code/libopus/silk/encode_pulses.c: The left operand of '+' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/libopus/silk/encode_pulses.c: The left operand of '>>' is a garbage value [core.UndefinedBinaryOperatorResult]
+2 engine/code/libopus/silk/float/pitch_analysis_core_FLP.c: Assigned value is uninitialized [core.uninitialized.Assign]
+1 engine/code/libopus/src/analysis.c: Assigned value is uninitialized [core.uninitialized.Assign]
+1 engine/code/libopus/src/opus_decoder.c: Use of memory allocated with size zero [unix.Malloc]
+1 engine/code/libopus/src/opus_encoder.c: Dereference of null pointer [core.NullDereference]
+1 engine/code/libopus/src/opus_multistream_encoder.c: The left operand of '==' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/libvorbis/lib/floor1.c: Assigned value is uninitialized [core.uninitialized.Assign]
+1 engine/code/libvorbis/lib/floor1.c: The left operand of '<' is a garbage value [core.UndefinedBinaryOperatorResult]
+2 engine/code/libvorbis/lib/psy.c: 7th function call argument is an uninitialized value [core.CallAndMessage]
+1 engine/code/libvorbis/lib/sharedbook.c: 1st function call argument is an uninitialized value [core.CallAndMessage]
+1 engine/code/libvorbis/lib/sharedbook.c: The left operand of '&' is a garbage value [core.UndefinedBinaryOperatorResult]
+2 engine/code/libvorbis/lib/sharedbook.c: The left operand of '<=' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/libvorbis/lib/sharedbook.c: The left operand of '<=' is a garbage value due to array index out of bounds [core.UndefinedBinaryOperatorResult]
+2 engine/code/libvorbis/lib/smallft.c: Although the value stored to 't5' is used in the enclosing expression, the value is never actually read from 't5' [deadcode.DeadStores]
+# ov_read_filter hands fpu to vorbis_fpu_restore, which does nothing with it on x86_64 (os.h). The rest are in
+# _ov_getlap and ov_crosslap, which the game never calls; their alloca'd arrays are sized by the channel count the
+# loops use. The fixes this file carries are in IMPORT.md and the SBOM's pedigree.
+4 engine/code/libvorbis/lib/vorbisfile.c: 1st function call argument is an uninitialized value [core.CallAndMessage]
+2 engine/code/libvorbis/lib/vorbisfile.c: Although the value stored to 'ret' is used in the enclosing expression, the value is never actually read from 'ret' [deadcode.DeadStores]
+1 engine/code/libvorbis/lib/vorbisfile.c: Right operand is negative in right shift [core.BitwiseShift]
+3 engine/code/libvorbis/lib/vorbisfile.c: The left operand of '+' is a garbage value [core.UndefinedBinaryOperatorResult]
+3 engine/code/libvorbis/lib/vorbisfile.c: The left operand of '+' is a garbage value due to array index out of bounds [core.UndefinedBinaryOperatorResult]
+2 engine/code/libvorbis/lib/vorbisfile.c: Value stored to 'lapcount' is never read [deadcode.DeadStores]
+1 engine/code/libvorbis/lib/vorbisfile.c: Value stored to 'link' is never read [deadcode.DeadStores]
+1 engine/code/libvorbis/lib/vorbisfile.c: Value stored to 'result' is never read [deadcode.DeadStores]
+# Com_StringContains and Com_Filter: the analyzer does not know locase[] (q_shared.c), which maps only NUL to 0, so a
+# name is never stepped past its end. Com_Filter's real overreads ('?' past the end of the name, an unclosed '[' past
+# the end of the filter, a '*' run copied without a bound) are fixed.
+2 engine/code/qcommon/common.c: Array subscript is undefined [core.uninitialized.ArraySubscript]
+# Com_Crash_f: the developer-only "crash" command, which writes through NULL on purpose.
+1 engine/code/qcommon/common.c: Dereference of null pointer [core.NullDereference]
+# Com_Filter, as above.
+1 engine/code/qcommon/common.c: The left operand of '==' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/qcommon/common.c: Value stored to 'minMsec' is never read [deadcode.DeadStores]
+# FS_AddToHandleList: the list's count is its length, so a non-zero count always has a head.
+1 engine/code/qcommon/files.c: Access to field 'prev_h' results in a dereference of a null pointer (loaded from variable 'hhead') [core.NullDereference]
+# FS_GetModList: Sys_CountFileList(NULL) is 0, so the loop never indexes a NULL list.
+1 engine/code/qcommon/files.c: Array access (from variable 'pFiles') results in a null pointer dereference [core.NullDereference]
+# Sys_SendPacket: sendto on a socket that failed to open returns an error, which is reported; nothing is read or written.
+2 engine/code/qcommon/net_ip.c: The 1st argument to 'sendto' is -1 but should be >= 0 [unix.StdCLibraryFunctions]
+# CrossProduct after PerpendicularVector, which fills the vector in q_math.c, out of the analyzer's sight.
+1 engine/code/renderer/../qcommon/q_shared.h: The right operand of '*' is a garbage value [core.UndefinedBinaryOperatorResult]
+# MakeMeshNormals reads only points inside the grid; ParseMesh refuses a patch of width or height below 3 before it gets here.
+2 engine/code/renderer/tr_curve.c: The left operand of '-' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/renderer/tr_main.c: Value stored to 'plane' is never read [deadcode.DeadStores]
+2 engine/code/renderer/tr_model_iqm.c: Value stored to 'dataPtr' is never read [deadcode.DeadStores]
+1 engine/code/renderer/tr_model_iqm.c: Value stored to 'mat' is never read [deadcode.DeadStores]
+# RB_CalcModulateRGBAsByFog fills the texture coordinates with RB_CalcFogTexCoords over the same vertex count first.
+1 engine/code/renderer/tr_shade_calc.c: 1st function call argument is an uninitialized value [core.CallAndMessage]
+# loadShaderBuffers: the file list is non-NULL whenever its count is non-zero.
+1 engine/code/renderer/tr_shader.c: Array access (from variable 'shaderFiles') results in a null pointer dereference [core.NullDereference]
+# loadShaderBuffers: FS_ReadFile sets the buffer on every path (NULL on a failed or short read), in files.c.
+2 engine/code/renderer/tr_shader.c: Branch condition evaluates to a garbage value [core.uninitialized.Branch]
+1 engine/code/renderer/tr_shader.c: Value stored to 'token' is never read [deadcode.DeadStores]
+1 engine/code/renderercommon/../libstb/stb_truetype.h: Although the value stored to 'xb' is used in the enclosing expression, the value is never actually read from 'xb' [deadcode.DeadStores]
+1 engine/code/renderercommon/../libstb/stb_truetype.h: Value stored to 'dx' is never read [deadcode.DeadStores]
+1 engine/code/renderercommon/tr_image_png.c: Value stored to 'DecompressedDataLength' is never read [deadcode.DeadStores]
+# As in the OpenGL renderer.
+1 engine/code/renderervk/../qcommon/q_shared.h: The right operand of '*' is a garbage value [core.UndefinedBinaryOperatorResult]
+2 engine/code/renderervk/tr_backend.c: Although the value stored to 'isCrosshair' is used in the enclosing expression, the value is never actually read from 'isCrosshair' [deadcode.DeadStores]
+2 engine/code/renderervk/tr_backend.c: Value stored to 'depthRange' is never read [deadcode.DeadStores]
+2 engine/code/renderervk/tr_backend.c: Value stored to 'isCrosshair' is never read [deadcode.DeadStores]
+# As in the OpenGL renderer.
+2 engine/code/renderervk/tr_curve.c: The left operand of '-' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 engine/code/renderervk/tr_main.c: Value stored to 'plane' is never read [deadcode.DeadStores]
+2 engine/code/renderervk/tr_model_iqm.c: Value stored to 'dataPtr' is never read [deadcode.DeadStores]
+1 engine/code/renderervk/tr_model_iqm.c: Value stored to 'mat' is never read [deadcode.DeadStores]
+# As in the OpenGL renderer.
+1 engine/code/renderervk/tr_shade_calc.c: 1st function call argument is an uninitialized value [core.CallAndMessage]
+# FinishShader: EqualTCgen, EqualRGBgen and EqualACgen return false for a NULL stage, so a missing stage is never merged.
+1 engine/code/renderervk/tr_shader.c: Access to field 'tessFlags' results in a dereference of a null pointer [core.NullDereference]
+# As in the OpenGL renderer.
+1 engine/code/renderervk/tr_shader.c: Array access (from variable 'shaderFiles') results in a null pointer dereference [core.NullDereference]
+# As in the OpenGL renderer.
+2 engine/code/renderervk/tr_shader.c: Branch condition evaluates to a garbage value [core.uninitialized.Branch]
+1 engine/code/renderervk/tr_shader.c: Value stored to 'token' is never read [deadcode.DeadStores]
+1 engine/code/renderervk/vk.c: Value stored to 'dedicatedAllocation' is never read [deadcode.DeadStores]
+# GLW_SetMode: SDL_GetWindowPosition fills both coordinates.
+1 engine/code/sdl/sdl_glimp.c: 2nd function call argument is an uninitialized value [core.CallAndMessage]
+1 engine/code/server/sv_main.c: Value stored to 'len' is never read [deadcode.DeadStores]

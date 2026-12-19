@@ -1,13 +1,13 @@
 # gpl-defrag — what has been done, by prompt
 
-Up to 2026-12-18. The prompts are in `claude-notes/`. This file is drawn from `claude-notes/01-status.md`
+Up to 2026-12-19. The prompts are in `claude-notes/`. This file is drawn from `claude-notes/01-status.md`
 and the commit log; the area notes have the detail. `tools/docs/md2pdf.py changes.md` makes a PDF.
 
 | Prompt | Subject | State |
 |---|---|---|
 | 00–01 | Init prompt, status | done |
 | 01 | Setup: hygiene, rules, workflow, engine | done |
-| 02 | SuperHUD from NOTQ3L | in progress |
+| 02 | SuperHUD from NOTQ3L | done |
 | 03 | CGAZ | not started |
 | 04 | DeFRaG menus, cvar parity | not started |
 | 05 | Physics parity suite | planned: a test-only oDFe running DeFRaG is the reference |
@@ -56,3 +56,9 @@ and the commit log; the area notes have the detail. `tools/docs/md2pdf.py change
   field offsets).
 - **Menus and audits (2026-12-18):** at your word, the menus will carry every DeFRaG and CGAZ option, organised by
   what it does, and every feature passes NOTQ3L's security audits before it is committed.
+- **Security audits ported (2026-12-19):** NOTQ3L's audit tooling now runs here: the memory sweep (server, OpenGL and
+  Vulkan clients under the sanitizers), fuzzing of every reader of outside input including the SuperHUD loader, clang's
+  static analyzer against a reviewed baseline, the CVE lookup with its VEX record, and the reproducible-build check
+  (`claude-notes/security.md`). On the way they found and fixed: unbounded printf in all the game code (a long
+  `ch_file` or a hostile server's info string could overflow the stack), five SuperHUD file-parser bugs, and an
+  uninitialised read in the slide move that never changed movement. All audits pass.

@@ -1,0 +1,16 @@
+# Allocations that system libraries keep until the process ends (Mesa, lavapipe, the Vulkan loader, X11, SDL,
+# D-Bus, ALSA, fontconfig). gpl-defrag's own code is never listed here (from NOTQ3L's tests/memory/lsan.supp).
+leak:libGLX_mesa.so
+leak:libgallium
+leak:libLLVM
+leak:libvulkan_lvp.so
+leak:libvulkan.so
+leak:libX11.so
+leak:libxcb
+leak:libSDL2
+leak:libdbus-1.so
+leak:libasound.so
+leak:libfontconfig.so
+leak:libEGL
+leak:libGLdispatch.so
+leak:libdrm

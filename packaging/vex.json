@@ -1,0 +1,198 @@
+{
+ "comment": "Every CVE scripts/vuln-check.py finds for a component of components.json, with its analysis (CycloneDX VEX states and justifications). From NOTQ3L's packaging/vex.json at 82d988c, each detail checked against gpl-defrag's engine and game code.",
+ "vulnerabilities": [
+  {
+   "id": "CVE-2000-0303",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "protected_by_mitigating_control",
+   "detail": "Every path the engine opens or writes from a name it was sent passes FS_CheckDirTraversal (engine/code/qcommon/files.c), which refuses '..' and absolute names."
+  },
+  {
+   "id": "CVE-2001-1289",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "code_not_present",
+   "detail": "Connectionless packets are read with msg.c's bounded readers (MSG_ReadStringLine stops at MAX_STRING_CHARS) and tokenised by Cmd_TokenizeString within MAX_STRING_TOKENS. The msg fuzz target feeds connectionless packets through these readers under AddressSanitizer and UBSan."
+  },
+  {
+   "id": "CVE-2005-0430",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "code_not_present",
+   "detail": "Info strings are built with Info_SetValueForKey_s (engine/code/qcommon/q_shared.c), which refuses a key and value that would not fit and prints a warning instead of writing past the buffer; values are read with the bounded Info_ValueForKey."
+  },
+  {
+   "id": "CVE-2005-0983",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "code_not_present",
+   "detail": "SV_SendServerCommand (engine/code/server/sv_main.c) sends a reliable command longer than 1022 characters only to a client that announced it can decode it (client->longstr); the string readers stop at their buffer's end rather than continuing into the packet."
+  },
+  {
+   "id": "CVE-2006-2082",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "protected_by_mitigating_control",
+   "detail": "A download request is served only for a referenced pak or a file whose name passes FS_CheckDirTraversal and FS_AllowedExtension, and never for a pak of the player's own game data (FS_ExternalPak)."
+  },
+  {
+   "id": "CVE-2006-2236",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "code_not_present",
+   "detail": "remapShader's arguments reach the renderers' RE_RemapShader, which copies the name with COM_StripExtension into a MAX_QPATH buffer (Q_strncpyz); RE_RegisterShaderLightMap refuses names of MAX_QPATH or more. The cgame also copies each argument with Q_strncpyz before the call (code/cgame/cg_servercmds.c)."
+  },
+  {
+   "id": "CVE-2006-2875",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "code_not_present",
+   "detail": "CL_ParseDownload (engine/code/client/cl_parse.c) refuses a block whose size is negative or larger than its buffer before reading it."
+  },
+  {
+   "id": "CVE-2006-3324",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "code_not_present",
+   "detail": "FS_ComparePaks builds the needed-paks list with Q_strcat bounded by the buffer length and drops any name that fails FS_CheckDirTraversal; downloads are written only below the home folder's game folder."
+  },
+  {
+   "id": "CVE-2006-3325",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "code_not_present",
+   "detail": "CL_SystemInfoChanged (engine/code/client/cl_parse.c) sets a cvar from the server's systeminfo only when it is flagged CVAR_SYSTEMINFO, CVAR_SERVER_CREATED or CVAR_USER_CREATED; every other value is discarded."
+  },
+  {
+   "id": "CVE-2006-3400",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "code_not_present",
+   "detail": "The flaw is in Soldier of Fortune 2's CG_ServerCommand, which is not part of this product. The game's own cgames read server command arguments through CG_Argv into fixed buffers filled by the bounded Cmd_ArgvBuffer."
+  },
+  {
+   "id": "CVE-2006-3401",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "code_not_present",
+   "detail": "CS_ITEMS is copied with Q_strncpyz into a buffer of its own size in the cgame (code/cgame/cg_main.c, CG_RegisterItems and CG_RegisterGraphics)."
+  },
+  {
+   "id": "CVE-2010-5077",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "protected_by_mitigating_control",
+   "detail": "getstatus, getinfo and rcon replies are rate limited per address and in total by leaky buckets (SVC_RateLimitAddress and outboundRateLimit, engine/code/server/sv_main.c), so a spoofed request cannot be amplified."
+  },
+  {
+   "id": "CVE-2011-1412",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "code_not_present",
+   "detail": "The engine runs no shell command built from game data: there is no system() call. Opening a Steam Workshop page passes a decimal item number to xdg-open through execlp (engine/code/unix/unix_shared.c) or ShellExecuteA (engine/code/win32/win_shared.c). The video pipe runs only from the player's own video-pipe command; servers cannot set its cvar (CL_SystemInfoChanged) and the cgames do not run server text as console commands."
+  },
+  {
+   "id": "CVE-2011-2764",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "protected_by_mitigating_control",
+   "detail": "Native modules and renderers load only from the install folder (Sys_DefaultBasePath), never from the home folder, a pak or a download, and the renderer name is limited to letters and digits (CL_LoadRenderer). FS_AllowedExtension refuses writing dll, exe, so, dylib and qvm files through the filesystem."
+  },
+  {
+   "id": "CVE-2011-3012",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "protected_by_mitigating_control",
+   "detail": "As for CVE-2011-2764: every write through the filesystem goes through FS_CheckFilenameIsNotAllowed, and no program code is ever loaded from the folder the game writes to."
+  },
+  {
+   "id": "CVE-2012-3345",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "code_not_present",
+   "detail": "The engine writes no pid file and nothing to /tmp."
+  },
+  {
+   "id": "CVE-2017-11721",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "code_not_present",
+   "detail": "Every message buffer is MAX_MSGLEN_BUF, eight bytes longer than the size msg.c is given. MSG_ReadBits returns 0 once the bit position reaches maxbits and MSG_WriteBits marks the message overflowed past it, so no read or write reaches more than seven bytes beyond. The msg fuzz target gives the readers exactly eight bytes after each packet, in a heap buffer of that size, under AddressSanitizer."
+  },
+  {
+   "id": "CVE-2017-6903",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "protected_by_mitigating_control",
+   "detail": "No code is ever loaded from a download or the home folder: native modules come only from the install folder and a .qvm is never loaded. Downloads cannot carry dll, exe, so or dylib files (FS_AllowedExtension)."
+  },
+  {
+   "id": "CVE-2019-1010043",
+   "component": "Quake3e",
+   "state": "not_affected",
+   "justification": "code_not_present",
+   "detail": "Fixed in Quake3e commit 5ed740d, an ancestor of the Quake3e commit this engine is built from (8209fb46). Cmd_ArgsFrom writes into a BIG_INFO_STRING buffer filled from a command of at most that length."
+  },
+  {
+   "id": "CVE-2026-137078",
+   "component": "libvorbis",
+   "state": "resolved_with_pedigree",
+   "response": [
+    "update"
+   ],
+   "detail": "Patched in engine/code/libvorbis/lib/vorbisfile.c from xiph/vorbis pull request 137: ov_time_tell clamps the link index after a failed seek. The game also never calls ov_time_tell: engine/code/client/snd_codec_ogg.c uses ov_open_callbacks, ov_info, ov_pcm_total, ov_read, ov_seekable, ov_streams and ov_clear."
+  },
+  {
+   "id": "CVE-2026-137079",
+   "component": "libvorbis",
+   "state": "resolved_with_pedigree",
+   "response": [
+    "update"
+   ],
+   "detail": "Patched in engine/code/libvorbis/lib/vorbisfile.c from xiph/vorbis pull request 136: _ov_getlap stops on a negative sample count before memcpy. The game also never makes the lapped seeks (ov_*_lap) that reach it."
+  },
+  {
+   "id": "CVE-2022-25514",
+   "component": "stb_truetype",
+   "state": "not_affected",
+   "justification": "protected_by_mitigating_control",
+   "detail": "Before stbtt_InitFont, R_RegisterTTF (engine/code/renderercommon/tr_font.c) checks every read stb_truetype makes for the calls the game uses: the table directory, head, maxp, hhea, hmtx, loca, the cmap subtable it picks and each outline. A font that fails is refused with a warning. tests/fuzz/ttf_cves.py shows a font with its cmap past the end of the file overflowing stb_truetype alone (ttUSHORT) and refused by the game; the ttf fuzz target runs the loader under AddressSanitizer."
+  },
+  {
+   "id": "CVE-2022-25515",
+   "component": "stb_truetype",
+   "state": "not_affected",
+   "justification": "protected_by_mitigating_control",
+   "detail": "As for CVE-2022-25514; tests/fuzz/ttf_cves.py includes a font that ends inside a cmap encoding record (ttULONG in stb_truetype alone), refused by the game."
+  },
+  {
+   "id": "CVE-2022-25516",
+   "component": "stb_truetype",
+   "state": "not_affected",
+   "justification": "protected_by_mitigating_control",
+   "detail": "As for CVE-2022-25514; the table directory must fit in the file before stb_truetype searches it. tests/fuzz/ttf_cves.py includes a font whose directory runs past the file (stbtt__find_table in stb_truetype alone), refused by the game."
+  },
+  {
+   "id": "CVE-2026-5314",
+   "component": "stb_truetype",
+   "state": "not_affected",
+   "justification": "protected_by_mitigating_control",
+   "detail": "As for CVE-2022-25514; every table stbtt_InitFont reads must lie inside the file and be long enough. tests/fuzz/ttf_cves.py includes a font whose head table runs past the file (read in stbtt_InitFont_internal), refused by the game."
+  },
+  {
+   "id": "CVE-2026-5315",
+   "component": "stb_truetype",
+   "state": "not_affected",
+   "justification": "code_not_reachable",
+   "detail": "stbtt__buf_get8 reads CFF data. R_RegisterTTF refuses any font without TrueType outlines (glyf and loca) before stbtt_InitFont, so the CFF readers never run. tests/fuzz/ttf_cves.py includes a cut CFF font that overflows stb_truetype alone and is refused by the game."
+  },
+  {
+   "id": "CVE-2026-18497",
+   "component": "stb_truetype",
+   "state": "not_affected",
+   "justification": "protected_by_mitigating_control",
+   "detail": "TTF_CheckSimple (engine/code/renderercommon/tr_font.c) walks each outline the way stbtt__GetGlyphShapeTT does: end points must rise, flags and coordinates must lie inside the glyph, and a contour of a single point off the curve is refused; composites are bounded in depth, size and coordinates. tests/fuzz/ttf_cves.py includes both cases, which overflow stb_truetype alone and are refused by the game."
+  }
+ ]
+}
