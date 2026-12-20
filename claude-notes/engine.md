@@ -17,6 +17,9 @@ and `engine/IMPORT-NOTQ3L.md` (where NOTQ3L's engine came from: Quake3e `8209fb4
   link error, not a module that fails to load).
 - `engine/Makefile`, *GPL-DEFRAG: gpl-defrag's own files*: `../assets` packed by `scripts/pack-pk3.py` into
   `gpl-defrag/zz-gpl-defrag.pk3`.
+- `engine/code/qcommon/vm.c`, `VM_Create`: a native module from the install folder or an error. The QVM loader, the
+  interpreter, the compilers (`vm_x86.c` and the others), the opcode tables and `vm_rtChecks` are deleted (Kr3m,
+  2026-12-20); don't reintroduce them.
 - Engine changes after the import are marked `GPL-DEFRAG` in the code.
 
 ## Build and run
@@ -48,8 +51,8 @@ and `engine/IMPORT-NOTQ3L.md` (where NOTQ3L's engine came from: Quake3e `8209fb4
   `gpl-defrag` but still compiled. `code/plugin/` (minqlx) is unbuilt.
 - `stb_truetype.h`'s unused-function warnings come with NOTQ3L's `tr_font.c` (merged 2026-12-18); they are
   upstream's, not new warnings of gpl-defrag's code.
-- NOTQ3L's test, packaging and minqlx targets are not imported; the Windows cross-build
-  (`PLATFORM=mingw64`) is untried here.
+- NOTQ3L's test, packaging and minqlx targets are not imported. The Windows cross-build is
+  `make -C engine PLATFORM=mingw64 USE_SDL=0` (builds, 2026-12-20; not run on Windows here).
 - `build/linux/Makefile` (the old native build) lacks `bg_phy.o` and links without `--no-undefined`, so its modules
   would not load, and `build/win32-msvc` is as old: use `make -C engine`. The game code still has dead `Q3_VM` branches.
 - No `default.cfg` of gpl-defrag's own yet: the one in the player's `pak0.pk3` is used.

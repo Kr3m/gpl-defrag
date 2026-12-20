@@ -87,3 +87,7 @@ and the commit log; the area notes have the detail. `tools/docs/md2pdf.py change
   too slowly. Decided with you and recorded for the parity suite: each 8 ms step will use the input from the end of the
   step, as DeFRaG does at 125 (the only reference), every movement mechanic and movement cvar gets a scenario, and
   DeFRaG configs load and copy over unchanged.
+- **What DeFRaG doesn't need, cut (2026-12-20):** at your word, gpl-defrag drops what DeFRaG has no use for, keeping
+  the menus and look, NOTQ3L's engine and renderer code, the plugin host and stats (race times to a website),
+  QuakePub compatibility, Quake Live/Workshop mounting and the capsule hitboxes. Gone so far: the QVM loader,
+  interpreter and compilers (about 14,000 lines that the native-only rule had already switched off).

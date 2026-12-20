@@ -303,40 +303,12 @@ else
 VERSION=0.1
 endif
 
-# common qvm definition
-ifeq ($(ARCH),x86_64)
-  HAVE_VM_COMPILED = true
-else
-ifeq ($(ARCH),x86)
-  HAVE_VM_COMPILED = true
-else
-  HAVE_VM_COMPILED = false
-endif
-endif
-
-ifeq ($(ARCH),arm)
-  HAVE_VM_COMPILED = true
-endif
-ifeq ($(ARCH),aarch64)
-  HAVE_VM_COMPILED = true
-endif
-ifeq ($(ARCH),ppc64le)
-  HAVE_VM_COMPILED = true
-endif
-ifeq ($(ARCH),ppc64)
-  HAVE_VM_COMPILED = true
-endif
-
-# NOTQ3L: no QVM compiler either (NOTQ3L_NATIVE_ONLY)
-HAVE_VM_COMPILED = false
 
 # NOTQ3L: gcc 15+ defaults to C23, where "()" means no arguments and the imported code breaks
 BASE_CFLAGS = -std=gnu17
 
 # NOTQ3L: stand-alone game; cl_guid comes from a random key in the home folder
 BASE_CFLAGS += -DSTANDALONE -DUSE_Q3KEY
-# NOTQ3L: native game modules only; no QVM interpreter or compiler is built
-BASE_CFLAGS += -DNOTQ3L_NATIVE_ONLY
 # NOTQ3L: extra warnings for a check build, e.g. WARN="-Wextra -Wformat=2"
 BASE_CFLAGS += $(WARN)
 
@@ -353,9 +325,6 @@ ifeq ($(USE_SYSTEM_JPEG),1)
   BASE_CFLAGS += -DUSE_SYSTEM_JPEG
 endif
 
-ifneq ($(HAVE_VM_COMPILED),true)
-  BASE_CFLAGS += -DNO_VM_COMPILED
-endif
 
 ifneq ($(USE_RENDERER_DLOPEN),0)
   BASE_CFLAGS += -DUSE_RENDERER_DLOPEN
@@ -1562,26 +1531,6 @@ endif
 Q3OBJ += \
   $(B)/client/qvm/vm.o
 
-ifeq ($(HAVE_VM_COMPILED),true)
-  ifeq ($(ARCH),x86)
-    Q3OBJ += $(B)/client/qvm/vm_x86.o
-  endif
-  ifeq ($(ARCH),x86_64)
-    Q3OBJ += $(B)/client/qvm/vm_x86.o
-  endif
-  ifeq ($(ARCH),arm)
-    Q3OBJ += $(B)/client/qvm/vm_armv7l.o
-  endif
-  ifeq ($(ARCH),aarch64)
-    Q3OBJ += $(B)/client/qvm/vm_aarch64.o
-  endif
-  ifeq ($(ARCH),ppc64le)
-    Q3OBJ += $(B)/client/qvm/vm_powerpc.o
-  endif
-  ifeq ($(ARCH),ppc64)
-    Q3OBJ += $(B)/client/qvm/vm_powerpc.o
-  endif
-endif
 
 ifeq ($(USE_NEON),1)
   Q3OBJ += $(B)/client/cl_neon.o  # neon-based download backend
@@ -1772,26 +1721,6 @@ endif
   Q3DOBJ += \
   $(B)/ded/qvm/vm.o
 
-ifeq ($(HAVE_VM_COMPILED),true)
-  ifeq ($(ARCH),x86)
-    Q3DOBJ += $(B)/ded/qvm/vm_x86.o
-  endif
-  ifeq ($(ARCH),x86_64)
-    Q3DOBJ += $(B)/ded/qvm/vm_x86.o
-  endif
-  ifeq ($(ARCH),arm)
-    Q3DOBJ += $(B)/ded/qvm/vm_armv7l.o
-  endif
-  ifeq ($(ARCH),aarch64)
-    Q3DOBJ += $(B)/ded/qvm/vm_aarch64.o
-  endif
-  ifeq ($(ARCH),ppc64le)
-    Q3DOBJ += $(B)/ded/qvm/vm_powerpc.o
-  endif
-  ifeq ($(ARCH),ppc64)
-    Q3DOBJ += $(B)/ded/qvm/vm_powerpc.o
-  endif
-endif
 
 
 $(B)/$(TARGET_SERVER): $(Q3DOBJ)
