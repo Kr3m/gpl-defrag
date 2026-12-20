@@ -48,6 +48,12 @@ with one line each, not errors.
 - Engine defaults that differ (`protocol`, `rate`, `sv_pure`, `r_lodbias`, `r_subdivisions`, `cl_allowDownload`,
   `bot_enable`) come from NOTQ3L and are reviewed with the menus.
 
+## Cut features keep their cvars
+
+When code DeFRaG has no use for is removed, the cvars DeFRaG's cvarlist has for it stay registered with DeFRaG's
+name, default and flags (doing nothing), so `tests/cvars/check.sh` and DeFRaG configs still line up. The bots are the
+case in point: DeFRaG lists 30 `bot_*` cvars (`bot_enable` defaults to 0), and they stay if the bots go.
+
 ## What each cvar means
 
 DeFRaG's `docs/` (`readme-[HUD]`, `readme-[MenuSystem]`, `readme-[Meters]`, `readme-[DF-Configs]` and the rest) and its
