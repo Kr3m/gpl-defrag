@@ -95,8 +95,8 @@ cvar_t	*com_version;
 static cvar_t *com_buildScript;	// for automated data building scripts
 
 #ifndef DEDICATED
-static cvar_t	*com_introPlayed;
-cvar_t	*com_skipIdLogo;
+static cvar_t	*com_skipIntro;
+#define GD_INTRO_VIDEO	"gpl-defrag_intro.webm"	// the engine's intro, under video/
 
 cvar_t	*cl_paused;
 cvar_t	*cl_packetdelay;
@@ -4123,10 +4123,8 @@ void Com_Init( char *commandLine ) {
 	Cvar_Get( "com_errorMessage", "", CVAR_ROM | CVAR_NORESTART );
 
 #ifndef DEDICATED
-	com_introPlayed = Cvar_Get( "com_introplayed", "0", CVAR_ARCHIVE );
-	Cvar_SetDescription( com_introPlayed, "Skips the introduction cinematic." );
-	com_skipIdLogo  = Cvar_Get( "com_skipIdLogo", "0", CVAR_ARCHIVE );
-	Cvar_SetDescription( com_skipIdLogo, "Skip playing Id Software logo cinematic at startup." );
+	com_skipIntro = Cvar_Get( "com_skipIntro", "0", CVAR_ARCHIVE );
+	Cvar_SetDescription( com_skipIntro, "Skip gpl-defrag's intro video at startup." );
 #endif
 
 	if ( com_dedicated->integer ) {
@@ -4213,12 +4211,10 @@ void Com_Init( char *commandLine ) {
 		// if the user didn't give any commands, run default action
 		if ( !com_dedicated->integer ) {
 #ifndef DEDICATED
-			if ( !com_skipIdLogo || !com_skipIdLogo->integer )
-				Cbuf_AddText( "cinematic idlogo.RoQ\n" );
-			if( !com_introPlayed->integer ) {
-				Cvar_Set( com_introPlayed->name, "1" );
-				Cvar_Set( "nextmap", "cinematic intro.RoQ" );
-			}
+			// gpl-defrag's intro in place of id's logo and intro: video/gpl-defrag_intro.webm, played when it is
+			// there (Kr3m, 2026-12-20); id's RoQs only play when a map or a menu asks for them
+			if ( !com_skipIntro->integer && FS_FOpenFileRead( "video/" GD_INTRO_VIDEO, NULL, qfalse ) > 0 )
+				Cbuf_AddText( "cinematic " GD_INTRO_VIDEO "\n" );
 #endif
 		}
 	}

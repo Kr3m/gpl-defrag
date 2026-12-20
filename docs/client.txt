@@ -3,6 +3,18 @@
 ****************************************************
 
 ========================
+com_skipIntro <0|1>
+
+    gpl-defrag's intro video, video/gpl-defrag_intro.webm, plays at startup when it is installed
+    and no + command was given on the command line (id's logo and intro RoQs no longer play)
+
+    0 - play it
+    1 - skip it
+
+    any video asked for by name plays name.webm when it exists, else name.roq
+
+
+========================
 cg_followKiller <0|1>
 
 
