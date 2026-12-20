@@ -790,6 +790,10 @@ const char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 	}
 
 	ent->r.svFlags &= ~SVF_BOT;
+
+	if ( isBot ) {
+		return "gpl-defrag has no bots";
+	}
 	ent->inuse = qfalse;
 
 	trap_GetUserinfo( clientNum, userinfo, sizeof( userinfo ) );
@@ -843,13 +847,6 @@ const char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 
 	G_ReadClientSessionData( client );
 
-	if( isBot ) {
-		if( !G_BotConnect( clientNum, !firstTime ) ) {
-			return "BotConnectfailed";
-		}
-		ent->r.svFlags |= SVF_BOT;
-		client->sess.spectatorClient = clientNum;
-	}
 	ent->inuse = qtrue;
 
 	// get and distribute relevant paramters
@@ -1199,10 +1196,6 @@ void ClientDisconnect( int clientNum ) {
 	gentity_t	*tent;
 	int			i;
 
-	// cleanup if we are kicking a bot that
-	// hasn't spawned yet
-	G_RemoveQueuedBotBegin( clientNum );
-
 	ent = g_entities + clientNum;
 	if (!ent->client || ent->client->pers.connected == CON_DISCONNECTED) {
 		return;
@@ -1260,8 +1253,4 @@ void ClientDisconnect( int clientNum ) {
 	G_ClearClientSessionData( ent->client );
 
 	CalculateRanks();
-
-	if ( ent->r.svFlags & SVF_BOT ) {
-		BotAIShutdownClient( clientNum, qfalse );
-	}
 }

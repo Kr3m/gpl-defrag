@@ -23,6 +23,14 @@ and `engine/IMPORT-NOTQ3L.md` (where NOTQ3L's engine came from: Quake3e `8209fb4
 - Cut as DeFRaG has no use for them (Kr3m, 2026-12-20); don't reintroduce: the `NNBOT` harness and its ONNX headers;
   unlagged (`g_unlagged.c`, `g_unlagged`, `g_predictPVS`): the server runs missiles in the entity loop and starts the
   grapple at `level.time - MISSILE_PRESTEP_TIME`, as Quake 3 does, and sets `EF_CONNECTION` after 1 s without a command.
+- No bots (Kr3m, 2026-12-20): `engine/code/botlib` and the game's `ai_*`/`g_bot.c` are deleted. The botlib syscalls
+  (`BOTLIB_*`) are bad traps; `G_BOT_ALLOCATE_CLIENT` returns -1 and `ClientConnect` refuses a bot; the cgame/UI script
+  precompiler (`trap_PC_*`) returns 0. `server/sv_bot.c` only registers DeFRaG's 30 `bot_*` cvars with its defaults and
+  flags (`claude-notes/defrag-cvars.md`, *Cut features keep their cvars*).
+- The intro (Kr3m, 2026-12-20): `qcommon/common.c`, `Com_Init`, plays `video/gpl-defrag_intro.webm` at startup when the
+  file is there and `com_skipIntro` is 0; id's `idlogo.RoQ` and `intro.RoQ` never play by themselves. `cl_cin.c` plays
+  `name.webm` before `name.roq` for any name, so a map's RoQ plays only when no WebM of the same name exists. Kr3m
+  supplies the video (1080p).
 - Engine changes after the import are marked `GPL-DEFRAG` in the code.
 
 ## Build and run

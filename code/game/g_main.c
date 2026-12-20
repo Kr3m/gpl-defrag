@@ -107,8 +107,8 @@ DLLEXPORT intptr_t vmMain( int command, int arg0, int arg1, int arg2 ) {
 		return 0;
 	case GAME_CONSOLE_COMMAND:
 		return ConsoleCommand();
-	case BOTAI_START_FRAME:
-		return BotAIStartFrame( arg0 );
+	case BOTAI_START_FRAME:	// gpl-defrag has no bots
+		return 0;
 	}
 
 	return -1;
@@ -510,12 +510,6 @@ static void G_InitGame( int levelTime, int randomSeed, int restart ) {
 		G_ModelIndex( SP_PODIUM_MODEL );
 	}
 
-	if ( trap_Cvar_VariableIntegerValue( "bot_enable" ) ) {
-		BotAISetup( restart );
-		BotAILoadMap( restart );
-		G_InitBots( restart );
-	}
-
 	G_RemapTeamShaders();
 
 	// don't forget to reset times
@@ -550,10 +544,6 @@ static void G_ShutdownGame( int restart )
 
 	// write all the client session data so we can get it back
 	G_WriteSessionData();
-
-	if ( trap_Cvar_VariableIntegerValue( "bot_enable" ) ) {
-		BotAIShutdown( restart );
-	}
 }
 
 
@@ -1068,9 +1058,6 @@ or moved to a new level based on the "nextmap" cvar
 void ExitLevel( void ) {
 	int		i;
 	gclient_t *cl;
-
-	//bot interbreeding
-	BotInterbreedEndMatch();
 
 	// if we are running a tournement map, kick the loser to spectator status,
 	// which will automatically grab the next spectator and restart

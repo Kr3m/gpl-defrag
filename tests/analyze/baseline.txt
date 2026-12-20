@@ -34,11 +34,6 @@
 1 code/beui/qcommon/q_shared.c: Dereference of null pointer (loaded from variable 'out') [core.NullDereference]
 1 code/beui/qcommon/q_shared.c: Null pointer passed to 1st parameter expecting 'nonnull' [core.NonNullParamChecker]
 1 code/beui/qcommon/q_shared.c: Null pointer passed to 2nd parameter expecting 'nonnull' [core.NonNullParamChecker]
-# clang --analyze findings that stay, as tests/analyze/run.py counts them: "<count> <file>: <message> [<checker>]".
-# Each core.* and unix.* finding of the engine was traced by hand; the comment above it says why it cannot happen.
-# The rest are dead stores, findings in the bundled libraries (each decoder has a fuzz target) and in the game code
-# that came from id's, OSP2-BE's and NOTQ3L's (run under the sanitizers). A finding of new code is fixed,
-# never added here.
 1 code/cgame/cg_draw.c: Value stored to 'len' is never read [deadcode.DeadStores]
 3 code/cgame/cg_draw.c: Value stored to 'y' is never read [deadcode.DeadStores]
 1 code/cgame/cg_drawtools.c: Value stored to 'fm' is never read [deadcode.DeadStores]
@@ -64,10 +59,6 @@
 1 code/cgame/cg_weapons.c: Value stored to 'mark' is never read [deadcode.DeadStores]
 1 code/cgame/cg_weapons.c: Value stored to 'radius' is never read [deadcode.DeadStores]
 1 code/cgame/cg_weapons.c: Value stored to 'sfx' is never read [deadcode.DeadStores]
-1 code/game/ai_main.c: Value stored to 'ent' is never read [deadcode.DeadStores]
-8 code/game/ai_team.c: 1st function call argument is an uninitialized value [core.CallAndMessage]
-1 code/game/ai_team.c: The left operand of '==' is a garbage value [core.UndefinedBinaryOperatorResult]
-2 code/game/ai_team.c: The left operand of '==' is a garbage value due to array index out of bounds [core.UndefinedBinaryOperatorResult]
 3 code/game/bg_phy.c: Value stored to 'realAccel' is never read [deadcode.DeadStores]
 1 code/game/bg_phy.c: Value stored to 'wishspeed' is never read [deadcode.DeadStores]
 1 code/game/g_client.c: Value stored to 'checkTelefrag' is never read [deadcode.DeadStores]
@@ -83,16 +74,6 @@
 1 code/game/q_shared.c: Null pointer passed to 1st parameter expecting 'nonnull' [core.NonNullParamChecker]
 # As above.
 1 code/game/q_shared.c: Null pointer passed to 2nd parameter expecting 'nonnull' [core.NonNullParamChecker]
-# clang --analyze findings that stay, as tests/analyze/run.py counts them: "<count> <file>: <message> [<checker>]".
-# Each core.* and unix.* finding of the engine was traced by hand; the comment above it says why it cannot happen.
-# The rest are dead stores, findings in the bundled libraries (each decoder has a fuzz target) and in the game code
-# that came from id's and NOT3W's (run by the memory sweep under the sanitizers). A finding of new code is fixed,
-# never added here.
-# VectorDistance and VectorMiddle on points of AAS_ClosestEdgePoints: float geometry with no memory access, and it runs
-# only for an .aas file without reachabilities (every map's own file has them). be_aas_route.c's overread was real: fixed.
-1 engine/code/botlib/be_aas_reach.c: The left operand of '+' is a garbage value [core.UndefinedBinaryOperatorResult]
-# As above.
-1 engine/code/botlib/be_aas_reach.c: The right operand of '-' is a garbage value [core.UndefinedBinaryOperatorResult]
 # CL_ParsePacketEntities: without an old frame oldnum is 99999, and every entity number the message carries is below
 # MAX_GENTITIES (MSG_ReadBits of GENTITYNUM_BITS), so the loops that read oldframe never run.
 1 engine/code/client/cl_parse.c: Access to field 'numEntities' results in a dereference of a null pointer (loaded from variable 'oldframe') [core.NullDereference]

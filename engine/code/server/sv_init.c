@@ -585,7 +585,6 @@ void SV_SpawnServer( const char *mapname, qboolean killBots ) {
 		Cbuf_Wait();
 		sv.time += 100;
 		VM_Call( gvm, 1, GAME_RUN_FRAME, sv.time );
-		SV_BotFrame( sv.time );
 	}
 
 	// create a baseline for more efficient communications
@@ -631,7 +630,6 @@ void SV_SpawnServer( const char *mapname, qboolean killBots ) {
 	Cbuf_Wait();
 	sv.time += 100;
 	VM_Call( gvm, 1, GAME_RUN_FRAME, sv.time );
-	SV_BotFrame( sv.time );
 	svs.time += 100;
 
 	// NOTQ3L: no cgame or ui qvm to touch; modules are native and never downloaded
@@ -861,11 +859,8 @@ void SV_Init( void )
 	sv_filter = Cvar_Get( "sv_filter", "filter.txt", CVAR_ARCHIVE );
 	Cvar_SetDescription( sv_filter, "Cvar that point on filter file, if it is "" then filtering will be disabled." );
 
-	// initialize bot cvars so they are listed and can be set before loading the botlib
+	// DeFRaG's bot cvars, registered though gpl-defrag has no bots
 	SV_BotInitCvars();
-
-	// init the botlib here because we need the pre-compiler in the UI
-	SV_BotInitBotLib();
 
 #ifdef USE_BANS
 	// Load saved bans
