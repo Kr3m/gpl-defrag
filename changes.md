@@ -90,4 +90,4 @@ and the commit log; the area notes have the detail. `tools/docs/md2pdf.py change
 - **What DeFRaG doesn't need, cut (2026-12-20):** at your word, gpl-defrag drops what DeFRaG has no use for, keeping
   the menus and look, NOTQ3L's engine and renderer code, the plugin host and stats (race times to a website),
   QuakePub compatibility, Quake Live/Workshop mounting and the capsule hitboxes. Gone so far: the QVM loader,
-  interpreter and compilers (about 14,000 lines that the native-only rule had already switched off), and the neural bot harness with its ONNX headers.
+  interpreter and compilers (about 14,000 lines that the native-only rule had already switched off), the neural bot harness with its ONNX headers, and unlagged (the server again runs missiles and the grapple as Quake 3 and DeFRaG do; `g_unlagged` and `g_predictPVS` are gone), and the old build folders and Visual Studio projects (`make -C engine` is the one build).

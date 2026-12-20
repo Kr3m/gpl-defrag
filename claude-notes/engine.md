@@ -20,6 +20,9 @@ and `engine/IMPORT-NOTQ3L.md` (where NOTQ3L's engine came from: Quake3e `8209fb4
 - `engine/code/qcommon/vm.c`, `VM_Create`: a native module from the install folder or an error. The QVM loader, the
   interpreter, the compilers (`vm_x86.c` and the others), the opcode tables and `vm_rtChecks` are deleted (Kr3m,
   2026-12-20); don't reintroduce them.
+- Cut as DeFRaG has no use for them (Kr3m, 2026-12-20); don't reintroduce: the `NNBOT` harness and its ONNX headers;
+  unlagged (`g_unlagged.c`, `g_unlagged`, `g_predictPVS`): the server runs missiles in the entity loop and starts the
+  grapple at `level.time - MISSILE_PRESTEP_TIME`, as Quake 3 does, and sets `EF_CONNECTION` after 1 s without a command.
 - Engine changes after the import are marked `GPL-DEFRAG` in the code.
 
 ## Build and run
@@ -53,8 +56,8 @@ and `engine/IMPORT-NOTQ3L.md` (where NOTQ3L's engine came from: Quake3e `8209fb4
   upstream's, not new warnings of gpl-defrag's code.
 - NOTQ3L's test, packaging and minqlx targets are not imported. The Windows cross-build is
   `make -C engine PLATFORM=mingw64 USE_SDL=0` (builds, 2026-12-20; not run on Windows here).
-- `build/linux/Makefile` (the old native build) lacks `bg_phy.o` and links without `--no-undefined`, so its modules
-  would not load, and `build/win32-msvc` is as old: use `make -C engine`. The game code still has dead `Q3_VM` branches.
+- `make -C engine` is the only build: the old `build/linux` and `build/win32-msvc` projects and the MSVC projects in
+  `engine/code/win32` are deleted (2026-12-20). The game code still has dead `Q3_VM` branches.
 - No `default.cfg` of gpl-defrag's own yet: the one in the player's `pak0.pk3` is used.
 - `build/linux-qvm` keeps only git-ignored leftovers (a link to Kr3m's workspace, old QVMs and `pak000.pk3`); they
   are Kr3m's to keep or remove.
