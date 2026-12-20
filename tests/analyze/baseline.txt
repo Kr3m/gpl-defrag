@@ -75,7 +75,6 @@
 1 code/game/g_items.c: Division by zero [core.DivideZero]
 1 code/game/g_main.c: Dereference of null pointer [core.NullDereference]
 1 code/game/g_main.c: Value stored to 'len' is never read [deadcode.DeadStores]
-1 code/game/g_missile.c: Access to field 'hook' results in a dereference of a null pointer (loaded from field 'client') [core.NullDereference]
 1 code/game/g_svcmds.c: Assigned value is uninitialized [core.uninitialized.Assign]
 1 code/game/g_svcmds.c: The left operand of '!=' is a garbage value [core.UndefinedBinaryOperatorResult]
 2 code/game/g_team.c: Value stored to 'team' is never read [deadcode.DeadStores]

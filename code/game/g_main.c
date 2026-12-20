@@ -68,7 +68,6 @@ qboolean (*trap_GetValue)( char *value, int valueSize, const char *key );
 int dll_com_trapGetValue;
 #endif
 
-int	svf_self_portal2;
 
 /*
 ================
@@ -395,11 +394,6 @@ static void G_InitGame( int levelTime, int randomSeed, int restart ) {
 #else
 		dll_com_trapGetValue = atoi( value );
 #endif
-		if ( trap_GetValue( value, sizeof( value ), "SVF_SELF_PORTAL2_Q3E" ) ) {
-			svf_self_portal2 = atoi( value );
-		} else {
-			svf_self_portal2 = 0;
-		}
 	}
 
 	srand( randomSeed );
@@ -1950,8 +1944,6 @@ static void G_RunFrame( int levelTime ) {
 	int			i;
 	gentity_t	*ent;
 	gclient_t	*client;
-	static	gentity_t *missiles[ MAX_GENTITIES - MAX_CLIENTS ];
-	int		numMissiles;
 	
 	// if we are waiting for the level to restart, do nothing
 	if ( level.restarted ) {
@@ -1965,8 +1957,6 @@ static void G_RunFrame( int levelTime ) {
 
 	// get any cvar changes
 	G_UpdateCvars();
-
-	numMissiles = 0;
 
 	//
 	// go through all allocated objects
@@ -2009,9 +1999,7 @@ static void G_RunFrame( int levelTime ) {
 		}
 
 		if ( ent->s.eType == ET_MISSILE ) {
-			// queue for unlagged pass
-			missiles[ numMissiles ] = ent;
-			numMissiles++;
+			G_RunMissile( ent );
 			continue;
 		}
 
@@ -2034,16 +2022,6 @@ static void G_RunFrame( int levelTime ) {
 		}
 
 		G_RunThink( ent );
-	}
-
-	if ( numMissiles ) {
-		// unlagged
-		G_TimeShiftAllClients( level.previousTime, NULL );
-		// run missiles
-		for ( i = 0; i < numMissiles; i++ )
-			G_RunMissile( missiles[ i ] );
-		// unlagged
-		G_UnTimeShiftAllClients( NULL );
 	}
 
 	// perform final fixups on the players
@@ -2080,6 +2058,4 @@ static void G_RunFrame( int levelTime ) {
 		trap_Cvar_Set("g_listEntity", "0");
 	}
 
-	// unlagged
-	level.frameStartTime = trap_Milliseconds();
 }

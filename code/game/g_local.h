@@ -262,15 +262,6 @@ typedef struct {
 	qboolean	inGame;
 } clientPersistant_t;
 
-// unlagged
-#define NUM_CLIENT_HISTORY 18
-
-typedef struct {
-	vec3_t		mins, maxs;
-	vec3_t		currentOrigin;
-	int			leveltime;
-} clientHistory_t;
-
 // this structure is cleared on each ClientSpawn(),
 // except for 'client->pers' and 'client->sess'
 struct gclient_s {
@@ -339,14 +330,6 @@ struct gclient_s {
 #endif
 
 	char		*areabits;
-
-	// unlagged
-	clientHistory_t	history[ NUM_CLIENT_HISTORY ];
-	clientHistory_t	saved;
-
-	int			historyHead;
-	int			frameOffset;
-	int			lastUpdateFrame;
 
 	// hitsounds
 	struct {
@@ -462,9 +445,6 @@ typedef struct {
 
 	// map rotation
 	qboolean	denyMapRestart;
-
-	// unlagged
-	int			frameStartTime;
 
 } level_locals_t;
 
@@ -719,18 +699,6 @@ void G_ClearClientSessionData( gclient_t *client );
 void UpdateTournamentInfo( void );
 void SpawnModelsOnVictoryPads( void );
 void Svcmd_AbortPodium_f( void );
-
-//
-// g_unlagged.c
-//
-void G_ResetHistory( gentity_t *ent );
-void G_StoreHistory( gentity_t *ent );
-void G_TimeShiftAllClients( int time, gentity_t *skip );
-void G_UnTimeShiftAllClients( gentity_t *skip );
-void G_DoTimeShiftFor( gentity_t *ent );
-void G_UndoTimeShiftFor( gentity_t *ent );
-void G_UnTimeShiftClient( gentity_t *client );
-void G_PredictPlayerMove( gentity_t *ent, float frametime );
 
 //
 // g_bot.c
@@ -999,5 +967,4 @@ qboolean trap_GetValue( char *value, int valueSize, const char *key );
 extern int dll_com_trapGetValue;
 #endif
 
-extern	int svf_self_portal2;
 

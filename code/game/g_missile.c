@@ -544,8 +544,6 @@ gentity_t *fire_plasma (gentity_t *self, vec3_t start, vec3_t dir) {
 
 	// missile owner
 	bolt->s.clientNum = self->s.clientNum;
-	// unlagged
-	bolt->s.otherEntityNum = self->s.number;
 
 	bolt->s.pos.trType = TR_LINEAR;
 	bolt->s.pos.trTime = level.time - MISSILE_PRESTEP_TIME;		// move a bit on the very first frame
@@ -595,8 +593,6 @@ gentity_t *fire_grenade (gentity_t *self, vec3_t start, vec3_t dir) {
 
 	// missile owner
 	bolt->s.clientNum = self->s.clientNum;
-	// unlagged
-	bolt->s.otherEntityNum = self->s.number;
 
 	bolt->s.pos.trType = TR_GRAVITY;
 	bolt->s.pos.trTime = level.time - MISSILE_PRESTEP_TIME;		// move a bit on the very first frame
@@ -644,8 +640,6 @@ gentity_t *fire_bfg (gentity_t *self, vec3_t start, vec3_t dir) {
 
 	// missile owner
 	bolt->s.clientNum = self->s.clientNum;
-	// unlagged
-	bolt->s.otherEntityNum = self->s.number;
 
 	bolt->s.pos.trType = TR_LINEAR;
 	bolt->s.pos.trTime = level.time - MISSILE_PRESTEP_TIME;		// move a bit on the very first frame
@@ -693,8 +687,6 @@ gentity_t *fire_rocket (gentity_t *self, vec3_t start, vec3_t dir) {
 
 	// missile owner
 	bolt->s.clientNum = self->s.clientNum;
-	// unlagged
-	bolt->s.otherEntityNum = self->s.number;
 
 	bolt->s.pos.trType = TR_LINEAR;
 	bolt->s.pos.trTime = level.time - MISSILE_PRESTEP_TIME;		// move a bit on the very first frame
@@ -715,8 +707,6 @@ fire_grapple
 */
 gentity_t *fire_grapple (gentity_t *self, vec3_t start, vec3_t dir) {
 	gentity_t	*hook;
-	// unlagged
-	int			hooktime;
 
 	VectorNormalize (dir);
 
@@ -735,17 +725,10 @@ gentity_t *fire_grapple (gentity_t *self, vec3_t start, vec3_t dir) {
 
 	// missile owner
 	hook->s.clientNum = self->s.clientNum;
-	// unlagged
-	hook->s.otherEntityNum = self->s.number;
-
-	if ( self->client ) {
-		hooktime = self->client->pers.cmd.serverTime + MISSILE_PRESTEP_TIME;
-	} else {
-		hooktime = level.time - MISSILE_PRESTEP_TIME; // // move a bit on the very first frame
-	}
 
 	hook->s.pos.trType = TR_LINEAR;
-	hook->s.pos.trTime = hooktime;
+	hook->s.pos.trTime = level.time - MISSILE_PRESTEP_TIME;		// move a bit on the very first frame
+	hook->s.otherEntityNum = self->s.number; // use to match beam in client
 	VectorCopy( start, hook->s.pos.trBase );
 	SnapVector( hook->s.pos.trBase );			// save net bandwidth
 	VectorScale( dir, 800, hook->s.pos.trDelta );

@@ -17,7 +17,7 @@ DeFRaG at 125 fps moves each 8 ms step with the input read at the end of that st
 `g_active.c`) and prediction (`cg_predict.c`) round a command's time **up** to 8 ms, so above 125 fps the command from
 a step's first millisecond runs it: input up to 7 ms older than DeFRaG's. **To build with the suite:** round **down**
 in both places, so the command at the end of each window runs the step; the 125 Hz lock (engine) is untouched. Folded
-commands carry buttons only (NOTQ3L `4dab3d73`, adapted to gpl-defrag's unlagged), never movement. With it: NOTQ3L
+commands carry buttons only (NOTQ3L `4dab3d73`, without unlagged, which gpl-defrag removed), never movement. With it: NOTQ3L
 `3fc80bdb` (each 8 ms step of a long command starts from the command as sent, no `upmove = 20`), backed by a hitch
 scenario. Checked by the same script at every fps against oDFe.
 

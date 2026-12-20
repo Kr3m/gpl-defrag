@@ -94,7 +94,8 @@ def load_baseline():
         for line in open(BASELINE, encoding="utf-8"):
             line = line.rstrip("\n")
             if line.startswith("#"):
-                pending.append(line)
+                if line + "\n" not in HEADER:  # the header is written again by --update
+                    pending.append(line)
             elif line:
                 n, key = line.split(" ", 1)
                 base[key] = int(n)

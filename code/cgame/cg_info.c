@@ -212,12 +212,6 @@ void CG_DrawInformation( void ) {
 		buf[0] = '\0';
 		ptr = buf;
 
-		// unlagged server
-		s = Info_ValueForKey( info, "g_unlagged" );
-		if ( s[0] == '1' ) {
-			ptr = Q_stradd( ptr, "Unlagged" );
-		}
-
 		// pure server
 		s = Info_ValueForKey( sysInfo, "sv_pure" );
 		if ( s[0] == '1' ) {
