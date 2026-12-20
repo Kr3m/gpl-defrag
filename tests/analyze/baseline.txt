@@ -3,6 +3,42 @@
 # The rest are dead stores, findings in the bundled libraries (each decoder has a fuzz target) and in the game code
 # that came from id's, OSP2-BE's and NOTQ3L's (run under the sanitizers). A finding of new code is fixed,
 # never added here.
+1 code/beui/be_ui/screens/beui_settings.c: Value stored to 'catOpen' is never read [deadcode.DeadStores]
+1 code/beui/be_ui/screens/beui_vote.c: Value stored to 'x' is never read [deadcode.DeadStores]
+# The menus (code/beui) come from NOTQ3L, which keeps the same findings in its own baseline; they run under the
+# sanitizers in the memory sweep, and their file readers have fuzz targets (shud, names).
+1 code/beui/be_ui/shared/be_loadscreen.c: Branch condition evaluates to a garbage value [core.uninitialized.Branch]
+1 code/beui/be_ui/uikit/uik_textedit.c: Value stored to 'len' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_advanced.c: Value stored to 'y' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_atoms.c: Value stored to 'processed' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_colorparse.c: Value stored to 'blue' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_colorparse.c: Value stored to 'green' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_colorparse.c: Value stored to 'red' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_colorpicker.c: Value stored to 'blue' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_colorpicker.c: Value stored to 'field' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_colorpicker.c: Value stored to 'green' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_colorpicker.c: Value stored to 'len' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_colorpicker.c: Value stored to 'maxLen' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_colorpicker.c: Value stored to 'red' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_colorpicker.c: Value stored to 'value' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_connect.c: Although the value stored to 'width' is used in the enclosing expression, the value is never actually read from 'width' [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_ospdrawtools.c: Value stored to 'fm' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_ospdrawtools.c: Value stored to 'size' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_players.c: The right operand of '-' is a garbage value [core.UndefinedBinaryOperatorResult]
+1 code/beui/q3_ui/ui_preferences.c: Value stored to 'y' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_server_status.c: Value stored to 'rowY' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_team.c: Value stored to 'y' is never read [deadcode.DeadStores]
+1 code/beui/q3_ui/ui_video.c: Value stored to 'y' is never read [deadcode.DeadStores]
+# COM_Compress: never called by the menus. The two below: Q_strncpyz calls Com_Error on a NULL dest or src, which
+# never returns (trap_Error); the analyzer does not know that.
+1 code/beui/qcommon/q_shared.c: Dereference of null pointer (loaded from variable 'out') [core.NullDereference]
+1 code/beui/qcommon/q_shared.c: Null pointer passed to 1st parameter expecting 'nonnull' [core.NonNullParamChecker]
+1 code/beui/qcommon/q_shared.c: Null pointer passed to 2nd parameter expecting 'nonnull' [core.NonNullParamChecker]
+# clang --analyze findings that stay, as tests/analyze/run.py counts them: "<count> <file>: <message> [<checker>]".
+# Each core.* and unix.* finding of the engine was traced by hand; the comment above it says why it cannot happen.
+# The rest are dead stores, findings in the bundled libraries (each decoder has a fuzz target) and in the game code
+# that came from id's, OSP2-BE's and NOTQ3L's (run under the sanitizers). A finding of new code is fixed,
+# never added here.
 1 code/cgame/cg_draw.c: Value stored to 'len' is never read [deadcode.DeadStores]
 3 code/cgame/cg_draw.c: Value stored to 'y' is never read [deadcode.DeadStores]
 1 code/cgame/cg_drawtools.c: Value stored to 'fm' is never read [deadcode.DeadStores]
@@ -48,11 +84,6 @@
 1 code/game/q_shared.c: Null pointer passed to 1st parameter expecting 'nonnull' [core.NonNullParamChecker]
 # As above.
 1 code/game/q_shared.c: Null pointer passed to 2nd parameter expecting 'nonnull' [core.NonNullParamChecker]
-1 code/q3_ui/ui_connect.c: Although the value stored to 'width' is used in the enclosing expression, the value is never actually read from 'width' [deadcode.DeadStores]
-1 code/q3_ui/ui_players.c: The right operand of '-' is a garbage value [core.UndefinedBinaryOperatorResult]
-1 code/q3_ui/ui_preferences.c: Value stored to 'y' is never read [deadcode.DeadStores]
-1 code/q3_ui/ui_team.c: Value stored to 'y' is never read [deadcode.DeadStores]
-1 code/q3_ui/ui_video.c: Value stored to 'y' is never read [deadcode.DeadStores]
 # clang --analyze findings that stay, as tests/analyze/run.py counts them: "<count> <file>: <message> [<checker>]".
 # Each core.* and unix.* finding of the engine was traced by hand; the comment above it says why it cannot happen.
 # The rest are dead stores, findings in the bundled libraries (each decoder has a fuzz target) and in the game code

@@ -85,6 +85,10 @@ TARGETS = {
     "vdf": lambda: plain(["tests/fuzz/fuzz_vdf.c", C + "/qcommon/fs_install.c"] + STUBS + QSH, ["-DFS_INSTALL_TEST"]),
     "parse": lambda: plain(["tests/fuzz/fuzz_parse.c"] + STUBS + QSH),
     "shudcfg": lambda: plain(["tests/fuzz/fuzz_shudcfg.c"] + cgame(), ["-DCGAME", "-Wno-error"]),
+    "shud": lambda: plain(["tests/fuzz/fuzz_shud.c", "code/beui/be_ui/screens/beui_shud_doc.c",
+                           "code/beui/be_ui/screens/beui_shud_meta.c"] + STUBS + QSH),
+    "names": lambda: plain(["tests/fuzz/fuzz_names.c", "code/beui/qcommon/q_shared.c", "code/beui/qcommon/q_math.c"],
+                           ["-Icode/beui/qcommon"]),
     "cgaz": lambda: plain(["tests/fuzz/fuzz_cgaz.c"] + cgame(), ["-DCGAME", "-Wno-error"]),
     "bsp": lambda: plain(["tests/fuzz/fuzz_bsp.c", "tests/fuzz/stubs_cm.c"] + CM + STUBS + QSH, ["-DBSPC_NOTQ3L_FUZZ"]),
 }

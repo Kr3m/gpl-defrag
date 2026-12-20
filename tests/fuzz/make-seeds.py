@@ -94,6 +94,13 @@ def main():
             put("shudcfg", n, open(os.path.join(ROOT, "assets", "hud", n), "rb").read())
     put("shudcfg", "seed0.cfg", b'!default { font sansman; fontsize 8 12; }\n# Name { rect 0 0 64 32; color 1 1 1 1; text "x;}"; }\n'
         b'DefragTimer { rect 10 10 20 20; visflags !intermission; }\nvar $x 3\n#comment\n')
+    for n in sorted(os.listdir(os.path.join(ROOT, "assets", "hud"))):
+        if n.endswith(".cfg"):
+            put("shud", n, open(os.path.join(ROOT, "assets", "hud", n), "rb").read() + b"\0" + bytes(range(0, 240, 7)))
+    put("shud", "seed0.cfg", b'!default { font sansman; fontsize 8 12; }\n# Name { rect 0 0 64 32; color 1 1 1 1; text "x;}"; }\nScore_NME { rect 10 10 20 20 }\n')
+    put("names", "seed0", b'\x24^0Black^*bBlink^*nAnd^*fOn^*aOff^8^9')
+    put("names", "seed2", b'\x23^*g14Grad^*r^*s^*o0Edge^*d4Drop^*d^*g1^*o^xY^bZ')
+    put("names", "seed1", b'\x08   ^^00 a    b^\x01^')
     # CGAZ: 8 floats, 6 ints, 3 moves, then the 21 mdd_ cvar values (CGAZ's, then the snap HUD's), one per line
     snap = b"0b00011\n0b000\n0\n1\n176 4\n.9 .5 .7 .7\n.05 .05 .05 .15\n.5 .7 .9 .7\n.5 .7 .9 .15\n.5 .7 .9 .7\n.05 .05 .05 .15\n"
     cvars = b"0b1\n0b110\n1\n180 8\n.25 .25 .25 .5\n0 1 0 .5\n0 .25 .25 .5\n1 1 0 .5\n0\n0\n" + snap

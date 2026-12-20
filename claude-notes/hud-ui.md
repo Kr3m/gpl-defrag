@@ -26,11 +26,25 @@
 - Gotcha for scripted tests: `+set` on the command line runs at startup, before the map; change a cvar mid-run with
   `+<cvar> <value>`. The engine takes at most 32 `+` commands (`MAX_CONSOLE_LINES`); more are dropped silently.
 
+## The HUD's look (decision 2026-12-20, Kr3m)
+
+The HUD is gpl-defrag's own, not DeFRaG's 1:1: a polished, professional race-mod look that scales cleanly at any
+resolution. DeFRaG's HUD cvars still exist and drive it (cvar parity), and menus, look and graphics are the one place
+gpl-defrag may differ from DeFRaG.
+
 ## Menus: the BE UI, tailored for DeFRaG and CGAZ
 
-- Source: OSP2-BE's BE UI (`tmp/OSP2-BE` `8c1b693`, `code/be_ui`), taken from NOTQ3L's adapted copy
-  (`code/gamecode/shared/be_ui`, 61 files: `uikit/`, `screens/`, `shared/`), which already builds natively on this engine
-  as part of the `ui` module over `q3_ui`. Only the UI: no OSP2-BE cgame code comes with it.
+- **Imported (2026-12-20):** `code/beui/`, NOTQ3L's whole q3-mode `ui` module at `4cc7cd34` (its `q3_ui`, OSP2-BE's
+  BE UI in `be_ui`, its `qcommon` and the headers), folders as in NOTQ3L so its includes work (`code/beui/IMPORT.md`).
+  It is built against its own `q_shared.h` and `bg_public.h`, never gpl-defrag's game headers: they are NOTQ3L's types
+  (fonts, configstrings) and 330 errors stand between them. `code/beui/mode.h` sets NOTQ3L's mode switches. The classic
+  `code/q3_ui` is gone; `code/ui/` (Team Arena's `ui_shared.h`) stays, the cgame and game include it. Only the UI: no
+  OSP2-BE cgame code comes with it.
+- Its art in `assets/`: NOTQ3L's fonts (`gfx/2d/*.cfg`, `nq*.png`), button art (`gfx/2d/hudres/rounded/`), the
+  background (`gfx/be_ui/menuback.jpg`, shaders `gfx/be_ui/gd_menuback*` in `scripts/gpl-defrag_ui.shader`). No QPub or
+  NOT3W name or art: a mounted game's `be_ui.shader` cannot replace gpl-defrag's backgrounds.
+- Still NOTQ3L's until tailored: the main menu's player preview (NOTQ3L's `vesper` model, not in gpl-defrag: draws
+  nothing), the title (no `gd_title` yet), the SOLO / PLAYER screens.
 - DeFRaG-specific screens: main menu (Play a map, Demos and ghosts, Settings, Quit); a map browser that reads the
   player's DeFRaG map paks and shows best times; DeFRaG's demo browser (`df_demos_*`); ghosts (`df_ghost*`); settings
   pages for gameplay (`df_promode`, `df_mode`, tricks and fast caps), HUD (`df_hud*`, `df_drawSpeed`,

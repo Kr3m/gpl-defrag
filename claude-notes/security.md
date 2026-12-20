@@ -23,7 +23,7 @@ tests of stored data (none of gpl-defrag's own formats exists yet; each new one 
   `GPLDEFRAG_MAPSPATH` (DeFRaG's maps; it uses `st1`, `coldrun`, `palmslane`, `kool_rif01` when present).
 - Each reader of outside input has a fuzz target: the engine's (pk3, BSP, network messages, PNG, JPEG, Ogg, WebM,
   RoQ, TrueType, VDF, the text parser), the cgame's SuperHUD file loader (`shudcfg`, the whole native cgame
-  linked, `CG_Error` counted as a finding) and CGAZ with hostile cvars and player states (`cgaz`). A new reader brings its target.
+  linked, `CG_Error` counted as a finding) CGAZ with hostile cvars and player states (`cgaz`), the menus' SuperHUD editor document (`shud`) and player names through `Q_CleanName` / `Q_TextCode` (`names`). A new reader brings its target.
 - The analyzer baseline keeps findings that stay, each engine one with the reason it cannot happen; game code
   findings inherited from id's, OSP2-BE's and NOTQ3L's code ride on the sanitizer runs. A finding of new code is fixed,
   never added (`--update` rewrites the baseline and keeps the comments).

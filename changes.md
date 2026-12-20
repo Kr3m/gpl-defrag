@@ -48,6 +48,13 @@ and the commit log; the area notes have the detail. `tools/docs/md2pdf.py change
 - proxymod's snap HUD (`mdd_snap` and its settings) is in too, drawn after the zones as proxymod does.
 - Still to come in this step: DeFRaG's own `df_hud_cgaz`, and a pixel check against proxymod on DeFRaG.
 
+## 04 — Menus
+
+- **NOTQ3L's menus brought in (2026-12-20):** the new menus (OSP2-BE's BE UI as NOTQ3L carries it, with its classic
+  Quake 3 screens) replace the old Quake 3 menus, with NOTQ3L's fonts, button art and background. QPub and NOT3W names
+  are gone; Quake Live's HUD editor is left out. They build for Linux and Windows and pass every audit; two new fuzz
+  targets cover the SuperHUD editor's document and player names. Next: tailoring every screen for DeFRaG and CGAZ.
+
 ## Outside the numbered steps
 
 - **Team:** Claude does the work; Hank coordinates through `taskmanager.md` and `response.md`.

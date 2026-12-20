@@ -27,6 +27,17 @@ hand-over between sessions: a new session reads `CLAUDE.md`, then this.
 - **Next:** the rest of step 3 (`df_hud_cgaz` needs a reference: DeFRaG's readme only describes it), the menus
   (step 4) and the parity suite.
 
+- **Decided 2026-12-20 (Kr3m):** what DeFRaG lacks goes, except the menus, look and graphics, NOTQ3L's engine and
+  renderer code, the plugin host and stats feed (race times to a website), QuakePub website compatibility, Quake
+  Live/Steam/Workshop mounting (QL race maps) and the capsule hitboxes (off; gpl-defrag's game never uses them). Cut:
+  the QVM loader, interpreter and compilers; the neural bot harness; unlagged; old build folders; the classic `q3_ui`.
+  Open: bots, WebM playback (decision cards).
+- **Decided 2026-12-20 (Kr3m):** the HUD is gpl-defrag's own: a polished race-mod look that scales at any resolution,
+  not DeFRaG's 1:1; DeFRaG's cvars still drive it (`hud-ui.md`).
+- **Queued 2026-12-20 (Kr3m):** VQL and PQL movement after the parity suite, as `df_promode 2` and `3` (0 and 1 stay
+  DeFRaG's), the same physics cvars for all four (`physics-parity.md`); a clean-room CGAZ after the menus, drawing 1:1
+  with proxymod's (`cgaz.md`).
+
 ## Steps
 
 | Step | Prompt | State |

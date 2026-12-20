@@ -91,3 +91,12 @@ gpl-defrag's final state is the same at every fps.
   its PID or process group after the run, and `pgrep` confirms none is left.
 - Each test gets its own PDF report with its own themed cover, plus one overall report. Reports name Kevin Remisoski
   (Kr3m) as the author and never credit AI.
+
+## Later: VQL and PQL (decision 2026-12-20, Kr3m)
+
+After the suite: Quake Live's two race physics as `df_promode 2` (VQL) and `3` (PQL); 0 (VQ3) and 1 (CPM) stay exactly
+DeFRaG's, and the same physics cvars apply to all four. The reference: NOTQ3L's Quake Live movement
+(`code/gamecode/shared/game/ql/`, qalive's reconstruction, checked bit for bit against the player's own retail Quake
+Live game module by NOTQ3L's `test-qlmove`, which loads it as a black box and never ships it). Before importing: the
+licence of qalive's reconstruction (NOTQ3L's `ql/SOURCE`), and PQL's settings (Quake Live's `pmove_*` values for PQL
+race).

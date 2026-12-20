@@ -37,14 +37,127 @@ CG_SRC = \
  bg_slidemove bg_pmove bg_phy bg_lib bg_misc \
  q_math q_shared \
 
+# The menus: NOTQ3L's q3_ui and OSP2-BE's BE UI (code/beui, its IMPORT.md), built against their own headers
 UI_SRC = \
- ui_main ui_syscalls \
- ui_gameinfo ui_atoms ui_cinematics ui_connect ui_controls2 ui_demo2 \
- ui_mfield ui_credits ui_menu ui_ingame ui_confirm ui_setup ui_options \
- ui_display ui_sound ui_network ui_playermodel ui_players ui_playersettings \
- ui_preferences ui_qmenu ui_serverinfo ui_servers2 ui_sparena \
- ui_specifyserver ui_sppostgame ui_splevel ui_spskill ui_startserver ui_team \
- ui_video ui_addbots ui_removebots ui_teamorders ui_loadconfig ui_saveconfig \
- ui_cdkey ui_mods \
- bg_misc bg_lib \
- q_math q_shared \
+ be_ui/beui_main \
+ be_ui/beui_overrides \
+ be_ui/beui_qlcvars \
+ be_ui/screens/beui_bots \
+ be_ui/screens/beui_colors \
+ be_ui/screens/beui_connect \
+ be_ui/screens/beui_createserver \
+ be_ui/screens/beui_crosshair \
+ be_ui/screens/beui_cvar_desc \
+ be_ui/screens/beui_demos \
+ be_ui/screens/beui_editkit \
+ be_ui/screens/beui_favcards \
+ be_ui/screens/beui_favdns \
+ be_ui/screens/beui_fxpreview \
+ be_ui/screens/beui_ingame \
+ be_ui/screens/beui_layout \
+ be_ui/screens/beui_list \
+ be_ui/screens/beui_mainmenu \
+ be_ui/screens/beui_maps \
+ be_ui/screens/beui_models \
+ be_ui/screens/beui_player \
+ be_ui/screens/beui_preview \
+ be_ui/screens/beui_serverinfo \
+ be_ui/screens/beui_serverlist \
+ be_ui/screens/beui_servers \
+ be_ui/screens/beui_settings \
+ be_ui/screens/beui_settings_data \
+ be_ui/screens/beui_shud_doc \
+ be_ui/screens/beui_shud_edit \
+ be_ui/screens/beui_shud_meta \
+ be_ui/screens/beui_shud_props \
+ be_ui/screens/beui_solo \
+ be_ui/screens/beui_srvstatus \
+ be_ui/screens/beui_superhud \
+ be_ui/screens/beui_team \
+ be_ui/screens/beui_ttwheel \
+ be_ui/screens/beui_vote \
+ be_ui/screens/beui_vote_data \
+ be_ui/shared/be_demoscan \
+ be_ui/shared/be_loadscreen \
+ be_ui/shared/be_msg \
+ be_ui/uikit/uik_colorpicker \
+ be_ui/uikit/uik_confirm \
+ be_ui/uikit/uik_core \
+ be_ui/uikit/uik_draw \
+ be_ui/uikit/uik_flags \
+ be_ui/uikit/uik_screen \
+ be_ui/uikit/uik_table \
+ be_ui/uikit/uik_textedit \
+ be_ui/uikit/uik_widgets \
+ game/bg_lib \
+ game/bg_misc \
+ q3_ui/ui_addbots \
+ q3_ui/ui_advanced \
+ q3_ui/ui_atoms \
+ q3_ui/ui_cdkey \
+ q3_ui/ui_cinematics \
+ q3_ui/ui_colorparse \
+ q3_ui/ui_colorpicker \
+ q3_ui/ui_confirm \
+ q3_ui/ui_connect \
+ q3_ui/ui_controls2 \
+ q3_ui/ui_credits \
+ q3_ui/ui_credits2 \
+ q3_ui/ui_cvardescriptions \
+ q3_ui/ui_demo2 \
+ q3_ui/ui_display \
+ q3_ui/ui_favourite_server \
+ q3_ui/ui_fav_server_parse \
+ q3_ui/ui_gameinfo \
+ q3_ui/ui_ingame \
+ q3_ui/ui_loadconfig \
+ q3_ui/ui_main \
+ q3_ui/ui_md5 \
+ q3_ui/ui_menu \
+ q3_ui/ui_mfield \
+ q3_ui/ui_mods \
+ q3_ui/ui_network \
+ q3_ui/ui_options \
+ q3_ui/ui_ospdrawtools \
+ q3_ui/ui_playermodel \
+ q3_ui/ui_players \
+ q3_ui/ui_playersettings \
+ q3_ui/ui_preferences \
+ q3_ui/ui_qmenu \
+ q3_ui/ui_removebots \
+ q3_ui/ui_saveconfig \
+ q3_ui/ui_serverinfo \
+ q3_ui/ui_servers2 \
+ q3_ui/ui_server_status \
+ q3_ui/ui_setup \
+ q3_ui/ui_sound \
+ q3_ui/ui_sparena \
+ q3_ui/ui_specifyserver \
+ q3_ui/ui_splevel \
+ q3_ui/ui_sppostgame \
+ q3_ui/ui_spskill \
+ q3_ui/ui_startserver \
+ q3_ui/ui_status_sign \
+ q3_ui/ui_superhudconfig \
+ q3_ui/ui_syscalls \
+ q3_ui/ui_team \
+ q3_ui/ui_teamorders \
+ q3_ui/ui_video \
+ q3_ui/ui_votemenu \
+ q3_ui/ui_votemenu_custom \
+ q3_ui/ui_votemenu_fraglimit \
+ q3_ui/ui_votemenu_gametype \
+ q3_ui/ui_votemenu_kick \
+ q3_ui/ui_votemenu_map \
+ q3_ui/ui_votemenu_timelimit \
+ qcommon/a51_fonts \
+ qcommon/be_font_shadow \
+ qcommon/beinfo_cfg \
+ qcommon/beinfo_colors \
+ qcommon/common \
+ qcommon/engine_fonts \
+ qcommon/l_crc \
+ qcommon/osp_fonts \
+ qcommon/ql_crosshair \
+ qcommon/q_math \
+ qcommon/q_shared \

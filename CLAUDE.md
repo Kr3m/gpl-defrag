@@ -255,7 +255,7 @@ A prompt starts with up to three switches; if one is missing, use the default (l
 | Keeping `tmp/` read-only | `.claude/settings.json`, `tools/claude/guard-tmp.py` | this file, *Read-only references* |
 | What has been done, for the user | `changes.md` | this file, *Task queue, response.md and changes.md* |
 | Engine: layout, build, run, what was changed | `engine/`, `engine/IMPORT.md`, `engine/gamecode.mk` | `engine.md` |
-| SuperHUD and the DeFRaG menus | `code/cgame/`, `code/q3_ui/`, `assets/hud/` | `hud-ui.md` |
+| SuperHUD and the DeFRaG menus | `code/cgame/`, `code/beui/`, `assets/hud/` | `hud-ui.md` |
 | CGAZ HUD | `code/cgame/cg_cgaz.c`, `tests/cgaz/` | `cgaz.md` |
 | DeFRaG cvar parity | `tests/cvars/` | `defrag-cvars.md` |
 | Physics parity suite; the test-only oDFe | `tests/odfe/` | `physics-parity.md` |

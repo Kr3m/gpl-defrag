@@ -9,7 +9,7 @@ GAMECODE_DIR = ../code
 BASEGAME_DIR = gpl-defrag
 QADIR = $(GAMECODE_DIR)/game
 CGDIR = $(GAMECODE_DIR)/cgame
-UIDIR = $(GAMECODE_DIR)/q3_ui
+UIDIR = $(GAMECODE_DIR)/beui
 
 include ../code/srcs.mk
 
@@ -60,6 +60,8 @@ endef
 GC_TARGETS =
 $(eval $(call GC_MODULE_RULES,game,qagame,$(QA_SRC),-DQAGAME,$(QADIR)))
 $(eval $(call GC_MODULE_RULES,cgame,cgame,$(CG_SRC),-DCGAME,$(CGDIR)))
-$(eval $(call GC_MODULE_RULES,ui,ui,$(UI_SRC),-DUI,$(UIDIR)))
+# the menus are built against their own headers (code/beui/IMPORT.md)
+UI_FLAGS = -DUI -DQ3UI -include $(UIDIR)/mode.h -I$(UIDIR)/game -I$(UIDIR)/q3_ui -I$(UIDIR)/qcommon
+$(eval $(call GC_MODULE_RULES,ui,ui,$(UI_SRC),$(UI_FLAGS),$(UIDIR)))
 
--include $(wildcard $(GC_OUT)/obj/*/*.d)
+-include $(shell find $(GC_OUT)/obj -name '*.d' 2>/dev/null)
