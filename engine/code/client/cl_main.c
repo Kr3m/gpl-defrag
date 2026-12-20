@@ -3511,34 +3511,6 @@ static refexport_t *CL_LoadRenderer( const char *name, refimport_t *rimp, char *
 #endif
 
 
-#ifdef NOTQ3L_NNBOT
-/* NOTQ3L: cl_nnbotNoDraw 1 (the N3ur0T1C harness): the scene is built but never drawn, so a bot client
-   at 1000 fps costs what its game logic costs, not a software renderer's */
-static void NB_ClearScene( void ) { }
-static void NB_AddRefEntity( const refEntity_t *e, qboolean intShaderTime ) { }
-static void NB_AddPoly( qhandle_t h, int n, const polyVert_t *v, int num ) { }
-static void NB_AddLight( const vec3_t org, float i, float r, float g, float b ) { }
-static void NB_AddLinearLight( const vec3_t s, const vec3_t e, float i, float r, float g, float b ) { }
-static void NB_RenderScene( const refdef_t *fd ) { }
-static void NB_DrawStretchPic( float x, float y, float w, float h, float s1, float t1, float s2, float t2, qhandle_t h2 ) { }
-static void NB_DrawStretchRaw( int x, int y, int w, int h, int cols, int rows, byte *data, int client, qboolean dirty ) { }
-
-static void CL_NNBotNoDraw( void ) {
-	if ( !Cvar_Get( "cl_nnbotNoDraw", "0", CVAR_INIT )->integer ) {
-		return;
-	}
-	re.ClearScene = NB_ClearScene;
-	re.AddRefEntityToScene = NB_AddRefEntity;
-	re.AddPolyToScene = NB_AddPoly;
-	re.AddLightToScene = NB_AddLight;
-	re.AddAdditiveLightToScene = NB_AddLight;
-	re.AddLinearLightToScene = NB_AddLinearLight;
-	re.RenderScene = NB_RenderScene;
-	re.DrawStretchPic = NB_DrawStretchPic;
-	re.DrawStretchRaw = NB_DrawStretchRaw;
-	Com_Printf( "cl_nnbotNoDraw: nothing is drawn\n" );
-}
-#endif
 
 /*
 ============
@@ -3685,9 +3657,6 @@ static void CL_InitRef( void ) {
 	}
 
 	re = *ret;
-#ifdef NOTQ3L_NNBOT
-	CL_NNBotNoDraw();
-#endif
 
 	// unpause so the cgame definitely gets a snapshot and renders a frame
 	Cvar_Set( "cl_paused", "0" );

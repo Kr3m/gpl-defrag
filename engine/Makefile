@@ -138,8 +138,6 @@ endif
 ifndef BUILD_DIR
 ifeq ($(TICK_TESTS),1)
 BUILD_DIR=build/ticktests
-else ifeq ($(NNBOT),1)
-BUILD_DIR=build/nnbot
 else ifeq ($(SANITIZE),1)
 BUILD_DIR=build/sanitize
 else
@@ -664,11 +662,6 @@ endif
 ifeq ($(TICK_TESTS),1)
   RELEASE_CFLAGS += -DNOTQ3L_TICK_TESTS
   DEBUG_CFLAGS += -DNOTQ3L_TICK_TESTS
-endif
-# NOTQ3L: make NNBOT=1 lets a client be played by N3ur0T1C (cg_nnbot, the lag harness); same build id
-ifeq ($(NNBOT),1)
-  RELEASE_CFLAGS += -DNOTQ3L_NNBOT
-  DEBUG_CFLAGS += -DNOTQ3L_NNBOT
 endif
 
 TARGET_CLIENT = $(CNAME)$(ARCHEXT)$(BINEXT)

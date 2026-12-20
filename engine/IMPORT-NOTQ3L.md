@@ -218,6 +218,9 @@ stb_truetype is not hardened against hostile fonts.
 
 ## N3ur0T1C and ONNX Runtime's C API headers (the lag harness)
 
+**Removed from gpl-defrag (2026-12-20, Kr3m):** the `NNBOT` build, its engine hooks and `code/libonnxruntime/`. The
+record below is NOTQ3L's.
+
 | | |
 |---|---|
 | Source | Kevin Remisoski's LG Trainer, `/home/kevin/GitHub/q3lgbot` (read at `6528ec98`): `code/mod/qagame/g_nnbot.c`, `g_nninfer.c`, `g_lgt.c`; its vendored `code/mod/thirdparty/onnxruntime/` |

@@ -162,12 +162,6 @@ Used to load a development dll instead of a virtual machine
 TTimo: added some verbosity in debug
 =================
 */
-#ifdef NOTQ3L_NNBOT
-/* NOTQ3L: the test build's client bot is an extra export of the cgame (cl_input.c) */
-void *VM_DllSymbol( vm_t *vm, const char *name ) {
-	return vm && vm->dllHandle ? Sys_LoadFunction( vm->dllHandle, name ) : NULL;
-}
-#endif
 
 static void * QDECL VM_LoadDll( const char *name, vmMainFunc_t *entryPoint, dllSyscall_t systemcalls ) {
 

@@ -593,30 +593,6 @@ static void CL_FinishMove( usercmd_t *cmd ) {
 }
 
 
-#ifdef NOTQ3L_NNBOT
-/* NOTQ3L: make NNBOT=1, the N3ur0T1C harness: the cgame's bot moves the view by mouse counts and presses keys */
-void *VM_DllSymbol( vm_t *vm, const char *name );
-
-static void CL_NNBotMove( usercmd_t *cmd ) {
-	int ( *input )( int msec, float *turn, int *move );
-	float turn[2];
-	int move[4];
-
-	if ( !cgvm || clc.demoplaying ) {
-		return;
-	}
-	input = (int (*)( int, float *, int * ))VM_DllSymbol( cgvm, "CG_NNBotInput" );
-	if ( !input || !input( frame_msec, turn, move ) ) {
-		return;
-	}
-	cl.viewangles[PITCH] += turn[0];
-	cl.viewangles[YAW] += turn[1];
-	cmd->forwardmove = ClampChar( move[0] );
-	cmd->rightmove = ClampChar( move[1] );
-	cmd->upmove = ClampChar( move[2] );
-	cmd->buttons |= move[3] & BUTTON_ATTACK;
-}
-#endif
 
 /*
 =================
@@ -645,9 +621,6 @@ static usercmd_t CL_CreateCmd( void ) {
 	// get basic movement from joystick
 	CL_JoystickMove( &cmd );
 
-#ifdef NOTQ3L_NNBOT
-	CL_NNBotMove( &cmd );
-#endif
 
 	// check to make sure the angles haven't wrapped
 	if ( cl.viewangles[PITCH] - oldAngles[PITCH] > 90 ) {

@@ -46,6 +46,11 @@ in its own native cgame. NOTQ3L and OSP2-BE have no CGAZ code.
   NOTQ3L's clean-room tool (`tools/cleanroom/`), so gpl-defrag goes back to GPL-2.0-or-later. It must draw 1:1 with
   the proxymod port (same cvars, same pixels: compare screenshots of both builds on the same demo). HUD only: it
   cannot change movement.
+- **Comparison report (Kr3m, 2026-12-20):** `docs/cgaz-cleanroom.pdf`, kept up to date as the rewrite goes: one page per
+  feature (each `mdd_cgaz` zone, each snap HUD mode, the cvars and colours), proxymod's and the clean-room drawing side
+  by side from the same demo frame, a pixel-difference image and count, and the behaviour in words with the formulas.
+  It never puts proxymod's code next to the new code: the writer of the clean-room code must not see proxymod's, and
+  a document holding GPL-3 code would carry its licence.
 
 - A followed player or a demo draws with forward input: DeFRaG sends the player's keys in `stats[13]`
   (`PSF_USERINPUT_*`), gpl-defrag's player state does not. Adding it is a boundary change (player state, demos).
