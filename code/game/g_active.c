@@ -800,6 +800,14 @@ void ClientThink_real( gentity_t *ent ) {
 		ucmd->serverTime = ((ucmd->serverTime + pmove_msec.integer-1) / pmove_msec.integer) * pmove_msec.integer;
 		//if (ucmd->serverTime - client->ps.commandTime <= 0)
 		//	return;
+		// the timers count the snapped time, the time pmove runs (from NOTQ3L 1c9f8fc7): counted from the raw
+		// command time they lost up to pmove_msec - 1 per command, and health over 100 ran down several times slower
+		msec = ucmd->serverTime - client->ps.commandTime;
+		if ( msec > 200 ) {
+			msec = 200;
+		} else if ( msec < 0 ) {
+			msec = 0;
+		}
 	}
 
 	//

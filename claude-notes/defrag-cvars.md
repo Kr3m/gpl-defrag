@@ -25,6 +25,18 @@ It exits 1 while anything differs; the menus step (step 4) makes it pass.
 Baseline 2026-12-18: of DeFRaG's 533, 260 exist here and 273 are missing (nearly all `df_*` and `defrag_*`, some `cg_`
 and `g_`); 14 have another default and 23 other flags.
 
+## DeFRaG configs (Kr3m, 2026-12-20)
+
+Every cvar lines up with DeFRaG's (name, default, flags; the locked tick is the only exception), and a player's DeFRaG
+config (`autoexec.cfg`, `q3config.cfg`, any `exec`'d file, with binds and `vstr` chains) loads in gpl-defrag as it is
+and can be copied into gpl-defrag's home folder unchanged. The original file is never written: gpl-defrag reads it
+only, and writes its own config in its own home folder. **To build with the menus:** a test that execs sample DeFRaG
+configs (the reference install's and hand-made ones covering every `df_*` family) and checks that every cvar takes the
+value the file sets, nothing is reported unknown, and the source file's bytes and mtime are unchanged afterwards.
+NOTQ3L's config import (`code/qcommon/cfg_import.c`, a bounded reader for another game's configs) is the model if an
+import step is wanted. The locked tick cvars (`pmove_*`, `sv_fps`, `com_maxfps` below 125) in a config are ignored
+with one line each, not errors.
+
 ## Differences that matter beyond the menus
 
 - `g_synchronousClients`: DeFRaG's default is 1, ours 0.

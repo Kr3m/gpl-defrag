@@ -11,6 +11,16 @@ client's frame rate, so one input script must give one result at every fps: the 
 DeFRaG at 125 fps** (8 ms steps, as `pmove_fixed 1`, `pmove_msec 8`). DeFRaG at 333 fps gives other jump heights on
 purpose (3 ms steps); that is not a target.
 
+## Which input a step uses (decision 2026-12-20, Kr3m: "as long as the movement code has parity and is locked to 125 rule")
+
+DeFRaG at 125 fps moves each 8 ms step with the input read at the end of that step. The server (`ClientThink_real`,
+`g_active.c`) and prediction (`cg_predict.c`) round a command's time **up** to 8 ms, so above 125 fps the command from
+a step's first millisecond runs it: input up to 7 ms older than DeFRaG's. **To build with the suite:** round **down**
+in both places, so the command at the end of each window runs the step; the 125 Hz lock (engine) is untouched. Folded
+commands carry buttons only (NOTQ3L `4dab3d73`, adapted to gpl-defrag's unlagged), never movement. With it: NOTQ3L
+`3fc80bdb` (each 8 ms step of a long command starts from the command as sent, no `upmove = 20`), backed by a hitch
+scenario. Checked by the same script at every fps against oDFe.
+
 ## The reference: a test-only oDFe running DeFRaG (decision 2026-12-18, Kr3m)
 
 gpl-defrag is native only, so DeFRaG 1.91.31's `qagame.qvm` runs in another program: oDFe (`7da03278`, GPL-2.0), the
@@ -60,6 +70,16 @@ pads, velocity pads and teleporters (speed kept); falls, landing and fall damage
 contact; ladders; water, slime and lava, swimming; rocket, plasma, grenade and BFG jumps and climbs, self and splash
 knockback, quad and haste; weapon switch and fire timings that weapon jumps depend on; the grappling hook (`df_hook`).
 Each scenario names its map and start; maps are DeFRaG maps from the player's install or small test maps built here.
+
+**Every movement mechanic and every movement option (Kr3m, 2026-12-20: "bunny hop, strafe, EVERYTHING").** Beyond the
+list above: wallbugs (`g_killWallbug`), every overbounce kind (jump, fall, slide, teleporter) with each `df_ob_*`
+(`AllSlopes`, `Fast`, `KillOBs`, `OffsetStartPosZ`, `OffsetStopPosZ`), movers and `df_ndm_nomover`, teleporters and
+`df_ndm_noteleport`, weapon sets and pickups (`df_ndm_weaponsSet`, `df_ndm_weaponsPickup`), lightning-gun knockback
+(`df_lg_Knockback`), `g_speed`, `g_gravity`, `g_knockback`, `g_quadfactor`, `df_promode`, each `defrag_mode`,
+`defrag_gametype` and `defrag_obs` value, and multiplayer interference (`df_mp_InterferenceOff`). Every DeFRaG cvar
+that reaches pmove, knockback or the move-related game logic gets a scenario at its default and at least one other
+value; the list is checked against the cvarlist (`tests/cvars/defrag-1.91.31.tsv`) so none is missed. The one
+reference is DeFRaG at exactly 125 fps (Kr3m, 2026-12-20: what DeFRaG does above 125 does not matter).
 
 **Pass:** per frame, gpl-defrag's state equals DeFRaG's exactly (bit for bit; a tolerance only where Kr3m agrees), and
 gpl-defrag's final state is the same at every fps.

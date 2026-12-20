@@ -74,3 +74,9 @@ and the commit log; the area notes have the detail. `tools/docs/md2pdf.py change
   uninitialised read in the slide move that never changed movement. All audits pass.
 - **tmp/ guard (2026-12-19):** at your word, read-only is the only guard on `tmp/`: commands that only read from it or
   its links (builds, tests, the game reading your DeFRaG data) no longer ask; anything that would change it still does.
+- **NOTQ3L's 8 ms work reviewed (2026-12-20):** at your ask, NOTQ3L's packet and tick work was checked against the
+  engine here: the 125 Hz lock, a snapshot every 8 ms, a packet every 8 ms at any frame rate and no frame rate cap are
+  all in. The game code took NOTQ3L's timer fix: above 125 fps, health and armor over 100 ran down up to eight times
+  too slowly. Decided with you and recorded for the parity suite: each 8 ms step will use the input from the end of the
+  step, as DeFRaG does at 125 (the only reference), every movement mechanic and movement cvar gets a scenario, and
+  DeFRaG configs load and copy over unchanged.
