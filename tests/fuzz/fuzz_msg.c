@@ -38,6 +38,7 @@ int LLVMFuzzerTestOneInput( const uint8_t *data, size_t size ) {
 			MSG_Bitstream( &msg );
 		MSG_BeginReading( &msg );
 	}
+	MSG_SetQuakeLiveDemo( ( data[0] & 4 ) != 0 );	// GPL-DEFRAG: a .dm_91 demo's layout
 	if ( setjmp( fuzz_drop ) ) {
 		free( buf );
 		return 0;

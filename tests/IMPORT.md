@@ -20,5 +20,5 @@ NOTQ3L's audit tooling (`claude-notes/security.md`), copied and adapted to gpl-d
 | `fuzz/make-seeds.py`, `fuzz/ttf_cves.py` | same names | output in `engine/build/fuzz`; seeds for `shudcfg` from `assets/hud` |
 | `fuzz/fuzz_{bsp,jpeg,msg,ogg,parse,pk3,png,roq,ttf,vdf,webm}.c`, `fuzz/fuzz.h`, `fuzz/stb_raw.c`, `fuzz/stubs.c`, `fuzz/stubs_cm.c` | same names | include paths only (`engine/code`) |
 
-gpl-defrag's own: `fuzz/fuzz_shudcfg.c` (the cgame's SuperHUD loader, with the whole native cgame linked) and
+gpl-defrag's own: `demos/run.py`, `fuzz/fuzz_demo.c`, `fuzz/fuzz_demoscan.c`, `fuzz/fuzz_shudcfg.c` (the cgame's SuperHUD loader, with the whole native cgame linked) and
 `printf/test_ed_printf.c` (the game code's printf).

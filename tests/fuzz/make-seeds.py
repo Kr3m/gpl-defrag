@@ -6,6 +6,7 @@
 fonts of ttf_cves.py."""
 import io
 import os
+import random
 import shutil
 import struct
 import subprocess
@@ -109,6 +110,29 @@ def main():
     put("cgaz", "seed2", struct.pack("<8f6i3b", 600, 600, 20, 200, 10, 0.2, 0.9, 120, 0, 0, 320, 800, 8 | 16, 2560, 127, 0, 0)
         + b"1\n0b111\n0\n182 7\n0 0 0 0\n0 1 0 1\n0 1 1 1\n1 0 0 1\n100\n2\n"
         + b"0b11111\n0b111\n0\n1.3\n182 2\n1 1 4 .4\n0 0 0 0\n1 0 0 1\n0 1 0 1\n0 0 1 1\n1 1 1 1\n")
+    # demos: each game's gamestate and commands, then snapshots of small random numbers
+    rnd = random.Random(1)
+    head = {
+        "q3": b"0 \\g_gametype\\4\\mapname\\st1\\sv_maxclients\\8\n5 0\n20 baseq3-1\n23 00\n24 a=b:1@\n33 *1\n289 sound/a.wav\n",
+        "defrag": b"0 \\g_gametype\\0\\mapname\\st1\\sv_maxclients\\8\\df_promode\\1\n20 defrag-3\n",
+        "ta": b"0 \\g_gametype\\5\\mapname\\st1\\sv_maxclients\\8\n1 \\fs_game\\missionpack\n20 baseq3-1\n",
+        "cpma": b"0 \\mapname\\st1\\sv_maxclients\\8\n20 cpma-1\n672 \\t\\5\\tl\\10\\sl\\5\\tw\\0\\ts\\900\\td\\0\n710 \\sr\\1\\sb\\2\n",
+        "ql": b"0 \\protocol\\91\\g_gametype\\5\\mapname\\st1\\sv_maxclients\\8\n15 0111111\n18 *1\n274 sound/a.wav\n658 00\n",
+        "qpub": b"0 \\g_gametype\\9\\mapname\\st1\\sv_maxclients\\8\n20 notq3l-not3w-2\n",
+    }
+    players = {"ql": 529}
+    for name, text in head.items():
+        body = text + b"".join(b"%d n\\p%d\\t\\%d\\model\\sarge\\hc\\100\n" % (players.get(name, 544) + i, i, 1 + i % 2) for i in range(3)) + b"\n"
+        body += b"cscores 1 0 0 0 5 10 1 0 0 0 0 0 0 0 0 0 0\n" + b"cscores_ca 1 0 0 0 1 5 10 1 0 0 0 0 0 0 0 0 0 0 0\n"
+        body += b"cxscores 1 0 5 aaaa 1 0 0 0\n" + b"ctinfo 1 0 1 100 50 5 0\n" + b"ccs 672 \"\\t\\1\"\n" + b'cchat "a"\n'
+        for _ in range(4):
+            body += b"s" + b"".join(struct.pack("<i", rnd.choice((0, 0, 0, 1, 2, 3, 7, 14, 40, 63, 80, 130))) for _ in range(117)) + b"\x06"
+            for n in range(6):
+                body += struct.pack("<52i", *([n + 1, rnd.choice((0, 1, 2, 3, 4, 10, 13 + rnd.randrange(90)))]
+                                              + [rnd.choice((0, 0, 0, 1, 2, 5, 9, 12, 60, 100, 200)) for _ in range(50)]))
+        put("demo", name, body)
+    # a demo file: one block, a gamestate of no use, and garbage
+    put("demoscan", "seed0", struct.pack("<ii", 1, 16) + bytes(range(16)) + struct.pack("<ii", -1, -1))
     put("bsp", "seed0.bsp", bsp(46, True))
     put("bsp", "seed1.bsp", bsp(47, True))
     put("bsp", "seed2.bsp", bsp(46, False))

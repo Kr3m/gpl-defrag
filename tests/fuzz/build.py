@@ -90,6 +90,9 @@ TARGETS = {
     "names": lambda: plain(["tests/fuzz/fuzz_names.c", "code/beui/qcommon/q_shared.c", "code/beui/qcommon/q_math.c"],
                            ["-Icode/beui/qcommon"]),
     "cgaz": lambda: plain(["tests/fuzz/fuzz_cgaz.c"] + cgame(), ["-DCGAME", "-Wno-error"]),
+    "demo": lambda: plain(["tests/fuzz/fuzz_demo.c"] + cgame(), ["-DCGAME", "-Wno-error"]),
+    "demoscan": lambda: plain(["tests/fuzz/fuzz_demoscan.c", "code/beui/be_ui/shared/be_demoscan.c", "code/beui/be_ui/shared/be_msg.c",
+                               "code/beui/qcommon/q_shared.c", "code/beui/qcommon/q_math.c"], ["-Icode/beui/qcommon"]),
     "bsp": lambda: plain(["tests/fuzz/fuzz_bsp.c", "tests/fuzz/stubs_cm.c"] + CM + STUBS + QSH, ["-DBSPC_NOTQ3L_FUZZ"]),
 }
 
