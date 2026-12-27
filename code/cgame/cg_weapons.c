@@ -1295,7 +1295,7 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 		if ( cg.predictedPlayerState.weapon == WP_RAILGUN 
 			&& cg.predictedPlayerState.weaponstate == WEAPON_FIRING ) {
 			float	f;
-			f = (1.0f - ((float)cg.predictedPlayerState.weaponTime / 1500.0f) );
+			f = Com_Clamp( 0.0f, 1.0f, 1.0f - (float)cg.predictedPlayerState.weaponTime / 1500.0f );
 			gun.shaderRGBA[0] = 255 * ci->color1[0] * f;
 			gun.shaderRGBA[1] = 255 * ci->color1[1] * f;
 			gun.shaderRGBA[2] = 255 * ci->color1[2] * f;

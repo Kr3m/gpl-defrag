@@ -145,7 +145,7 @@ vec3_t	bytedirs[NUMVERTEXNORMALS] =
 //==============================================================
 
 int		Q_rand( int *seed ) {
-	*seed = (69069 * *seed + 1);
+	*seed = (int)( 69069u * (unsigned int)*seed + 1u );	// GPL-DEFRAG: wraps, as it always has
 	return *seed;
 }
 
@@ -614,6 +614,9 @@ float	AngleSubtract( float a1, float a2 ) {
 	float	a;
 
 	a = a1 - a2;
+	if ( a > 65536 || a < -65536 ) {	// GPL-DEFRAG: past 2^32 the steps below change nothing, and never end
+		a = fmod( a, 360 );
+	}
 	while ( a > 180 ) {
 		a -= 360;
 	}

@@ -505,6 +505,12 @@ static qboolean CL_GetValue( char* value, int valueSize, const char* key ) {
 		return qtrue;
 	}
 
+	// GPL-DEFRAG: cgame must know before its first frame, to read other games' gamestates
+	if ( !Q_stricmp( key, "demoPlaying_GPLDEFRAG" ) && clc.demoplaying ) {
+		Com_sprintf( value, valueSize, "1" );
+		return qtrue;
+	}
+
 	// NOTQ3L: what the frame drew, sent with its command (sv_viewReport)
 	if ( !Q_stricmp( key, "trap_ViewReport_NOTQ3L" ) ) {
 		Com_sprintf( value, valueSize, "%i", CG_VIEWREPORT );

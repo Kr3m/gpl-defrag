@@ -16,6 +16,7 @@ Changes made for gpl-defrag:
 
 - `mode.h` is gpl-defrag's (NOTQ3L's q3 values, gpl-defrag's names, no factories).
 - Left out: notql's Quake Live HUD editor (`beui_qlhud*`, `ui/ql_menufiles.c`) and its `ui_qlhudedit` command.
+- The demo card (`be_demoscan.c`, `be_msg.c`) reads Quake Live and CPMA demos too, and the demo lists show every `.dm_*`.
 - Names: QPub and NOT3W text replaced with gpl-defrag's; `GAME_VERSION` is gpl-defrag's (`baseq3-1`); the menu
   backgrounds are `gfx/be_ui/gd_menuback*` (`assets/scripts/gpl-defrag_ui.shader`); a map without a picture shows Quake
   3's `menu/art/unknownmap`.

@@ -129,9 +129,15 @@ static void CG_ParseTeamInfo( void ) {
 		sortedTeamPlayers[i] = client;
 
 		cgs.clientinfo[ client ].location = atoi( CG_Argv( i * 6 + 3 ) );
+		if ( (unsigned) cgs.clientinfo[ client ].location >= MAX_LOCATIONS ) {	// GPL-DEFRAG
+			cgs.clientinfo[ client ].location = 0;
+		}
 		cgs.clientinfo[ client ].health = atoi( CG_Argv( i * 6 + 4 ) );
 		cgs.clientinfo[ client ].armor = atoi( CG_Argv( i * 6 + 5 ) );
 		cgs.clientinfo[ client ].curWeapon = atoi( CG_Argv( i * 6 + 6 ) );
+		if ( (unsigned) cgs.clientinfo[ client ].curWeapon >= WP_NUM_WEAPONS ) {	// GPL-DEFRAG
+			cgs.clientinfo[ client ].curWeapon = WP_NONE;
+		}
 		cgs.clientinfo[ client ].powerups = atoi( CG_Argv( i * 6 + 7 ) );
 	}
 }
@@ -157,7 +163,7 @@ void CG_ParseServerinfo( void ) {
 	cgs.fraglimit = atoi( Info_ValueForKey( info, "fraglimit" ) );
 	cgs.capturelimit = atoi( Info_ValueForKey( info, "capturelimit" ) );
 	cgs.timelimit = atoi( Info_ValueForKey( info, "timelimit" ) );
-	cgs.maxclients = atoi( Info_ValueForKey( info, "sv_maxclients" ) );
+	cgs.maxclients = Com_Clamp( 0, MAX_CLIENTS, atoi( Info_ValueForKey( info, "sv_maxclients" ) ) );	// GPL-DEFRAG: bounded
 	cgs.df_promode = atoi( Info_ValueForKey( info, "df_promode" ) );
 	mapname = Info_ValueForKey( info, "mapname" );
 	Com_sprintf( cgs.mapname, sizeof( cgs.mapname ), "maps/%s.bsp", mapname );
@@ -278,11 +284,14 @@ void CG_ShaderStateChanged(void) {
 	while (o && *o) {
 		n = strchr(o, '=');
 		if (n) {
+			if ( n - o >= sizeof( originalShader ) ) {	// GPL-DEFRAG: names of any length
+				break;
+			}
 			strncpy(originalShader, o, n-o);
 			originalShader[n-o] = '\0';
 			n++;
 			t = strchr(n, ':');
-			if (t) {
+			if (t && t - n < sizeof( newShader )) {
 				strncpy(newShader, n, t-n);
 				newShader[t-n] = '\0';
 			} else {
@@ -291,6 +300,9 @@ void CG_ShaderStateChanged(void) {
 			t++;
 			o = strchr(t, '@');
 			if (o) {
+				if ( o - t >= sizeof( timeOffset ) ) {
+					break;
+				}
 				strncpy(timeOffset, t, o-t);
 				timeOffset[o-t] = 0;
 				o++;
@@ -309,11 +321,8 @@ CG_ConfigStringModified
 
 ================
 */
-static void CG_ConfigStringModified( void ) {
+void CG_ConfigStringModified( int num ) {
 	const char	*str;
-	int		num;
-
-	num = atoi( CG_Argv( 1 ) );
 
 	// get the gamestate from the client system, which will have the
 	// new configstring already integrated
@@ -1078,13 +1087,17 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+	if ( CG_DemoCommand( cmd ) ) {	// GPL-DEFRAG
+		return;
+	}
+
 	if ( !strcmp( cmd, "cp" ) ) {
 		CG_CenterPrint( CG_Argv(1), SCREEN_HEIGHT * 0.30, BIGCHAR_WIDTH );
 		return;
 	}
 
 	if ( !strcmp( cmd, "cs" ) ) {
-		CG_ConfigStringModified();
+		CG_ConfigStringModified( atoi( CG_Argv( 1 ) ) );
 		return;
 	}
 
@@ -1222,6 +1235,9 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+	if ( cgs.demoFile ) {
+		return;		// GPL-DEFRAG: OSP, CPMA and the others have commands of their own
+	}
 	CG_Printf( "Unknown client game command: %s\n", cmd );
 }
 

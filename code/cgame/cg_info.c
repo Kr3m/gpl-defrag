@@ -258,7 +258,7 @@ void CG_DrawInformation( void ) {
 	// game type
 	switch ( cgs.gametype ) {
 	case GT_RUN:
-		s = "Defrag Race";
+		s = CG_RunName();
 		break;
 	case GT_SINGLE_PLAYER:
 		s = "Single Player";

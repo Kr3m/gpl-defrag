@@ -525,7 +525,7 @@ static void CG_Missile( centity_t *cent ) {
 	// add to refresh list, possibly with quad glow
 
 	s1->powerups &= ~( (1 << PW_INVIS) | (1 << PW_REGEN) );
-	ci = &cgs.clientinfo[ s1->clientNum & MAX_CLIENTS ];
+	ci = &cgs.clientinfo[ s1->clientNum & ( MAX_CLIENTS - 1 ) ];
 	if ( ci->infoValid ) {
 		CG_AddRefEntityWithPowerups( &ent, s1, ci->team );
 	} else {

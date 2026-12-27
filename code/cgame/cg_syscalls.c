@@ -309,6 +309,7 @@ void		trap_GetGlconfig( glconfig_t *glconfig ) {
 
 void		trap_GetGameState( gameState_t *gamestate ) {
 	syscall( CG_GETGAMESTATE, gamestate );
+	CG_DemoGameState( gamestate );	// GPL-DEFRAG
 }
 
 void		trap_GetCurrentSnapshotNumber( int *snapshotNumber, int *serverTime ) {
@@ -316,7 +317,11 @@ void		trap_GetCurrentSnapshotNumber( int *snapshotNumber, int *serverTime ) {
 }
 
 qboolean	trap_GetSnapshot( int snapshotNumber, snapshot_t *snapshot ) {
-	return syscall( CG_GETSNAPSHOT, snapshotNumber, snapshot );
+	if ( !syscall( CG_GETSNAPSHOT, snapshotNumber, snapshot ) ) {
+		return qfalse;
+	}
+	CG_DemoSnapshot( snapshot );	// GPL-DEFRAG
+	return qtrue;
 }
 
 qboolean	trap_GetServerCommand( int serverCommandNumber ) {

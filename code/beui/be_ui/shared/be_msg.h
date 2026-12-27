@@ -47,6 +47,9 @@ const char* BEMsg_ReadString(beMsg_t* msg);
 const char* BEMsg_ReadBigString(beMsg_t* msg);
 void        BEMsg_ReadData(beMsg_t* msg, void* data, int len);
 
+/* GPL-DEFRAG: entities have Quake Live's .dm_91 layout */
+void        BEMsg_SetQuakeLive(qboolean on);
+
 /* qfalse: bad data (field count out of range) */
 qboolean    BEMsg_ReadDeltaEntity(beMsg_t* msg, const entityState_t* from, entityState_t* to, int number);
 qboolean    BEMsg_ReadDeltaPlayerstate(beMsg_t* msg, const playerState_t* from, playerState_t* to);

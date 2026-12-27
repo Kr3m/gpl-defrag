@@ -1737,6 +1737,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 			linearLight = qtrue;
 		}
 #endif
+		cgs.demoFile = trap_GetValue( value, sizeof( value ), "demoPlaying_GPLDEFRAG" );	// GPL-DEFRAG
 	}
 
 	// load a few needed things before we do any screen updates
@@ -1795,7 +1796,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 	s = CG_ConfigString( CS_GAME_VERSION );
 	if ( strstr( s, "defrag-" ) ) {
 		cgs.defrag = qtrue;
-	} else if ( strcmp( s, GAME_VERSION ) ) {
+	} else if ( strcmp( s, GAME_VERSION ) && !cgs.demoFile ) {
 		CG_Error( "Client/Server game mismatch: %s/%s", GAME_VERSION, s );
 	}
 
@@ -1810,6 +1811,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 	// load the new map
 	CG_LoadingString( "collision map" );
 
+	CG_DemoCheckMap();	// GPL-DEFRAG
 	trap_CM_LoadMap( cgs.mapname );
 
 #ifdef MISSIONPACK

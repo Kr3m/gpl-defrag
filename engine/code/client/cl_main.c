@@ -802,19 +802,16 @@ CL_DemoExtCallback
 */
 static qboolean CL_DemoNameCallback_f( const char *filename, int length )
 {
-	const int ext_len = strlen( "." DEMOEXT );
-	const int num_len = sizeof( XSTRING( NEW_PROTOCOL_VERSION ) ) - 1; // NOTQ3L: three digits
-	int version;
+	const char *ext = strrchr( filename, '.' );
+	int i;
 
-	if ( length <= ext_len + num_len || Q_stricmpn( filename + length - (ext_len + num_len), "." DEMOEXT, ext_len ) != 0 )
-		return qfalse;
-
-	version = atoi( filename + length - num_len );
-	if ( version == com_protocol->integer )
-		return qtrue;
-
-	if ( FS_UsesQuakeLive() && length > ext_len + 2 && !Q_stricmp( filename + length - ( ext_len + 2 ), "." DEMOEXT XSTRING( QL_DEMO_PROTOCOL ) ) )
-		return qtrue;
+	// GPL-DEFRAG: every protocol "demo" plays
+	if ( ext && !Q_stricmpn( ext + 1, DEMOEXT, sizeof( DEMOEXT ) - 1 ) ) {
+		for ( i = 0; demo_protocols[ i ]; i++ ) {
+			if ( !strcmp( ext + sizeof( DEMOEXT ), va( "%i", demo_protocols[ i ] ) ) )
+				return qtrue;
+		}
+	}
 
 	return qfalse;
 }
@@ -901,13 +898,6 @@ static void CL_PlayDemo_f( void ) {
 
 	if ( hFile == FS_INVALID_HANDLE ) {
 		Com_Printf( S_COLOR_YELLOW "couldn't open %s\n", name );
-		return;
-	}
-
-	// NOTQ3L: Quake Live's demos play in the module that runs on its data
-	if ( protocol == QL_DEMO_PROTOCOL && !FS_UsesQuakeLive() ) {
-		FS_FCloseFile( hFile );
-		Com_Printf( S_COLOR_YELLOW "%s is a Quake Live demo: play it in NOTQL, with +set fs_game notql and Quake Live installed.\n", name );
 		return;
 	}
 

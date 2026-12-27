@@ -20,6 +20,7 @@ Start with `00-init-prompt.md` in a new session, or `01-status.md` to see where 
 | `engine.md` | the engine in `engine/`: layout, build, run, what was changed, what is left |
 | `hud-ui.md` | the SuperHUD from NOTQ3L and the DeFRaG menus from the BE UI |
 | `cgaz.md` | the CGAZ HUD |
+| `demos.md` | playing Quake 3, DeFRaG, CPMA, Quake Live and QPub demos |
 | `defrag-cvars.md` | DeFRaG's cvars: the parity inventory |
 | `physics-parity.md` | the physics parity suite and its harness |
 | `security.md` | the security audits every feature passes (NOTQ3L's), what gpl-defrag has of them, findings |

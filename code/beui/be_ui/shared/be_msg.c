@@ -290,6 +290,70 @@ static const beNetField_t be_entityStateFields[] =
 	BE_NETF(frame), 16 }
 };
 
+/* GPL-DEFRAG: the entity of Quake Live's .dm_91, read and dropped where Quake 3 has no such field (msg.c) */
+#define BE_NONE (-1)
+static const beNetField_t be_qlEntityStateFields[] =
+{
+	BE_NETF(pos.trTime), 32 },
+	BE_NETF(pos.trBase[0]), 0 },
+	BE_NETF(pos.trBase[1]), 0 },
+	BE_NETF(pos.trDelta[0]), 0 },
+	BE_NETF(pos.trDelta[1]), 0 },
+	BE_NETF(pos.trBase[2]), 0 },
+	BE_NETF(apos.trBase[1]), 0 },
+	BE_NETF(pos.trDelta[2]), 0 },
+	BE_NETF(apos.trBase[0]), 0 },
+	{ BE_NONE, 32 },   /* pos.gravity */
+	BE_NETF(event), 10 },
+	BE_NETF(angles2[1]), 0 },
+	BE_NETF(eType), 8 },
+	BE_NETF(torsoAnim), 8 },
+	BE_NETF(eventParm), 8 },
+	BE_NETF(legsAnim), 8 },
+	BE_NETF(groundEntityNum), GENTITYNUM_BITS },
+	BE_NETF(pos.trType), 8 },
+	BE_NETF(eFlags), 19 },
+	BE_NETF(otherEntityNum), GENTITYNUM_BITS },
+	BE_NETF(weapon), 8 },
+	BE_NETF(clientNum), 8 },
+	BE_NETF(angles[1]), 0 },
+	BE_NETF(pos.trDuration), 32 },
+	BE_NETF(apos.trType), 8 },
+	BE_NETF(origin[0]), 0 },
+	BE_NETF(origin[1]), 0 },
+	BE_NETF(origin[2]), 0 },
+	BE_NETF(solid), 24 },
+	BE_NETF(powerups), MAX_POWERUPS },
+	BE_NETF(modelindex), 8 },
+	BE_NETF(otherEntityNum2), GENTITYNUM_BITS },
+	BE_NETF(loopSound), 8 },
+	BE_NETF(generic1), 8 },
+	BE_NETF(origin2[2]), 0 },
+	BE_NETF(origin2[0]), 0 },
+	BE_NETF(origin2[1]), 0 },
+	BE_NETF(modelindex2), 8 },
+	BE_NETF(angles[0]), 0 },
+	BE_NETF(time), 32 },
+	BE_NETF(apos.trTime), 32 },
+	BE_NETF(apos.trDuration), 32 },
+	BE_NETF(apos.trBase[2]), 0 },
+	BE_NETF(apos.trDelta[0]), 0 },
+	BE_NETF(apos.trDelta[1]), 0 },
+	BE_NETF(apos.trDelta[2]), 0 },
+	{ BE_NONE, 32 },   /* apos.gravity */
+	BE_NETF(time2), 32 },
+	BE_NETF(angles[2]), 0 },
+	BE_NETF(angles2[0]), 0 },
+	BE_NETF(angles2[2]), 0 },
+	BE_NETF(constantLight), 32 },
+	BE_NETF(frame), 16 },
+	{ BE_NONE, 32 },   /* jumpTime */
+	{ BE_NONE, 1 },    /* doubleJumped */
+	{ BE_NONE, 16 },   /* health */
+	{ BE_NONE, 16 },   /* armor */
+	{ BE_NONE, 8 }     /* location */
+};
+
 static const beNetField_t be_playerStateFields[] =
 {
 	BE_PSF(commandTime), 32 },
@@ -343,7 +407,15 @@ static const beNetField_t be_playerStateFields[] =
 };
 
 #define BE_NUM_ES_FIELDS ((int)(sizeof(be_entityStateFields) / sizeof(be_entityStateFields[0])))
+#define BE_NUM_QL_FIELDS ((int)(sizeof(be_qlEntityStateFields) / sizeof(be_qlEntityStateFields[0])))
 #define BE_NUM_PS_FIELDS ((int)(sizeof(be_playerStateFields) / sizeof(be_playerStateFields[0])))
+
+static qboolean be_quakeLive;
+
+void BEMsg_SetQuakeLive(qboolean on)
+{
+	be_quakeLive = on;
+}
 
 qboolean BEMsg_ReadDeltaEntity(beMsg_t* msg, const entityState_t* from, entityState_t* to, int number)
 {
@@ -351,6 +423,8 @@ qboolean BEMsg_ReadDeltaEntity(beMsg_t* msg, const entityState_t* from, entitySt
 	const int* fromF;
 	int*       toF;
 	int        i, lc, trunc;
+	const int  numFields = be_quakeLive ? BE_NUM_QL_FIELDS : BE_NUM_ES_FIELDS;
+	int        none = 0, discard;
 
 	/* remove */
 	if (BEMsg_ReadBits(msg, 1) == 1)
@@ -369,17 +443,17 @@ qboolean BEMsg_ReadDeltaEntity(beMsg_t* msg, const entityState_t* from, entitySt
 	}
 
 	lc = BEMsg_ReadByte(msg);
-	if (lc > BE_NUM_ES_FIELDS || lc < 0)
+	if (lc > numFields || lc < 0)
 	{
 		return qfalse;
 	}
 
 	to->number = number;
 
-	for (i = 0, field = be_entityStateFields; i < BE_NUM_ES_FIELDS; i++, field++)
+	for (i = 0, field = be_quakeLive ? be_qlEntityStateFields : be_entityStateFields; i < numFields; i++, field++)
 	{
-		fromF = (const int*)((const byte*)from + field->offset);
-		toF   = (int*)((byte*)to + field->offset);
+		fromF = field->offset < 0 ? &none : (const int*)((const byte*)from + field->offset);
+		toF   = field->offset < 0 ? &discard : (int*)((byte*)to + field->offset);
 
 		if (i >= lc || !BEMsg_ReadBits(msg, 1))
 		{

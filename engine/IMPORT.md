@@ -25,6 +25,9 @@ Files are stored byte for byte, CRLF line endings included (`engine/.gitattribut
 Changes made after the import are gpl-defrag's own and marked `GPL-DEFRAG` in the code; `git log` from the
 import commit on shows them.
 
+Demo playback (2026-12-26): `demo_protocols[]` plays 68 and 91 too, and Quake Live's data is no longer needed for a
+`.dm_91`; `CL_GetValue` tells cgame that a demo plays (`demoPlaying_GPLDEFRAG`).
+
 ## Updates from NOTQ3L
 
 | NOTQ3L commits | Merged | What |

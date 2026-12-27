@@ -39,7 +39,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "../client/keys.h"
 
-const int demo_protocols[] = { NEW_PROTOCOL_VERSION, QL_DEMO_PROTOCOL, 0 }; // NOTQ3L
+// GPL-DEFRAG: 66 to 68 are Quake 3 1.29 to 1.32 with DeFRaG and the other mods, 71 is ioquake3; all one format
+const int demo_protocols[] = { NEW_PROTOCOL_VERSION, OLD_PROTOCOL_VERSION, QL_DEMO_PROTOCOL, 71, 67, 66, 0 }; // NOTQ3L
 
 #define USE_MULTI_SEGMENT // allocate additional zone segments on demand
 

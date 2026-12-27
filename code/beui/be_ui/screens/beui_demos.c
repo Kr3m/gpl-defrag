@@ -398,11 +398,11 @@ static void BDM_ReadDir(void)
 		s += len + 1;
 	}
 
-	/* demos: any dm_NN, else the current protocol */
+	/* demos: of any protocol, else the current protocol */
 	room = (int)(sizeof(bdm_names) - (s - bdm_names)) - 1;
 	if (room > 2 && bdm.numEntries < BDM_MAX_FILES)
 	{
-		m = trap_FS_GetFileList(bdm_dir, "dm_??", s, room);
+		m = trap_FS_GetFileList(bdm_dir, "dm_*", s, room);
 		if (!m)
 		{
 			Com_sprintf(ext, sizeof(ext), "dm_%d", (int)trap_Cvar_VariableValue("protocol"));

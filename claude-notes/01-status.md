@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-19. **Update this file in the last commit of every step.** It is the
+Updated 2026-12-26. **Update this file in the last commit of every step.** It is the
 hand-over between sessions: a new session reads `CLAUDE.md`, then this.
 
 ## Where things stand
@@ -37,6 +37,10 @@ hand-over between sessions: a new session reads `CLAUDE.md`, then this.
 - **Queued 2026-12-20 (Kr3m):** VQL and PQL movement after the parity suite, as `df_promode 2` and `3` (0 and 1 stay
   DeFRaG's), the same physics cvars for all four (`physics-parity.md`); a clean-room CGAZ after the menus, drawing 1:1
   with proxymod's (`cgaz.md`).
+
+- **Done 2026-12-26 (Kr3m's ask, an exception to the DeFRaG-only rule):** Quake 3, DeFRaG, OSP, CPMA, Quake Live
+  (`.dm_91`) and QPub demos play, in the game and the demo menu (`demos.md`). To check with real data: a demo recorded by
+  DeFRaG, and Quake 3 and Quake Live demos in their own maps.
 
 ## Steps
 
@@ -93,3 +97,11 @@ None.
 - 2026-12-19: snap HUD: `make -C engine` builds with no new warnings; `tests/cgaz/run.py` draws both bars in VQ3 and
   CPM, none when off; fuzz target `cgaz` clean for 120 s; memory sweep 3 of 3 clean with both HUDs and hostile values;
   analyzer 0 new; no test process left.
+- 2026-12-26: demo playback, in a cloud clone with OpenArena's data and `oa_dm1` in place of the maps: 15 Quake 3, OSP,
+  CPMA and Quake Live sample demos and a `.dm_125` recorded with NOTQ3L play to their end; the sanitizer client plays
+  6 of them clean; 5 damaged demos stop with an error message; the menu's reader gives map, length and scores of the
+  samples. Fuzz targets `demo`, `demoscan` and `msg` clean, printf test ok, memory sweep 3 of 3
+  clean, `repro/run.py --worktree` 8 files, 0 differ. The analyzer's clang 18.1.3 there differs from the baseline's: 19
+  "new" findings, none in changed code (those in `common.c`, `sv_main.c` and `g_svcmds.c` checked: the untouched tree
+  gives the same). Not run: `vuln-check.py` (the NVD was not reachable; no component changed), the
+  Windows build, real Quake 3 and Quake Live data.

@@ -1093,6 +1093,16 @@ typedef struct {
 // loaded or calculated from the gamestate.  It will NOT
 // be cleared when a tournement restart is done, allowing
 // all clients to begin playing instantly
+//
+// GPL-DEFRAG: whose numbers a demo uses (cg_demo.c)
+typedef enum {
+	DEMO_QUAKE3,		// and DeFRaG, OSP: baseq3's
+	DEMO_TEAMARENA,
+	DEMO_CPMA,
+	DEMO_QUAKELIVE,
+	DEMO_QPUB
+} demoType_t;
+
 typedef struct {
 	gameState_t		gameState;			// gamestate from server
 	glconfig_t		glconfig;			// rendering configuration
@@ -1201,6 +1211,8 @@ typedef struct {
 
 	int				ospEnc;
 	qboolean		defrag;
+	qboolean		demoFile;		// GPL-DEFRAG: a demo is playing, known before the first frame
+	demoType_t		demoType;
 
 	qboolean		filterKeyUpEvent;
 	qboolean		score_catched;
@@ -1281,6 +1293,16 @@ score_t *CG_GetSelectedScore( void );
 void CG_BuildSpectatorString( void );
 
 void CG_SetScoreCatcher( qboolean enable );
+
+//
+// cg_demo.c
+//
+void CG_DemoGameState( gameState_t *gs );
+void CG_DemoSnapshot( snapshot_t *snap );
+qboolean CG_DemoCommand( const char *cmd );
+int CG_DemoConfigIndex( int num );
+void CG_DemoCheckMap( void );
+const char *CG_RunName( void );
 
 //
 // cg_view.c
@@ -1585,6 +1607,7 @@ void CG_ExecuteNewServerCommands( int latestSequence );
 void CG_ParseServerinfo( void );
 void CG_ParseSysteminfo( void );
 void CG_SetConfigValues( void );
+void CG_ConfigStringModified( int num );
 void CG_ShaderStateChanged(void);
 #ifdef MISSIONPACK
 void CG_LoadVoiceChats( void );

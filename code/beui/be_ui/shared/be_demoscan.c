@@ -21,6 +21,7 @@ Everything is static: the QVM stack is small and nothing is allocated.
 #include "../../game/bg_public.h"
 #include "be_msg.h"
 #include "be_demoscan.h"
+#include "../../../game/bg_demo.h"	/* GPL-DEFRAG: other games' numbers */
 
 /* the same traps exist in ui and cgame */
 int  trap_Milliseconds(void);
@@ -47,6 +48,7 @@ typedef struct
 	int          warmup;          /* CS_WARMUP was set (warmup in progress) */
 	qboolean     intermission;
 	int          numEvents;
+	enum { BDS_BASEQ3, BDS_QUAKELIVE, BDS_CPMA } numbers;   /* GPL-DEFRAG: whose the demo uses; QPub's are the menus' own */
 } bdsScan_t;
 
 static bdsScan_t  bds;
@@ -192,13 +194,92 @@ static void BDS_SetPlayer(int client, const char* cs)
 	p->team = (short)atoi(Info_ValueForKey(cs, "t"));
 }
 
+/* GPL-DEFRAG: gametypes of Quake Live and CPMA in the menus' numbers */
+static int BDS_Gametype(int gt)
+{
+	static const int ql[] = { GT_FFA, GT_TOURNAMENT, GT_RACE, GT_TEAM, GT_CA, GT_CTF, GT_1FCTF, GT_OBELISK,
+	                          GT_HARVESTER, GT_FREEZE, GT_DOMINATION, GT_CTFS, GT_REDROVER };
+	static const int cpma[] = { GT_FFA, GT_TOURNAMENT, GT_TOURNAMENT, GT_TEAM, GT_CTF, GT_CA, GT_FREEZE, GT_CTFS,
+	                            GT_CTF, GT_TEAM };
+
+	if (bds.numbers == BDS_QUAKELIVE)
+	{
+		return gt >= 0 && gt < (int)ARRAY_LEN(ql) ? ql[gt] : GT_FFA;
+	}
+	if (bds.numbers == BDS_CPMA)
+	{
+		return gt >= 0 && gt < (int)ARRAY_LEN(cpma) ? cpma[gt] : GT_TOURNAMENT;
+	}
+	return gt;
+}
+
+/* GPL-DEFRAG: baseq3's index of a configstring the scan reads, -1 for any other */
+static int BDS_ConfigIndex(int index)
+{
+	if (bds.numbers == BDS_QUAKELIVE && index >= QL_CS_GAME_VERSION)
+	{
+		if (index == QL_CS_LEVEL_START_TIME)
+		{
+			return CS_LEVEL_START_TIME;
+		}
+		if (index == QL_CS_INTERMISSION)
+		{
+			return CS_INTERMISSION;
+		}
+		return index >= QL_CS_PLAYERS && index < QL_CS_PLAYERS + MAX_CLIENTS ? CS_PLAYERS + index - QL_CS_PLAYERS : -1;
+	}
+	if (bds.numbers == BDS_CPMA && index >= CS_PLAYERS + MAX_CLIENTS)
+	{
+		return -1;
+	}
+	return index;
+}
+
+static void BDS_SetTeamScore(int team, const char* score)
+{
+	if (GT_IS_TEAM(bds_info.gametype) && score[0] && atoi(score) != SCORE_NOT_PRESENT)
+	{
+		bds_info.teamScore[team] = atoi(score);
+	}
+}
+
 static void BDS_SetConfigString(int index, const char* cs)
 {
 	if (index == CS_SERVERINFO)
 	{
+		bds.numbers = atoi(Info_ValueForKey(cs, "protocol")) == QL_DEMO_PROTOCOL_NUM ? BDS_QUAKELIVE :
+		              bds.numbers == BDS_QUAKELIVE ? BDS_BASEQ3 : bds.numbers;
+		BEMsg_SetQuakeLive(bds.numbers == BDS_QUAKELIVE);
+	}
+	else if (bds.numbers == BDS_CPMA && (index == CPMA_CS_GAMESTATE || index == CPMA_CS_SCORES))
+	{
+		if (index == CPMA_CS_GAMESTATE)
+		{
+			bds_info.gametype     = BDS_Gametype(atoi(Info_ValueForKey(cs, "t")));
+			bds_info.timelimit    = atoi(Info_ValueForKey(cs, "tl"));
+			bds_info.fraglimit    = atoi(Info_ValueForKey(cs, "sl"));
+			bds_info.capturelimit = bds_info.fraglimit;
+		}
+		BDS_SetTeamScore(0, Info_ValueForKey(cs, "sr"));
+		BDS_SetTeamScore(1, Info_ValueForKey(cs, "sb"));
+		return;
+	}
+	index = BDS_ConfigIndex(index);
+	if (index == CS_GAME_VERSION && !Q_stricmpn(cs, DEMO_VERSION_CPMA, sizeof(DEMO_VERSION_CPMA) - 1))
+	{
+		if (bds.numbers != BDS_CPMA)
+		{
+			bds.numbers       = BDS_CPMA;
+			bds_info.gametype = BDS_Gametype(bds_info.gametype);
+		}
+		return;
+	}
+
+	if (index == CS_SERVERINFO)
+	{
 		Q_strncpyz(bds_info.map, Info_ValueForKey(cs, "mapname"), sizeof(bds_info.map));
 		Q_strncpyz(bds_info.hostname, Info_ValueForKey(cs, "sv_hostname"), sizeof(bds_info.hostname));
-		bds_info.gametype     = atoi(Info_ValueForKey(cs, "g_gametype"));
+		bds_info.gametype     = BDS_Gametype(atoi(Info_ValueForKey(cs, "g_gametype")));
 		bds_info.timelimit    = atoi(Info_ValueForKey(cs, "timelimit"));
 		bds_info.fraglimit    = atoi(Info_ValueForKey(cs, "fraglimit"));
 		bds_info.capturelimit = atoi(Info_ValueForKey(cs, "capturelimit"));
@@ -235,10 +316,7 @@ static void BDS_SetConfigString(int index, const char* cs)
 	}
 	else if (index == CS_SCORES1 || index == CS_SCORES2)
 	{
-		if (GT_IS_TEAM(bds_info.gametype) && cs[0] && atoi(cs) != SCORE_NOT_PRESENT)
-		{
-			bds_info.teamScore[index - CS_SCORES1] = atoi(cs);
-		}
+		BDS_SetTeamScore(index - CS_SCORES1, cs);
 	}
 	else if (index >= CS_PLAYERS && index < CS_PLAYERS + MAX_CLIENTS)
 	{
@@ -294,6 +372,52 @@ static void BDS_ParseScores(void)
 	}
 }
 
+/* GPL-DEFRAG: the scoreboards of Quake Live and CPMA */
+static qboolean BDS_ParseOtherScores(const char* cmd)
+{
+	const demoScores_t* def = NULL;
+	int i, n, client;
+
+	if (bds.numbers == BDS_QUAKELIVE)
+	{
+		for (i = 0; i < (int)ARRAY_LEN(qlScores); i++)
+		{
+			if (!Q_stricmp(cmd, qlScores[i].name))
+			{
+				def = &qlScores[i];
+			}
+		}
+	}
+	else if (bds.numbers == BDS_CPMA && !Q_stricmp(cmd, cpmaScores.name))
+	{
+		def = &cpmaScores;
+	}
+	if (!def)
+	{
+		return qfalse;
+	}
+	n = atoi(BDS_Argv(def->count));
+	if (n < 0 || n > MAX_CLIENTS || bds_argc < def->base + n * def->stride)
+	{
+		return qtrue;
+	}
+	if (def->teamScores)
+	{
+		BDS_SetTeamScore(0, BDS_Argv(def->teamScores));
+		BDS_SetTeamScore(1, BDS_Argv(def->teamScores + 1));
+	}
+	for (i = 0; i < n; i++)
+	{
+		client = atoi(BDS_Argv(def->base + i * def->stride));
+		if (client >= 0 && client < MAX_CLIENTS)
+		{
+			bds_info.players[client].score  = atoi(BDS_Argv(def->base + i * def->stride + def->score));
+			bds_info.players[client].scored = qtrue;
+		}
+	}
+	return qtrue;
+}
+
 static void BDS_ServerCommand(const char* text)
 {
 	const char* cmd;
@@ -301,6 +425,10 @@ static void BDS_ServerCommand(const char* text)
 	BDS_Tokenize(text);
 	cmd = BDS_Argv(0);
 
+	if (BDS_ParseOtherScores(cmd))
+	{
+		return;
+	}
 	if (!Q_stricmp(cmd, "cs"))
 	{
 		BDS_SetConfigString(atoi(BDS_Argv(1)), BDS_Argv(2));
@@ -776,6 +904,8 @@ void BDS_Stop(void)
 	bds.intermission = qfalse;
 	bds.numEvents   = 0;
 	bds.path[0]     = 0;
+	bds.numbers     = BDS_BASEQ3;
+	BEMsg_SetQuakeLive(qfalse);
 }
 
 bdsState_t BDS_State(void)

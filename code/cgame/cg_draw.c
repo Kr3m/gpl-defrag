@@ -2501,7 +2501,7 @@ static void CG_DrawWarmup( void ) {
 		}
 	} else {
 		if ( cgs.gametype == GT_RUN ) {
-			s = "Defrag Race";
+			s = CG_RunName();
 		} else if ( cgs.gametype == GT_TEAM ) {
 			s = "Team Deathmatch";
 		} else if ( cgs.gametype == GT_CTF ) {

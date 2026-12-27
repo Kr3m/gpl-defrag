@@ -23,7 +23,7 @@ tests of stored data (none of gpl-defrag's own formats exists yet; each new one 
   `GPLDEFRAG_MAPSPATH` (DeFRaG's maps; it uses `st1`, `coldrun`, `palmslane`, `kool_rif01` when present).
 - Each reader of outside input has a fuzz target: the engine's (pk3, BSP, network messages, PNG, JPEG, Ogg, WebM,
   RoQ, TrueType, VDF, the text parser), the cgame's SuperHUD file loader (`shudcfg`, the whole native cgame
-  linked, `CG_Error` counted as a finding) CGAZ with hostile cvars and player states (`cgaz`), the menus' SuperHUD editor document (`shud`) and player names through `Q_CleanName` / `Q_TextCode` (`names`). A new reader brings its target.
+  linked, `CG_Error` counted as a finding) CGAZ with hostile cvars and player states (`cgaz`), the menus' SuperHUD editor document (`shud`) player names through `Q_CleanName` / `Q_TextCode` (`names`), a whole demo of any game through the native cgame (`demo`) and the demo menu's scan (`demoscan`); `msg` reads both the Quake 3 and the Quake Live layout. A new reader brings its target.
 - The analyzer baseline keeps findings that stay, each engine one with the reason it cannot happen; game code
   findings inherited from id's, OSP2-BE's and NOTQ3L's code ride on the sanitizer runs. A finding of new code is fixed,
   never added (`--update` rewrites the baseline and keeps the comments).
@@ -49,3 +49,9 @@ tests of stored data (none of gpl-defrag's own formats exists yet; each new one 
   in `visflags`, infinite numbers reaching the elements). The analyzer found `endVelocity` read uninitialised in
   `PM_SlideMove` without gravity (`bg_phy.c`); the value was never used then, so it is zeroed with no change to
   movement.
+- 2026-12-26, demo playback: reading the code found `CG_ShaderStateChanged` copying unbounded names from a
+  configstring onto the stack, `clientNum & MAX_CLIENTS` indexing past the clients (`cg_ents.c`), and `tinfo`,
+  `sv_maxclients` and use-item events trusted as indexes (a hostile server reached them too). The `demo` fuzz target
+  found cgame stopping at events it has no case for, a colour from an unbounded weapon time, a client index taken from a
+  speaker entity, and `AngleSubtract` never ending on angles past 2^32 (now `fmod` first; the same result for every
+  smaller angle). The sanitizer client found `Q_rand`'s signed overflow (inherited; same values).

@@ -11,7 +11,7 @@ QA_SRC = \
 
 CG_SRC = \
  cg_main cg_syscalls \
- cg_consolecmds cg_draw cg_drawtools cg_effects cg_ents cg_event cg_info \
+ cg_consolecmds cg_demo cg_draw cg_drawtools cg_effects cg_ents cg_event cg_info \
  cg_localents cg_marks cg_players cg_playerstate cg_predict cg_scoreboard \
  cg_servercmds cg_snapshot cg_view cg_weapons cg_cgaz \
  cg_superhud cg_superhud_compat cg_superhud_configparser cg_superhud_edit cg_superhud_element_ammomessage \

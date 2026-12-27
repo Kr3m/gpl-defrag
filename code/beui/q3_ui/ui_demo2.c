@@ -264,7 +264,7 @@ static void UI_DemosReadDir(void)
 	if (len > 2  && num_files < UI_MAX_DEMOS - 1)
 	{
 		// count regular files
-		m = trap_FS_GetFileList(dir, "dm_??", s, len);   // try to perform pattern match in first place
+		m = trap_FS_GetFileList(dir, "dm_*", s, len);   // try to perform pattern match in first place
 		if (!m)
 		{
 			Com_sprintf(extension, sizeof(extension), "dm_%d", (int)trap_Cvar_VariableValue("protocol"));

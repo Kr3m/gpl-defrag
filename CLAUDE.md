@@ -257,6 +257,7 @@ A prompt starts with up to three switches; if one is missing, use the default (l
 | Engine: layout, build, run, what was changed | `engine/`, `engine/IMPORT.md`, `engine/gamecode.mk` | `engine.md` |
 | SuperHUD and the DeFRaG menus | `code/cgame/`, `code/beui/`, `assets/hud/` | `hud-ui.md` |
 | CGAZ HUD | `code/cgame/cg_cgaz.c`, `tests/cgaz/` | `cgaz.md` |
+| Playing Quake 3, Quake Live, CPMA and QPub demos | `code/cgame/cg_demo.c`, `code/game/bg_demo.h`, `tests/demos/` | `demos.md` |
 | DeFRaG cvar parity | `tests/cvars/` | `defrag-cvars.md` |
 | Physics parity suite; the test-only oDFe | `tests/odfe/` | `physics-parity.md` |
 | Security audits (NOTQ3L's) | `engine/Makefile` (`SANITIZE`) | `security.md` |

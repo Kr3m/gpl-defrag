@@ -50,3 +50,15 @@ asserts and the `help` text left out. The snap HUD keeps only the per-zone accel
 proxymod's x and y arrays), keeps its acceleration in 0..50 (a NaN or negative `mdd_snap_scale` draws nothing),
 clamps `acosf`'s argument, and guards the colour and height scales against a zero range. A followed player or a demo draws with forward input: DeFRaG's
 `stats[13]` input bits are not in gpl-defrag's player state.
+
+## Demo translation (`cg_demo.c`, `../game/bg_demo.h`)
+
+| | |
+|---|---|
+| Source | NOTQ3L, `code/gamecode/modes/notql/cgame/cg_qldemo.c`: the Quake Live tables (events, items, means of death, configstrings) |
+| Commit | `c9e7041` |
+| Imported | 2026-12-26 |
+| Licence | GPL-2.0-or-later (Kr3m) |
+
+The rest is gpl-defrag's own. The order of the fields in Quake Live's and CPMA's score commands is a fact of those
+formats, read from the published descriptions in UberDemoTools and WolfcamQL; none of their code is used.
